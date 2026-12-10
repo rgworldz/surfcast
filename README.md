@@ -19,13 +19,13 @@
 - **Tab groups** — `toggleTabGroup` command groups the current tab (title/color configurable), pinned tabs excluded.
 - **Find mode, visual mode, marks, exclusions, per-site key mappings, custom search engines** (`surfcast://` internal pages such as `surfcast://options` typed in the launcher).
 
-## Install (unpacked, for Helium / Chromium)
+## Install (unpacked, for Chromium-based browsers)
 
-1. Build (see [Build](#build)) or use the prepared `dist-helium/` copy.
-2. Open `helium://extensions` (or `chrome://extensions`), enable **Developer mode**.
-3. **Load unpacked** → select the `dist-helium/` folder.
+1. Build (see [Build](#build)) or use the prepared `dist/` copy.
+2. Open your browser's extensions page and enable **Developer mode**.
+3. **Load unpacked** → select the `dist/` folder.
 4. Make sure only **one** Surfcast install is enabled — two installs of the same code will fight over every keypress. If you load it again later, remove the old card first; each install has separate settings storage.
-5. After updating files in `dist-helium/`, click **Reload** on the card and hard-refresh (Cmd+R) already-open tabs.
+5. After updating files in `dist/`, click **Reload** on the card and hard-refresh (Cmd+R) already-open tabs.
 
 ## Usage basics
 
@@ -54,7 +54,7 @@ npm ci
 BUILD_BTypes=1 BUILD_MinCVer=102 BUILD_NeedCommit=1 npx gulp dist   # MV3 Chromium build -> dist/
 ```
 
-For Helium, copy `dist/` to `dist-helium/` and remove the `key` / `update_url` fields (and any `chrome://` optional permissions) from its `manifest.json` so it loads as its own unpacked extension — see the deployment notes in [MODERN_UI.md](MODERN_UI.md), which also documents the redesign, design tokens and internal architecture.
+The resulting `dist/` is a standard MV3 unpacked build for Chromium-based browsers — load it as described under [Install](#install-unpacked-for-chromium-based-browsers). See [MODERN_UI.md](MODERN_UI.md) for the redesign notes, design tokens and internal architecture.
 
 ## Privacy
 

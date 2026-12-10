@@ -36,10 +36,10 @@ function makeEditable(box) {
   const doc = box.ownerDocument, shadow = box.attachShadow({ mode: "open" })
   shadow.innerHTML = `
     <div class="r" spellcheck="false"
-      ><span id="s" data-vimium="/"
+      ><span id="s" data-surfcast="/"
       ></span><span id="i" contenteditable="true"
       ></span><span id="h"
-      ></span><span id="c" data-vimium=" (find hud)"
+      ></span><span id="c" data-surfcast=" (find hud)"
     ></span></div>
     <style type="text/css">
 *{cursor:text;font:14px/16px "Helvetica Neue",Arial,sans-serif;margin:0;outline:none;white-space:pre}
@@ -47,7 +47,7 @@ function makeEditable(box) {
 cursor:text;display:flex;height:21px;padding:4px 4px 0}.r.D{background:#222;color:#d4d4d4}
 #s{flex:0 0 4px}#i{flex:0 1 auto;height:16px;min-width:9px;margin-left:2px;overflow:hidden;padding:0 2px 0 0}
 #h{flex:1 0 auto}br{all:inherit!important;display:inline!important}#c{flex:0 0 auto;margin-left:2px}
-#s:after,#c:after{content:attr(data-vimium);display:inline}
+#s:after,#c:after{content:attr(data-surfcast);display:inline}
 :host,body{margin:0!important}
     </style>
     `

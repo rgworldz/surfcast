@@ -1,7 +1,7 @@
 import {
   needIcon_, cPort, set_cPort, reqH_, contentPayload_, omniPayload_, innerCSS_, extAllowList_, framesForTab_, findCSS_,
   framesForOmni_, getNextFakeTabId, curTabId_, vomnibarPage_f, OnChrome, CurCVer_, OnEdge, setIcon_, lastKeptTabId_,
-  keyFSM_, mappedKeyRegistry_, CONST_, mappedKeyTypes_, recencyForTab_, replaceTeeTask_, OnFirefox, UseZhLang_, blank_,
+  keyFSM_, keyHintLabels_, mappedKeyRegistry_, CONST_, mappedKeyTypes_, recencyForTab_, replaceTeeTask_, OnFirefox, UseZhLang_, blank_,
   set_lastKeptTabId_, omniConfVer_, contentConfVer_, saveRecency_, set_offscreenPort_, teeTask_
 } from "./store"
 import { asyncIter_, deferPromise_, getOmniSecret_, isNotPriviledged, keys_ } from "./utils"
@@ -130,11 +130,11 @@ export const OnConnect = (port: Frames.Port, type: PortType): void => {
   } else {
     port.postMessage<kBgReq.init>(type & PortType.confInherited ? {
       N: kBgReq.init, c: null as never as SettingsNS.FrontendSettingCache, d: isInactive, f: flags, p: passKeys,
-      v: contentConfVer_
-    } satisfies Omit<Req.bg<kBgReq.init>, keyof Omit<BgReq[kBgReq.keyFSM], keyof ConfVersionReq>> as Req.bg<kBgReq.init>
+      h: keyHintLabels_, v: contentConfVer_
+    } satisfies Omit<Req.bg<kBgReq.init>, keyof Omit<BgReq[kBgReq.keyFSM], keyof ConfVersionReq | "h">> as Req.bg<kBgReq.init>
     : {
       N: kBgReq.init, c: contentPayload_, d: isInactive, f: flags,
-      k: keyFSM_!, m: mappedKeyRegistry_, p: passKeys, t: mappedKeyTypes_, v: contentConfVer_
+      k: keyFSM_!, m: mappedKeyRegistry_, p: passKeys, t: mappedKeyTypes_, h: keyHintLabels_, v: contentConfVer_
     })
     if (isInactive) {
       port.disconnect()
@@ -547,7 +547,7 @@ export const complainLimits = (action: string | Promise<string>): void => {
 export const complainNoSession = (): void => {
   !OnChrome || Build.MinCVer >= BrowserVer.MinSessions || CurCVer_ >= BrowserVer.MinSessions
   ? complainLimits("control tab sessions")
-  : showHUD(`Vimium C can not control tab sessions before Chrome ${BrowserVer.MinSessions}`)
+  : showHUD(`Surfcast can not control tab sessions before Chrome ${BrowserVer.MinSessions}`)
 }
 
 if (OnChrome && Build.MinCVer < BrowserVer.MinEnsuredES6$ForOf$Map$SetAnd$Symbol
@@ -793,7 +793,7 @@ const _recoverStates = (frames: Frames.Frames | undefined, port: Port, type: Por
   }
   if (flag & Frames.Flags.KeyMappingsUpdated) {
     port.postMessage({ N: kBgReq.keyFSM, m: mappedKeyRegistry_, t: mappedKeyTypes_
-        , k: flag & Frames.Flags.KeyFSMUpdated ? keyFSM_ : null, v: contentConfVer_ })
+        , k: flag & Frames.Flags.KeyFSMUpdated ? keyFSM_ : null, h: keyHintLabels_, v: contentConfVer_ })
   }
   if (flag & Frames.Flags.CssUpdated && port.s.flags_ & Frames.Flags.hasCSS) {
     (port.s.flags_ satisfies Frames.Flags) |= Frames.Flags.hasFindCSS

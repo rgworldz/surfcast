@@ -114,7 +114,7 @@ export const BookmarkManager_ = {
       const rawTitle = bookmark.title, id = bookmark.id
       const title = rawTitle || id, path = iterPath_ + "/" + title
       if (bookmark.children) {
-        bookmarkCache_.dirs_.push({ id_: id, path_: path, title_: title })
+        bookmarkCache_.dirs_.push({ id_: id, path_: path, title_: title, pid_: iterPid_ })
         const oldPath = iterPath_, oldPid = iterPid_
         if (2 < ++iterDepth_) { iterPath_ = path }
         iterPid_ = id
@@ -530,14 +530,14 @@ export const getRecentSessions_ = (expected: number, showBlocked: boolean
     , callback: (list: BrowserUrlItem[]) => void): void => {
   const browserSession = !OnEdge ? browserSessions_() : null
   if (!browserSession) { callback([]); return }
-  // the timer is for https://github.com/gdh1995/vimium-c/issues/365#issuecomment-1003652820
+  // the timer is for upstream issue #365#issuecomment-1003652820
   let timer = OnFirefox ? setTimeout((): void => { timer = 0; callback([]) }, 150) : 0
   // Some browsers may return more session items when no `maxResults` but still require `maxResults <= 25` if it exists,
-  // as reported in https://github.com/gdh1995/vimium-c/issues/553#issuecomment-1035063582
+  // as reported in upstream issue #553#issuecomment-1035063582
   browserSession.getRecentlyClosed({
     maxResults: Math.min(Math.round(expected * 1.2), +browserSession.MAX_SESSION_RESULTS || 25, 25)
   }, (sessions?: chrome.sessions.Session[]): void => {
-    // Note: sessions may be undefined, see log in https://github.com/gdh1995/vimium-c/issues/437#issuecomment-921878143
+    // Note: sessions may be undefined, see log in upstream issue #437#issuecomment-921878143
     if (OnFirefox) {
       if (!timer) { return }
       clearTimeout(timer)

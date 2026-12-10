@@ -27,7 +27,7 @@ type CSTypes = chrome.contentSettings.ValidTypes;
 
 export const ContentSettings_ = OnChrome ? {
   makeKey_ (this: void, contentType: CSTypes, url?: string): `${string}|${string}` {
-    return ("vimiumContent|" + contentType + (url ? "|" + url : "")) as `${string}|${string}`
+    return ("surfcastContent|" + contentType + (url ? "|" + url : "")) as `${string}|${string}`
   },
   complain_ (this: void, contentType: CSTypes, url: string): boolean {
     let bcs: typeof chrome.contentSettings | null = browser_.contentSettings
@@ -266,7 +266,7 @@ export const ContentSettings_ = OnChrome ? {
   }
 } : {
   complain_ () {
-    showHUD("Vimium C has no permissions to set CSs")
+    showHUD("Surfcast has no permissions to set CSs")
   }
 } as never
 
@@ -361,8 +361,8 @@ export const Marks_ = { // NOTE: all public members should be static
     }
   },
   getLocationKey_ (markName: string, url: string | undefined): `${string}|${string}` {
-    return (url ? "vimiumMark|" + prepareReParsingPrefix_(url.slice(0, 499).split("#", 1)[0])
-        + (url.length > 1 ? "|" + markName : "") : "vimiumGlobalMark|" + markName
+    return (url ? "surfcastMark|" + prepareReParsingPrefix_(url.slice(0, 499).split("#", 1)[0])
+        + (url.length > 1 ? "|" + markName : "") : "surfcastGlobalMark|" + markName
         ) as `${string}|${string}`
   },
   goToInContent_ (tabId: number, frames: Frames.Frames | null | undefined, port: Port | null
@@ -648,6 +648,7 @@ updateHooks_.vomnibarOptions = (options: SettingsNS.BackendSettings["vomnibarOpt
     isSame = maxMatches === newMaxMatches && queryInterval === newQueryInterval
               && newSizes === sizes && actions as never as string === newActions
               && styles === newStyles
+              && options.exitOnClick === defaultOptions.exitOnClick
     if (!isSame) {
       actions = newActions
       maxMatches = newMaxMatches

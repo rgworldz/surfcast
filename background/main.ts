@@ -146,7 +146,7 @@ OnEdge || void settings_.ready_.then((): void => {
       break;
     case kFgReq.id:
       (sendResponse as (res: ExternalMsgs[kFgReq.id]["res"]) => void | 1)({
-        name: "Vimium C",
+        name: "Surfcast",
         host: location.host,
         shortcuts: true,
         injector: CONST_.Injector_,
@@ -203,7 +203,7 @@ if (Build.MV3 && !OnFirefox && (!OnChrome ||
         || CurCVer_ > BrowserVer.MinRegisterContentScriptsWorldInMV3 - 1))) {
   browser_.scripting.registerContentScripts([{
     id: "extend_click",
-    js: ["content/extend_click_vc.js"],
+    js: ["content/extend_click_sc.js"],
     matches: ["<all_urls>"],
     allFrames: true,
     runAt: "document_start",

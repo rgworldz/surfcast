@@ -283,7 +283,7 @@ export const getMatchingHints = (keyStatus: KeyStatus, text: string, seq: string
         keyStatus.c = hasSearch ? hints : hints = oldHintArray.slice()
         if (!hasSearch
             && (hintOptions.ordinal != null ? hintOptions.ordinal :
-                ((OnFirefox || htmlTag_<1>(docEl_unsafe_()!)) && (docEl_unsafe_()! as HTMLElement).dataset.vimiumHints
+                ((OnFirefox || htmlTag_<1>(docEl_unsafe_()!)) && (docEl_unsafe_()! as HTMLElement).dataset.surfcastHints
                 || "").includes("ordinal"))) {
           /* empty */
         }

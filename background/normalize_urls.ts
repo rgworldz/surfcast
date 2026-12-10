@@ -1,5 +1,5 @@
 import {
-  CONST_, os_, CurCVer_, evalVimiumUrl_, historyCache_, IsEdg_, OnChrome, OnFirefox, searchEngines_, newTabUrl_f,
+  CONST_, os_, CurCVer_, evalSurfcastUrl_, historyCache_, IsEdg_, OnChrome, OnFirefox, searchEngines_, newTabUrl_f,
   Origin2_, substitute_, readInnerClipboard_
 } from "./store"
 import {
@@ -31,7 +31,7 @@ export let hasUsedKeyword_ = false
 
 export const resetLastUrlType_ = (): void => { lastUrlType_ = Urls.Type.Full }
 
-export const convertToUrl_ = function (str: string, keyword?: string | null, vimiumUrlWork?: Urls.WorkType
+export const convertToUrl_ = function (str: string, keyword?: string | null, surfcastUrlWork?: Urls.WorkType
     , _isNested?: number): Urls.Url {
   str = str.trim();
   lastUrlType_ = Urls.Type.Full;
@@ -54,6 +54,9 @@ export const convertToUrl_ = function (str: string, keyword?: string | null, vim
   const isQuoted = oldString[0] === '"' && oldString.endsWith('"'),
   oldStrForSearch = oldString;
   str = oldString = isQuoted ? oldString.slice(1, -1) : oldString;
+  /* Legacy alias: settings/bookmarks saved before the Surfcast rename may still
+     use the old scheme; normalize it to surfcast:// once here. */
+  if (str.startsWith("vimium://")) { str = oldString = "surfcast://" + str.slice(9); }
   if ((<RegExpOne> /^[A-Za-z]:(?:[\\/](?![:*?"<>|/])|$)|^\/(?:Users|home|root)\/[^:*?"<>|/]+/).test(str)
       || str.startsWith("\\\\") && str.length > 3) {
     return convertFromFilePath(str)
@@ -85,16 +88,16 @@ export const convertToUrl_ = function (str: string, keyword?: string | null, vim
       type = Urls.Type.Search;
     }
   }
-  else if (str.startsWith("vimium:")) {
-    type = Urls.Type.PlainVimium;
-    vimiumUrlWork = vimiumUrlWork! | 0;
-    str = oldString.slice(9);
-    if (vimiumUrlWork < Urls.WorkType.ConvertKnown || !str) {
-      oldString = "vimium://" + str;
+  else if (str.startsWith("surfcast:")) {
+    type = Urls.Type.PlainSurfcast;
+    surfcastUrlWork = surfcastUrlWork! | 0;
+    str = oldString.slice(11);
+    if (surfcastUrlWork < Urls.WorkType.ConvertKnown || !str) {
+      oldString = "surfcast://" + str;
     }
-    else if (vimiumUrlWork === Urls.WorkType.ConvertKnown || isQuoted
-        || !(oldString = evalVimiumUrl_(str, vimiumUrlWork, null, (_isNested || 0) + 1) as string)) {
-      oldString = formatVimiumUrl_(str, false, vimiumUrlWork);
+    else if (surfcastUrlWork === Urls.WorkType.ConvertKnown || isQuoted
+        || !(oldString = evalSurfcastUrl_(str, surfcastUrlWork, null, (_isNested || 0) + 1) as string)) {
+      oldString = formatSurfcastUrl_(str, false, surfcastUrlWork);
     } else if (typeof oldString !== "string") {
       type = Urls.Type.Functional;
     }
@@ -179,16 +182,16 @@ export const convertToUrl_ = function (str: string, keyword?: string | null, vim
     ? (<RegExpI> /^extension:\/\//i).test(oldString) ? (OnFirefox ? "moz-" : "chrome-"
       ) + oldString : oldString
     : type === Urls.Type.Search ? // not increase _isNested here
-      createSearchUrl_(oldStrForSearch.split(spacesRe_), keyword, vimiumUrlWork, _isNested)
+      createSearchUrl_(oldStrForSearch.split(spacesRe_), keyword, surfcastUrlWork, _isNested)
     : type <= Urls.Type.MaxOfInputIsPlainUrl ?
       type === Urls.Type.NoScheme && _guessDomain(oldString, str) ||
       (checkInDomain_(str, arr && arr[4]) === 2 ? "https:" : "http:")
       + (type === Urls.Type.NoScheme ? "//" : "") + oldString
     : oldString;
 } as {
-  (string: string, keyword: string | null | undefined, vimiumUrlWork: Urls.WorkAllowEval): Urls.Url
-  (string: string, keyword?: string | null, vimiumUrlWork?: Urls.WorkEnsureString, _isNested?: number): string
-  (string: string, keyword?: string | null, vimiumUrlWork?: Urls.WorkType, _isNested?: number): Urls.Url
+  (string: string, keyword: string | null | undefined, surfcastUrlWork: Urls.WorkAllowEval): Urls.Url
+  (string: string, keyword?: string | null, surfcastUrlWork?: Urls.WorkEnsureString, _isNested?: number): string
+  (string: string, keyword?: string | null, surfcastUrlWork?: Urls.WorkType, _isNested?: number): Urls.Url
 }
 
 const checkInDomain_ = (host: string, port?: string | null): 0 | 1 | 2 => {
@@ -248,7 +251,7 @@ export const removeComposedScheme_ = (url: string): string => {
   return i ? url.slice(i) : url;
 }
 
-export const formatVimiumUrl_ = (fullPath: string, partly: boolean, vimiumUrlWork: Urls.WorkType): string => {
+export const formatSurfcastUrl_ = (fullPath: string, partly: boolean, surfcastUrlWork: Urls.WorkType): string => {
   let ind: number, subPath = "", query = "", tempStr: string | undefined, path = fullPath.trim();
   if (!path) { return partly ? "" : Origin2_ + "pages/" }
   if (ind = path.indexOf(" ") + 1) {
@@ -271,10 +274,10 @@ export const formatVimiumUrl_ = (fullPath: string, partly: boolean, vimiumUrlWor
       return newTabUrl_f
     } else if (path[0] === "/" || KnownPages_.indexOf(path) >= 0) {
       path += ".html";
-    } else if (vimiumUrlWork === Urls.WorkType.ActIfNoSideEffects  || vimiumUrlWork === Urls.WorkType.ConvertKnown) {
-      return "vimium://" + fullPath.trim();
+    } else if (surfcastUrlWork === Urls.WorkType.ActIfNoSideEffects  || surfcastUrlWork === Urls.WorkType.ConvertKnown) {
+      return "surfcast://" + fullPath.trim();
     } else {
-      path = "show.html#!url vimium://" + path;
+      path = "show.html#!url surfcast://" + path;
     }
   }
   if (!partly && (!tempStr || !tempStr.includes("://"))) {
@@ -284,26 +287,26 @@ export const formatVimiumUrl_ = (fullPath: string, partly: boolean, vimiumUrlWor
   return path + (query && (path.includes("#") ? " " : "#!") + query);
 }
 
-export const createSearchUrl_ = function (query: string[], keyword: string, vimiumUrlWork: Urls.WorkType
+export const createSearchUrl_ = function (query: string[], keyword: string, surfcastUrlWork: Urls.WorkType
     , _isNested?: number): Urls.Url {
   keyword = keyword || "~"
   const pattern = searchEngines_.map.get(keyword)
   const url: string = pattern ? createSearch_(query, pattern.url_, pattern.blank_) : query.join(" ")
   if (!_isNested) { hasUsedKeyword_ = !!pattern && keyword !== "~" }
   if (keyword !== "~") {
-    return convertToUrl_(url, null, vimiumUrlWork, (_isNested || 0) + 1)
+    return convertToUrl_(url, null, surfcastUrlWork, (_isNested || 0) + 1)
   }
   lastUrlType_ = Urls.Type.Search;
   return url;
 } as {
-  (query: string[], keyword: "~", vimiumUrlWork?: Urls.WorkType): string;
-  (query: string[], keyword: string | null | undefined, vimiumUrlWork: Urls.WorkAllowEval): Urls.Url
-  (query: string[], keyword?: string | null, vimiumUrlWork?: Urls.WorkEnsureString): string
-  (query: string[], keyword?: string | null, vimiumUrlWork?: Urls.WorkType, _isNested?: number): Urls.Url
+  (query: string[], keyword: "~", surfcastUrlWork?: Urls.WorkType): string;
+  (query: string[], keyword: string | null | undefined, surfcastUrlWork: Urls.WorkAllowEval): Urls.Url
+  (query: string[], keyword?: string | null, surfcastUrlWork?: Urls.WorkEnsureString): string
+  (query: string[], keyword?: string | null, surfcastUrlWork?: Urls.WorkType, _isNested?: number): Urls.Url
 }
 
 export const getDelimiter_ = (url: string, limit: number): string => {
-  return url.lastIndexOf("://", 21) < 0 || isJSUrl_(url) || url.startsWith("vimium://run") || url.startsWith("data:")
+  return url.lastIndexOf("://", 21) < 0 || isJSUrl_(url) || url.startsWith("surfcast://run") || url.startsWith("data:")
       || !(<RegExpOne> /\?|#.*=/).test(url.slice(0, limit)) ? "%20" : "+"
 }
 

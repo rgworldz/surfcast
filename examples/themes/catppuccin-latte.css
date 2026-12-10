@@ -1,0 +1,20 @@
+/* Surfcast - Catppuccin Latte in-page theme (link hints, HUD, which-key).
+   Reference only: Surfcast Options has no Custom CSS field.
+   The matching Vomnibar token is "theme-latte" (theme picker in Options). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(239,241,245,.90),rgba(230,233,239,.92));border-color:rgba(76,79,105,.28);color:#4c4f69}
+.D>.LH{background:linear-gradient(rgba(239,241,245,.94),rgba(230,233,239,.94));color:#4c4f69}
+.MC{color:#b06f0a}
+.MH{background:linear-gradient(rgba(136,57,239,.96),rgba(114,38,214,.96));border-color:rgba(136,57,239,.9);color:#eff1f5}
+.MH .MC{color:#ffd479}
+.IH{background:rgba(136,57,239,.12);border-color:rgba(136,57,239,.60)}
+.IHS{background:rgba(136,57,239,.30);border-color:#8839ef}
+.HUD{color:#4c4f69}
+.HUD:after{background:rgba(239,241,245,.88);border-color:rgba(76,79,105,.20)}
+.HUD.D{color:#4c4f69}
+.HUD.D:after{background:rgba(230,233,239,.90);border-color:rgba(76,79,105,.20)}
+.WK{background:rgba(239,241,245,.90);border-color:rgba(76,79,105,.20);color:#4c4f69}
+.WKT{color:#8839ef}
+.WKK{background:rgba(76,79,105,.10);border-color:rgba(76,79,105,.22);color:#8839ef}
+.WKL{color:#4c4f69}
+.WKF{color:rgba(76,79,105,.60)}

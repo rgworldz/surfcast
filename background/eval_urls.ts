@@ -1,5 +1,5 @@
 import {
-  set_evalVimiumUrl_, copy_, evalVimiumUrl_, substitute_, paste_, cPort, curTabId_, framesForTab_, needIcon_, setIcon_,
+  set_evalSurfcastUrl_, copy_, evalSurfcastUrl_, substitute_, paste_, cPort, curTabId_, framesForTab_, needIcon_, setIcon_,
   set_cPort, searchEngines_, OnEdge, OnChrome, CurCVer_, OnFirefox, CurFFVer_
 } from "./store"
 import { decodeEscapedURL_, spacesRe_, DecodeURLPart_ } from "./utils"
@@ -10,7 +10,7 @@ import { getPortUrl_, showHUD, showHUDEx } from "./ports"
 import * as Exclusions from "./exclusions"
 import { parseReuse } from "./open_urls"
 
-set_evalVimiumUrl_(function (path: string, workType?: Urls.WorkType
+set_evalSurfcastUrl_(function (path: string, workType?: Urls.WorkType
     , onlyOnce?: boolean | null, _isNested?: number): Urls.Url | null {
   let ind: number, cmd: string, arr: string[], obj: { u: string } | null
     , res: Urls.Url | string[] | Promise<string | null> | null;
@@ -113,7 +113,7 @@ set_evalVimiumUrl_(function (path: string, workType?: Urls.WorkType
         arr[2] = res;
       } else {
         return res.then(url => {
-          const res1 = url && evalVimiumUrl_("cd " + path + " " + (path.includes(" ") ? url : ". " + url)
+          const res1 = url && evalSurfcastUrl_("cd " + path + " " + (path.includes(" ") ? url : ". " + url)
               , workType as Urls.WorkAllowEval, onlyOnce, _isNested
               ) as string | Urls.BaseEvalResult | null;
           return !res1 ? [url ? "fail in parsing" : "No current tab found", Urls.kEval.ERROR]
@@ -254,7 +254,7 @@ const forceStatus_ = (act: Frames.ForcedStatusText): void => {
     newPassedKeys = DecodeURLPart_(newPassedKeys)
   }
   if (newPassedKeys && !newPassedKeys.startsWith("^ ")) {
-    logAndShow('"vimium://status" only accepts a list of hooked keys')
+    logAndShow('"surfcast://status" only accepts a list of hooked keys')
     newPassedKeys = "";
   } else if (newPassedKeys) {
     const passArr = newPassedKeys.match(<RegExpG> /<(?!<)(?:a-)?(?:c-)?(?:m-)?(?:s-)?(?:[a-z]\w+|[^\sA-Z])>|\S/g)

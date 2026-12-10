@@ -127,6 +127,7 @@ export let findBookmark_: (titleOrPath: string, isId: boolean) =>
 
 //#region command context
 export let keyFSM_: KeyFSM | null = null
+export let keyHintLabels_: SafeDict<string> | null = null
 export let mappedKeyRegistry_: SafeDict<string> | null = null
 export let keyToCommandMap_: Map<string, CommandsNS.Item>
 export let mappedKeyTypes_ = kMapKey.NONE
@@ -173,6 +174,9 @@ export const set_helpDialogData_ = <T extends typeof helpDialogData_> (_newDat: 
 /* eslint-enable @typescript-eslint/no-unnecessary-type-assertion */
 
 export const set_keyFSM_ = (_newKeyFSM: typeof keyFSM_): void => { keyFSM_ = _newKeyFSM }
+export const updateKeyHintLabels_ = (_newLabels: typeof keyHintLabels_): void => {
+  keyHintLabels_ = _newLabels
+}
 export const set_mappedKeyRegistry_ = (_newDict: typeof mappedKeyRegistry_): void => { mappedKeyRegistry_ = _newDict }
 export const set_keyToCommandMap_ = (_newMap: typeof keyToCommandMap_): void => { keyToCommandMap_ = _newMap }
 export const set_mappedKeyTypes_ = (_newTypes: typeof mappedKeyTypes_): void => { mappedKeyTypes_ = _newTypes }
@@ -231,7 +235,7 @@ export let paste_: (sed?: MixedSedOpts | null, len?: number, exOut?: InfoOnSed
 export let readInnerClipboard_: (name: string) => string = () => ""
 export let substitute_: (text: string, context: SedContext, sed?: MixedSedOpts | null, exOut?: InfoOnSed) => string
     = s => s
-export let evalVimiumUrl_: Urls.Executor = () => null
+export let evalSurfcastUrl_: Urls.Executor = () => null
 export let updateToLocal_: ((wait: number) => void) | true | null = null
 export let shownHash_: ((this: void) => string) | null = null
 export let runOnTee_: <K extends keyof TeeTasks>(task: K, serializable: TeeTasks[K]["s"]
@@ -244,7 +248,7 @@ export const set_copy_ = (_newCopy: typeof copy_): void => { copy_ = _newCopy }
 export const set_paste_ = (_newPaste: typeof paste_): void => { paste_ = _newPaste }
 export const set_readInnerClipboard_ = (_newRIC: typeof readInnerClipboard_): void => { readInnerClipboard_ = _newRIC }
 export const set_substitute_ = (_newSed: typeof substitute_): void => { substitute_ = _newSed }
-export const set_evalVimiumUrl_ = (_newEval: typeof evalVimiumUrl_): void => { evalVimiumUrl_ = _newEval }
+export const set_evalSurfcastUrl_ = (_newEval: typeof evalSurfcastUrl_): void => { evalSurfcastUrl_ = _newEval }
 export const set_shownHash_ = (_newHash: typeof shownHash_): void => { shownHash_ = _newHash }
 export const set_updateToLocal_ = (_newBackup: typeof updateToLocal_): void => { updateToLocal_ = _newBackup }
 export const set_runOnTee_ = (_newRunOnTee_: typeof runOnTee_): void => { runOnTee_ = _newRunOnTee_ }
@@ -270,7 +274,7 @@ export const CONST_ = {
   OffscreenFrame_: "/front/offscreen.html",
   HelpDialogJS: "/background/help_dialog.js" as const,
   OptionsPage_: GlobalConsts.OptionsPage as string, Platform_: "browser", BrowserName_: "",
-  HomePage_: "https://github.com/gdh1995/vimium-c",
+  HomePage_: "the upstream repository",
   GlobalCommands_: null as never as StandardShortcutNames[],
   ShowPage_: "/pages/show.html",
   VomnibarPageInner_: "", VomnibarScript_: "/front/vomnibar.js", VomnibarScript_f_: ""

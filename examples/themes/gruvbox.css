@@ -1,0 +1,20 @@
+/* Surfcast - Gruvbox in-page theme (link hints, HUD, which-key).
+   Reference only: Surfcast Options has no Custom CSS field.
+   The matching Vomnibar token is "theme-gruvbox" (theme picker in Options). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(40,40,40,.88),rgba(31,31,31,.90));border-color:rgba(212,190,152,.35);color:#d4be98}
+.D>.LH{background:linear-gradient(rgba(40,40,40,.92),rgba(31,31,31,.92));color:#d4be98}
+.MC{color:#d8a657}
+.MH{background:linear-gradient(rgba(125,174,163,.96),rgba(125,174,163,.88));border-color:rgba(125,174,163,.9);color:#282828}
+.MH .MC{color:#7a5c1e}
+.IH{background:rgba(125,174,163,.16);border-color:rgba(125,174,163,.75)}
+.IHS{background:rgba(125,174,163,.38);border-color:#7daea3}
+.HUD{color:#d4be98}
+.HUD:after{background:rgba(31,31,31,.87);border-color:rgba(212,190,152,.20)}
+.HUD.D{color:#d4be98}
+.HUD.D:after{background:rgba(31,31,31,.90);border-color:rgba(212,190,152,.20)}
+.WK{background:rgba(31,31,31,.90);border-color:rgba(212,190,152,.18);color:#d4be98}
+.WKT{color:#7daea3}
+.WKK{background:rgba(212,190,152,.12);border-color:rgba(212,190,152,.22);color:#d8a657}
+.WKL{color:#d4be98}
+.WKF{color:rgba(212,190,152,.55)}

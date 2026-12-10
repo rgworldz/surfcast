@@ -2,47 +2,113 @@
 <html data-version="1.73">
 <head>
 	<meta charset="utf-8">
-	<title>Vomnibar of Vimium C</title>
+	<title>Vomnibar of Surfcast</title>
 	<script defer src="vomnibar.js"></script>
 	<style>
-html{overflow:hidden;}
-body{background:#fff;border-radius:5px;box-shadow:0 2px 7px 0.5px rgba(0,0,0,0.8);contain:content;margin:9px 12px 10px;
-overflow:hidden;padding:0;position:relative;white-space:nowrap;}
-body::after{border:0.5px solid #555;border-radius:5px;bottom:0;left:0;pointer-events:none;position:fixed;right:0;top:0;}
-.inactive{opacity:0.6667;transition:opacity 167ms 33ms;}
-#bar{background:#f1f1f1;border-bottom:1px dashed #ccc;border-radius:4px 4px 0 0;
-contain:strict;font-size:0;height:34px;padding:10px;}#bar.empty{border-radius:4px;border:none;}
-#toolbar{color:#999;opacity:0;padding-right:8px;position:absolute;right:9px;top:17px;transition:opacity 120ms 80ms;}
+/*
+ * Modern glass theme (see MODERN_UI.md).
+ * Geometry contract with VomnibarNS.PixelData in typings/surfcast.d.ts:
+ *   html padding 9px 12px 10px  -> MarginV1=9, MarginV2=10, MarginH=24 (on html, not body, so margins cannot collapse at the iframe edge)
+ *   #bar 40px height + 10px vertical padding (content-box) + 1px bottom border -> InputBar=60
+ *   .item height 52px, last item (.b) 78px -> Item=52, LastItemDelta=26
+ *   (.b's extra 24px bottom strip holds the footer hints in .b::after; empty lists are unaffected)
+ * Keep these numbers in sync, or the iframe computed by vomnibar.ts will clip/overflow.
+ */
+html{overflow:hidden;padding:9px 12px 10px;}
+body{
+	--vc-accent:#5e5ce6;
+	--vc-accent-soft:rgba(94,92,230,.14);
+	--vc-accent-border:rgba(94,92,230,.20);
+	--vc-bg:linear-gradient(135deg,rgba(255,255,255,.80),rgba(255,255,255,.62));
+	--vc-bg-solid:rgba(250,250,252,.92);
+	--vc-blur:blur(30px) saturate(1.9);
+	--vc-border:rgba(255,255,255,.75);
+	--vc-edge:rgba(20,20,40,.08);
+	--vc-field:rgba(255,255,255,.58);
+	--vc-field-border:rgba(20,20,40,.09);
+	--vc-ink:#17171d;
+	--vc-muted:#6d6f7a;
+	--vc-line:rgba(20,20,40,.08);
+	--vc-tile:rgba(20,20,40,.055);
+	--vc-sel:linear-gradient(90deg,rgba(94,92,230,.16),rgba(94,92,230,.07));
+	--vc-hover:rgba(20,20,40,.05);
+	--vc-match:rgba(255,190,60,.50);
+	--vc-shadow:0 1px 4px rgba(15,15,35,.14),inset 0 1px 0 rgba(255,255,255,.85);
+	animation:vc-in 170ms cubic-bezier(.2,.9,.25,1);
+	background:var(--vc-bg);
+	backdrop-filter:var(--vc-blur);
+	-webkit-backdrop-filter:var(--vc-blur);
+	border-radius:18px;
+	box-shadow:var(--vc-shadow);
+	box-sizing:border-box;
+	color:var(--vc-ink);
+	contain:content;
+	font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Heiti SC","WenQuanYi Micro Hei",sans-serif;
+	margin:0;
+	overflow:hidden;
+	padding:0;
+	position:relative;
+	white-space:nowrap;
+}
+@keyframes vc-in{from{opacity:0;transform:translateY(7px) scale(.995)}to{opacity:1;transform:none}}
+body::after{border:.5px solid var(--vc-edge);border-radius:18px;bottom:0;content:"";left:0;pointer-events:none;position:absolute;right:0;top:0;}
+.inactive{opacity:.72;transition:opacity 167ms 33ms;}
+#bar{
+	background:transparent;
+	border-bottom:1px solid var(--vc-line);
+	border-radius:17px 17px 0 0;
+	box-sizing:content-box;
+	contain:strict;
+	font-size:0;
+	height:40px;
+	padding:10px 12px;
+	position:relative;
+}
+#bar.empty{border-bottom-color:transparent;border-radius:17px;}
+#toolbar{color:var(--vc-muted);opacity:0;padding-right:2px;position:absolute;right:20px;top:20px;transition:opacity 120ms 80ms;}
 #toolbar,.label{-webkit-user-select:none;user-select:none;}#toolbar:hover,.inactive #toolbar{opacity:1;}
-.button{contain:strict;cursor:default;display:inline-block;fill:currentColor;height:20px;margin-left:8px;
-stroke:currentColor;width:20px;}.button:hover{background:rgba(255,255,255,0.8);color:#666;}
-#input{background:#fff;border:0.5px solid #e8e8e8;border-radius:3px;box-shadow:0 0 1.5px #444;box-sizing:border-box;
-color:#000;contain:strict;font-size:20px;height:34px;outline:none;padding:4px 9.5px;width:100%;}
-#list{border-radius:0 0 4px 4px;contain:content;}
-.item{border-bottom:0.5px solid #ddd;box-sizing:border-box;contain:strict;height:44px;padding:4px 20px 0;}
-.b{border-bottom-style:none;border-radius:0 0 4px 4px;height:46px;}
-.item:hover{background-color:#cddbef;border-style:none;}
-.alt .alt-index::after{background:rgba(255,255,255,0.8);border-radius:21px;color:#333;
-content:attr(data-alt-index);font-size:24px;
+.button{border-radius:7px;contain:strict;cursor:default;display:inline-block;fill:currentColor;height:20px;margin-left:8px;
+stroke:currentColor;width:20px;}.button:hover{background:var(--vc-hover);color:var(--vc-ink);}
+#input{background:var(--vc-field);border:.5px solid var(--vc-field-border);border-radius:12px;box-shadow:inset 0 1px 2px rgba(20,20,40,.04);
+box-sizing:border-box;caret-color:var(--vc-accent);color:var(--vc-ink);contain:strict;font-size:17px;font-weight:500;height:40px;outline:none;padding:0 14px;width:100%;}
+#input:focus{border-color:var(--vc-accent-border);box-shadow:0 0 0 3px var(--vc-accent-soft),inset 0 1px 2px rgba(20,20,40,.04);}
+#input::placeholder{color:var(--vc-muted);font-weight:400;}
+#list{border-radius:0 0 17px 17px;contain:content;padding:2px 6px 0;scrollbar-color:rgba(120,120,130,.45) transparent;scrollbar-width:thin;}
+#list::-webkit-scrollbar{width:8px;}
+#list::-webkit-scrollbar-thumb{background:rgba(120,120,130,.38);border-radius:99px;}
+#list::-webkit-scrollbar-thumb:hover{background:rgba(120,120,130,.6);}
+#list::-webkit-scrollbar-track{background:transparent;}
+.item{border:.5px solid transparent;border-radius:12px;box-sizing:border-box;color:var(--vc-ink);contain:strict;height:52px;padding:6px 10px;}
+.b{border-radius:12px;height:78px;position:relative;}
+.b::after{bottom:6px;color:var(--vc-muted);content:var(--vc-foot,"↵ open · ⌘↵ new tab · esc close");font-size:11px;font-weight:500;left:47px;line-height:16px;position:absolute;}
+.item:hover{background-color:var(--vc-hover);}
+.alt .alt-index::after{background:var(--vc-bg-solid);border:1px solid var(--vc-line);border-radius:11px;box-shadow:0 6px 18px rgba(15,15,35,.18);color:var(--vc-ink);
+content:attr(data-alt-index);font-size:19px;
 height:39px;line-height:39px;position:absolute;left:calc(50% - 20px);text-align:center;top:2px;width:39px}
-.p{border-color:#bbcee9;}.item.s{background-color:#bed1ea;border-style:none;}
-.top{height:20px;overflow:hidden;font:16px/20px "Helvetica Neue",Arial,"PingFang SC",
-"Hiragino Sans GB","Microsoft YaHei","Heiti SC","WenQuanYi Micro Hei",sans-serif;}
-.icon{background:20px 0/16px no-repeat;fill:#999;fill:var(--vc-c,#999);height:16px;
-margin:1.5px 4px 0 0;padding-right:20px;width:16px;vertical-align:top;}
-.tab,.math{stroke:#999;stroke:var(--vc-c,#999);stroke-width:4;fill:none;}
-.no-favicon .icon{margin-right:-16px;background:none !important;}
-.label,.time{color:#999;display:inline-block;font-size:14px;font-weight:normal;}
+.p{border-color:transparent;}
+.item.s{background:var(--vc-sel);border-color:var(--vc-accent-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);}
+.top{align-items:center;display:flex;gap:9px;height:24px;overflow:hidden;
+font-size:15px;font-weight:550;line-height:24px;}
+.title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.icon{background-position:center;background-size:16px;background-repeat:no-repeat;border-radius:8px;box-sizing:border-box;fill:var(--vc-muted);fill:var(--vc-c,var(--vc-muted));flex:0 0 28px;height:28px;margin:0;padding:6px;width:28px;}
+.tab,.math{stroke:var(--vc-muted);stroke:var(--vc-c,var(--vc-muted));stroke-width:4;fill:none;}
+.no-favicon .icon{display:none;}
+.no-favicon .bottom{margin-left:0;}
+.label,.time{color:var(--vc-muted);display:inline-block;flex:0 0 auto;font-size:11px;font-weight:500;}
+.label{background:var(--vc-tile);border-radius:999px;margin-left:2px;padding:2px 8px;}
+.time{margin-left:8px;}
 .undo{font-family:sans-serif,STIXGeneral;}
-.bottom{height:18px;line-height:14px;margin-left:20px;overflow:hidden;}
-a{color:#3b517d;cursor:default;font:14px/18px "Helvetica Neue",Arial,sans-serif;text-decoration:none;}
+.bottom{color:var(--vc-muted);height:16px;line-height:16px;margin-left:37px;overflow:hidden;text-overflow:ellipsis;}
+a{color:var(--vc-muted);cursor:default;font-size:12.5px;text-decoration:none;}
 .mono-url a{font-family:Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;}
-match{color:#000;font-weight:bold;}.title>match{text-decoration:underline;}
-#toggle-dark{stroke-linecap:round;stroke-linejoin:bevel;}.i-moon{fill:none;stroke-width:1.4;}
-.i-sun{stroke-width:2.1}#toggle-dark:not(.toggled) .i-sun,#toggle-dark.toggled .i-moon{visibility:hidden;}
+match{color:var(--vc-ink);font-weight:700;}
+.title>match{background:linear-gradient(transparent 58%,var(--vc-match) 58%);text-decoration:none;}
+.bottom match{background:linear-gradient(transparent 58%,var(--vc-match) 58%);}
 #close{stroke-linecap:round;stroke-linejoin:round;stroke-width:2.4;}
-.level-2{padding-right:32px;}.level-3{padding-right:48px;}.level-4{padding-right:60px;}.level-5{padding-right:72px;}
+.level-2{margin-left:14px}.level-3{margin-left:28px}.level-4{margin-left:42px}.level-5{margin-left:56px}
 .less-motion .inactive, .less-motion #toolbar{transition:none;}
+.less-motion{animation:none !important;}
+@media (prefers-reduced-motion: reduce){body{animation:none}.inactive,#toolbar{transition:none}}
 .tab{d:path("M2 22v36h44V22zm8 0v-8h44v36h-6m8 -8h6V6H18v6");}
 .math{d:path("M2 2h60v60H2zm8 8H54V22H10zm0 20h8v8h-8zm0 16h8v8h-8zm16 0h8v8h-8zm0-16h8v8h-8zm16 0h12v24H42z");}
 .bookm{d:path("M32 0l8 20 24 2-20 14 6 26-18-14-20 14 8-26L0 22l24-2");}
@@ -52,22 +118,360 @@ match{color:#000;font-weight:bold;}.title>match{text-decoration:underline;}
 </style>
 	<style data-media="(forced-colors: active)" id="high-contrast">
 *{border-radius:0 !important;}body::after{content:"";border-radius:0;}
-.inactive,#toolbar{opacity:1;}#toggle-dark{display:none;}.btn_svg{stroke:#999;}:hover>.btn_svg{stroke:currentColor;}
-.s,.item:hover{border-bottom-style:solid;}.s>.top,:hover>.top{font-weight:bold;--vc-c:currentColor;}
+body{animation:none;}
+.inactive,#toolbar{opacity:1;}.btn_svg{stroke:#999;}:hover>.btn_svg{stroke:currentColor;}
+.s,.item:hover{border-bottom-style:solid;outline:2px solid currentColor;}.s>.top,:hover>.top{font-weight:bold;--vc-c:currentColor;}
 </style>
 	<style id="dark">
-body::after{content:"";}
-#bar{background:#333;border-color:#666;}#list{background:#000;}
-#input{background:#000;border-color:#171717;box-shadow:0 0 1.5px #ccc;color:#ccc;}
-#toolbar{color:#666;opacity:1;}.button:hover{background:#000;color:#999;}
-.item{border-color:#333;}.item:hover{background-color:#101e32;}
-.p{border-color:#1b3355;}.item.s{background-color:#1b3355;}
-.top,match{color:#c4c4c4;}a{color:#97aace;}
+body{
+	--vc-accent:#a5a0ff;
+	--vc-accent-soft:rgba(122,119,255,.28);
+	--vc-accent-border:rgba(165,160,255,.34);
+	--vc-bg:linear-gradient(135deg,rgba(44,44,52,.82),rgba(24,24,30,.88));
+	--vc-bg-solid:rgba(28,28,34,.95);
+	--vc-border:rgba(255,255,255,.14);
+	--vc-edge:rgba(255,255,255,.10);
+	--vc-field:rgba(255,255,255,.07);
+	--vc-field-border:rgba(255,255,255,.10);
+	--vc-ink:#f5f5f7;
+	--vc-muted:rgba(235,235,245,.58);
+	--vc-line:rgba(255,255,255,.10);
+	--vc-tile:rgba(255,255,255,.10);
+	--vc-sel:linear-gradient(90deg,rgba(122,119,255,.34),rgba(122,119,255,.15));
+	--vc-hover:rgba(255,255,255,.07);
+	--vc-match:rgba(255,190,60,.42);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10);
+	color-scheme:dark;
+}
+#toolbar{color:var(--vc-muted);opacity:.8;}
+.top,match{color:var(--vc-ink);}a{color:var(--vc-muted);}
 </style>
-	<style id="time">.time{float:right;}.time:hover{color:currentColor}</style>
+	<style id="theme-mocha">
+/* Catppuccin Mocha. Enable via vomnibarOptions.styles token "theme-mocha"; pair with examples/themes/catppuccin-mocha.css. */
+body{
+	--vc-accent:#cba6f7;
+	--vc-accent-soft:rgba(203,166,247,.18);
+	--vc-accent-border:rgba(203,166,247,.35);
+	--vc-bg:linear-gradient(135deg,rgba(30,30,46,.86),rgba(24,24,37,.90));
+	--vc-bg-solid:rgba(24,24,37,.95);
+	--vc-border:rgba(205,214,244,.16);
+	--vc-edge:rgba(205,214,244,.12);
+	--vc-field:rgba(205,214,244,.07);
+	--vc-field-border:rgba(205,214,244,.12);
+	--vc-ink:#cdd6f4;
+	--vc-muted:rgba(205,214,244,.60);
+	--vc-line:rgba(205,214,244,.10);
+	--vc-tile:rgba(205,214,244,.09);
+	--vc-sel:linear-gradient(90deg,rgba(203,166,247,.32),rgba(203,166,247,.12));
+	--vc-hover:rgba(205,214,244,.07);
+	--vc-match:rgba(249,226,175,.38);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(205,214,244,.10);
+	color-scheme:dark;
+}
+</style>
+	<style id="theme-latte">
+/* Catppuccin Latte. Enable via vomnibarOptions.styles token "theme-latte"; pair with examples/themes/catppuccin-latte.css. */
+body{
+	--vc-accent:#8839ef;
+	--vc-accent-soft:rgba(136,57,239,.12);
+	--vc-accent-border:rgba(136,57,239,.25);
+	--vc-bg:linear-gradient(135deg,rgba(239,241,245,.88),rgba(230,233,239,.85));
+	--vc-bg-solid:rgba(239,241,245,.96);
+	--vc-border:rgba(76,79,105,.14);
+	--vc-edge:rgba(76,79,105,.10);
+	--vc-field:rgba(255,255,255,.65);
+	--vc-field-border:rgba(76,79,105,.12);
+	--vc-ink:#4c4f69;
+	--vc-muted:rgba(76,79,105,.62);
+	--vc-line:rgba(76,79,105,.10);
+	--vc-tile:rgba(76,79,105,.07);
+	--vc-sel:linear-gradient(90deg,rgba(136,57,239,.16),rgba(136,57,239,.07));
+	--vc-hover:rgba(76,79,105,.06);
+	--vc-match:rgba(223,142,29,.35);
+	--vc-shadow:0 1px 4px rgba(76,79,105,.16),inset 0 1px 0 rgba(255,255,255,.85);
+	color-scheme:light;
+}
+</style>
+	<style id="theme-onedark">
+/* One Dark. Enable via vomnibarOptions.styles token "theme-onedark"; pair with examples/themes/onedark.css. */
+body{
+	--vc-accent:#61afef;
+	--vc-accent-soft:rgba(97,175,239,.18);
+	--vc-accent-border:rgba(97,175,239,.32);
+	--vc-bg:linear-gradient(135deg,rgba(40,44,52,.87),rgba(33,37,43,.92));
+	--vc-bg-solid:rgba(33,37,43,.96);
+	--vc-border:rgba(171,178,191,.16);
+	--vc-edge:rgba(171,178,191,.12);
+	--vc-field:rgba(171,178,191,.08);
+	--vc-field-border:rgba(171,178,191,.12);
+	--vc-ink:#abb2bf;
+	--vc-muted:rgba(171,178,191,.60);
+	--vc-line:rgba(171,178,191,.10);
+	--vc-tile:rgba(171,178,191,.09);
+	--vc-sel:linear-gradient(90deg,rgba(97,175,239,.30),rgba(97,175,239,.12));
+	--vc-hover:rgba(171,178,191,.07);
+	--vc-match:rgba(229,192,123,.38);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(171,178,191,.10);
+	color-scheme:dark;
+}
+</style>
+	<style id="theme-tokyonight">
+/* Tokyo Night. Enable via vomnibarOptions.styles token "theme-tokyonight"; pair with examples/themes/tokyo-night.css. */
+body{
+	--vc-accent:#7aa2f7;
+	--vc-accent-soft:rgba(122,162,247,.18);
+	--vc-accent-border:rgba(122,162,247,.34);
+	--vc-bg:linear-gradient(135deg,rgba(26,27,38,.87),rgba(22,22,30,.92));
+	--vc-bg-solid:rgba(22,22,30,.96);
+	--vc-border:rgba(192,202,245,.15);
+	--vc-edge:rgba(192,202,245,.11);
+	--vc-field:rgba(192,202,245,.07);
+	--vc-field-border:rgba(192,202,245,.11);
+	--vc-ink:#c0caf5;
+	--vc-muted:rgba(192,202,245,.60);
+	--vc-line:rgba(192,202,245,.10);
+	--vc-tile:rgba(192,202,245,.09);
+	--vc-sel:linear-gradient(90deg,rgba(122,162,247,.30),rgba(122,162,247,.12));
+	--vc-hover:rgba(192,202,245,.07);
+	--vc-match:rgba(224,175,104,.38);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(192,202,245,.10);
+	color-scheme:dark;
+}
+</style>
+	<style id="theme-osaka-jade">
+/* Osaka Jade. Enable via vomnibarOptions.styles token "theme-osaka-jade"; pair with examples/themes/osaka-jade.css. Omarchy's original dark jade theme (omacom/omarchy-osaka-jade-theme). */
+body{
+	--vc-accent:#509475;
+	--vc-accent-soft:rgba(80,148,117,.18);
+	--vc-accent-border:rgba(80,148,117,.34);
+	--vc-bg:linear-gradient(135deg,rgba(17,28,24,.88),rgba(12,21,18,.90));
+	--vc-bg-solid:rgba(12,21,18,.96);
+	--vc-border:rgba(193,196,151,.16);
+	--vc-edge:rgba(193,196,151,.12);
+	--vc-field:rgba(193,196,151,.07);
+	--vc-field-border:rgba(193,196,151,.12);
+	--vc-ink:#c1c497;
+	--vc-muted:rgba(193,196,151,.60);
+	--vc-line:rgba(193,196,151,.10);
+	--vc-tile:rgba(193,196,151,.09);
+	--vc-sel:linear-gradient(90deg,rgba(80,148,117,.32),rgba(80,148,117,.12));
+	--vc-hover:rgba(193,196,151,.07);
+	--vc-match:rgba(247,232,178,.38);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	color-scheme:dark;
+}
+</style>
+	<style id="theme-nord">
+/* Nord. Enable via vomnibarOptions.styles token "theme-nord"; pair with examples/themes/nord.css. Nord palette (nordtheme.com), as shipped with Omarchy. */
+body{
+	--vc-accent:#81a1c1;
+	--vc-accent-soft:rgba(129,161,193,.18);
+	--vc-accent-border:rgba(129,161,193,.34);
+	--vc-bg:linear-gradient(135deg,rgba(46,52,64,.88),rgba(38,44,54,.90));
+	--vc-bg-solid:rgba(38,44,54,.96);
+	--vc-border:rgba(216,222,233,.16);
+	--vc-edge:rgba(216,222,233,.12);
+	--vc-field:rgba(216,222,233,.07);
+	--vc-field-border:rgba(216,222,233,.12);
+	--vc-ink:#d8dee9;
+	--vc-muted:rgba(216,222,233,.60);
+	--vc-line:rgba(216,222,233,.10);
+	--vc-tile:rgba(216,222,233,.09);
+	--vc-sel:linear-gradient(90deg,rgba(129,161,193,.32),rgba(129,161,193,.12));
+	--vc-hover:rgba(216,222,233,.07);
+	--vc-match:rgba(235,203,139,.38);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	color-scheme:dark;
+}
+</style>
+	<style id="theme-gruvbox">
+/* Gruvbox. Enable via vomnibarOptions.styles token "theme-gruvbox"; pair with examples/themes/gruvbox.css. Gruvbox medium, as shipped with Omarchy. */
+body{
+	--vc-accent:#7daea3;
+	--vc-accent-soft:rgba(125,174,163,.18);
+	--vc-accent-border:rgba(125,174,163,.34);
+	--vc-bg:linear-gradient(135deg,rgba(40,40,40,.88),rgba(31,31,31,.90));
+	--vc-bg-solid:rgba(31,31,31,.96);
+	--vc-border:rgba(212,190,152,.16);
+	--vc-edge:rgba(212,190,152,.12);
+	--vc-field:rgba(212,190,152,.07);
+	--vc-field-border:rgba(212,190,152,.12);
+	--vc-ink:#d4be98;
+	--vc-muted:rgba(212,190,152,.60);
+	--vc-line:rgba(212,190,152,.10);
+	--vc-tile:rgba(212,190,152,.09);
+	--vc-sel:linear-gradient(90deg,rgba(125,174,163,.32),rgba(125,174,163,.12));
+	--vc-hover:rgba(212,190,152,.07);
+	--vc-match:rgba(216,166,87,.38);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	color-scheme:dark;
+}
+</style>
+	<style id="theme-rose-pine">
+/* Rosé Pine (Dawn). Enable via vomnibarOptions.styles token "theme-rose-pine"; pair with examples/themes/rose-pine.css. Rosé Pine Dawn (light), as shipped with Omarchy. */
+body{
+	--vc-accent:#56949f;
+	--vc-accent-soft:rgba(86,148,159,.16);
+	--vc-accent-border:rgba(86,148,159,.28);
+	--vc-bg:linear-gradient(135deg,rgba(250,244,237,.88),rgba(242,233,225,.90));
+	--vc-bg-solid:rgba(242,233,225,.97);
+	--vc-border:rgba(87,82,121,.14);
+	--vc-edge:rgba(87,82,121,.10);
+	--vc-field:rgba(255,255,255,.65);
+	--vc-field-border:rgba(87,82,121,.12);
+	--vc-ink:#575279;
+	--vc-muted:rgba(87,82,121,.62);
+	--vc-line:rgba(87,82,121,.10);
+	--vc-tile:rgba(87,82,121,.07);
+	--vc-sel:linear-gradient(90deg,rgba(86,148,159,.18),rgba(86,148,159,.08));
+	--vc-hover:rgba(87,82,121,.06);
+	--vc-match:rgba(234,157,52,.38);
+	--vc-shadow:0 1px 4px rgba(60,50,90,.16),inset 0 1px 0 rgba(255,255,255,.85);
+	color-scheme:light;
+}
+</style>
+	<style id="theme-kanagawa">
+/* Kanagawa. Enable via vomnibarOptions.styles token "theme-kanagawa"; pair with examples/themes/kanagawa.css. Kanagawa Wave, as shipped with Omarchy. */
+body{
+	--vc-accent:#7e9cd8;
+	--vc-accent-soft:rgba(126,156,216,.18);
+	--vc-accent-border:rgba(126,156,216,.34);
+	--vc-bg:linear-gradient(135deg,rgba(31,31,40,.88),rgba(24,24,32,.90));
+	--vc-bg-solid:rgba(24,24,32,.96);
+	--vc-border:rgba(220,215,186,.16);
+	--vc-edge:rgba(220,215,186,.12);
+	--vc-field:rgba(220,215,186,.07);
+	--vc-field-border:rgba(220,215,186,.12);
+	--vc-ink:#dcd7ba;
+	--vc-muted:rgba(220,215,186,.60);
+	--vc-line:rgba(220,215,186,.10);
+	--vc-tile:rgba(220,215,186,.09);
+	--vc-sel:linear-gradient(90deg,rgba(126,156,216,.32),rgba(126,156,216,.12));
+	--vc-hover:rgba(220,215,186,.07);
+	--vc-match:rgba(230,195,132,.38);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	color-scheme:dark;
+}
+</style>
+	<style id="theme-everforest">
+/* Everforest. Enable via vomnibarOptions.styles token "theme-everforest"; pair with examples/themes/everforest.css. Everforest medium, as shipped with Omarchy. */
+body{
+	--vc-accent:#7fbbb3;
+	--vc-accent-soft:rgba(127,187,179,.18);
+	--vc-accent-border:rgba(127,187,179,.34);
+	--vc-bg:linear-gradient(135deg,rgba(45,53,59,.88),rgba(37,45,51,.90));
+	--vc-bg-solid:rgba(37,45,51,.96);
+	--vc-border:rgba(211,198,170,.16);
+	--vc-edge:rgba(211,198,170,.12);
+	--vc-field:rgba(211,198,170,.07);
+	--vc-field-border:rgba(211,198,170,.12);
+	--vc-ink:#d3c6aa;
+	--vc-muted:rgba(211,198,170,.60);
+	--vc-line:rgba(211,198,170,.10);
+	--vc-tile:rgba(211,198,170,.09);
+	--vc-sel:linear-gradient(90deg,rgba(127,187,179,.32),rgba(127,187,179,.12));
+	--vc-hover:rgba(211,198,170,.07);
+	--vc-match:rgba(219,188,127,.38);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	color-scheme:dark;
+}
+</style>
+	<style id="theme-solarized">
+/* Solarized Dark. Enable via vomnibarOptions.styles token "theme-solarized"; pair with examples/themes/solarized.css. */
+body{
+	--vc-accent:#b58900;
+	--vc-accent-soft:rgba(181,137,0,.18);
+	--vc-accent-border:rgba(181,137,0,.34);
+	--vc-bg:linear-gradient(135deg,rgba(0,43,54,.88),rgba(7,54,66,.90));
+	--vc-bg-solid:rgba(7,54,66,.96);
+	--vc-border:rgba(147,161,161,.16);
+	--vc-edge:rgba(147,161,161,.12);
+	--vc-field:rgba(147,161,161,.07);
+	--vc-field-border:rgba(147,161,161,.12);
+	--vc-ink:#93a1a1;
+	--vc-muted:rgba(147,161,161,.60);
+	--vc-line:rgba(147,161,161,.10);
+	--vc-tile:rgba(147,161,161,.09);
+	--vc-sel:linear-gradient(90deg,rgba(181,137,0,.32),rgba(181,137,0,.12));
+	--vc-hover:rgba(147,161,161,.07);
+	--vc-match:rgba(203,75,22,.45);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	color-scheme:dark;
+}
+</style>
+	<style id="theme-ayu">
+/* Ayu Dark. Enable via vomnibarOptions.styles token "theme-ayu"; pair with examples/themes/ayu.css. */
+body{
+	--vc-accent:#ffb454;
+	--vc-accent-soft:rgba(255,180,84,.18);
+	--vc-accent-border:rgba(255,180,84,.34);
+	--vc-bg:linear-gradient(135deg,rgba(11,14,20,.88),rgba(17,21,28,.90));
+	--vc-bg-solid:rgba(17,21,28,.96);
+	--vc-border:rgba(191,189,182,.16);
+	--vc-edge:rgba(191,189,182,.12);
+	--vc-field:rgba(191,189,182,.07);
+	--vc-field-border:rgba(191,189,182,.12);
+	--vc-ink:#bfbdb6;
+	--vc-muted:rgba(191,189,182,.60);
+	--vc-line:rgba(191,189,182,.10);
+	--vc-tile:rgba(191,189,182,.09);
+	--vc-sel:linear-gradient(90deg,rgba(255,180,84,.30),rgba(255,180,84,.12));
+	--vc-hover:rgba(191,189,182,.07);
+	--vc-match:rgba(231,197,71,.40);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	color-scheme:dark;
+}
+</style>
+	<style id="theme-dracula">
+/* Dracula. Enable via vomnibarOptions.styles token "theme-dracula"; pair with examples/themes/dracula.css. */
+body{
+	--vc-accent:#ff79c6;
+	--vc-accent-soft:rgba(255,121,198,.18);
+	--vc-accent-border:rgba(255,121,198,.34);
+	--vc-bg:linear-gradient(135deg,rgba(40,42,54,.88),rgba(33,34,44,.90));
+	--vc-bg-solid:rgba(33,34,44,.96);
+	--vc-border:rgba(248,248,242,.16);
+	--vc-edge:rgba(248,248,242,.12);
+	--vc-field:rgba(248,248,242,.07);
+	--vc-field-border:rgba(248,248,242,.12);
+	--vc-ink:#f8f8f2;
+	--vc-muted:rgba(248,248,242,.60);
+	--vc-line:rgba(248,248,242,.10);
+	--vc-tile:rgba(248,248,242,.09);
+	--vc-sel:linear-gradient(90deg,rgba(255,121,198,.30),rgba(255,121,198,.12));
+	--vc-hover:rgba(248,248,242,.07);
+	--vc-match:rgba(241,250,140,.42);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	color-scheme:dark;
+}
+</style>
+	<style id="theme-vaporwave">
+/* Vaporwave (retro pink/cyan/purple). Enable via vomnibarOptions.styles token "theme-vaporwave"; pair with examples/themes/vaporwave.css. */
+body{
+	--vc-accent:#ff71ce;
+	--vc-accent-soft:rgba(255,113,206,.18);
+	--vc-accent-border:rgba(255,113,206,.34);
+	--vc-bg:linear-gradient(135deg,rgba(26,11,46,.88),rgba(16,4,38,.90));
+	--vc-bg-solid:rgba(16,4,38,.96);
+	--vc-border:rgba(239,230,255,.16);
+	--vc-edge:rgba(239,230,255,.12);
+	--vc-field:rgba(239,230,255,.07);
+	--vc-field-border:rgba(239,230,255,.12);
+	--vc-ink:#efe6ff;
+	--vc-muted:rgba(239,230,255,.62);
+	--vc-line:rgba(239,230,255,.10);
+	--vc-tile:rgba(239,230,255,.09);
+	--vc-sel:linear-gradient(90deg,rgba(255,113,206,.30),rgba(185,103,255,.14));
+	--vc-hover:rgba(239,230,255,.07);
+	--vc-match:rgba(1,205,254,.42);
+	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	color-scheme:dark;
+}
+</style>
+	<style id="time">.time{border-radius:999px;}.time:hover{color:var(--vc-ink)}</style>
 	<style id="filtered">
 body::after{content:"";}body{box-shadow:none;}
-#toolbar{opacity:0;}#bar{background:#ccc}.has-dark>#bar{background:#0e0e0e}
+#toolbar{opacity:0;}#bar{background:var(--vc-field)}.has-dark>#bar{background:var(--vc-field)}
 	</style>
 </head>
 <body style="display: none;">
@@ -75,11 +479,7 @@ body::after{content:"";}body{box-shadow:none;}
 	<input type="text" id="input" spellcheck="false" autocomplete="off" autocapitalize="off"
 			inputmode="search" enterkeyhint="Go" />
 	<div id="toolbar">
-		<span role="button" class="button" id="toggle-dark" title="Toggle Dark"><svg class="btn_svg" viewBox="0 0 20 20">
-			<path class="i-moon" d="M5.4 3A7.2 7.3 0 1 1 5.4 17A6.4 7 0 1 0 5.4 3z"></path>
-			<circle class="i-sun" cx="10" cy="10" r="3.2"></circle><path class="i-sun"
-					d="M2 10h2m6 6v2m6-8h2M10 2v2M4.3 4.3l1.4 1.4M15.7 4.3l-1.4 1.4M4.3 15.7l1.4-1.4M14.3 14.3l1.4 1.4"></path>
-		</svg></span><span role="button" class="button" id="close" title="Close"><svg class="btn_svg" viewBox="0 0 20 20">
+		<span role="button" class="button" id="close" title="Close"><svg class="btn_svg" viewBox="0 0 20 20">
 			<path d="M6 6l8 8zM6 14L14 6"></path></svg></span>
 	</div>
 </div>

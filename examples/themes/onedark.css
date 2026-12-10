@@ -1,0 +1,20 @@
+/* Surfcast - One Dark in-page theme (link hints, HUD, which-key).
+   Reference only: Surfcast Options has no Custom CSS field.
+   The matching Vomnibar token is "theme-onedark" (theme picker in Options). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(40,44,52,.88),rgba(33,37,43,.90));border-color:rgba(171,178,191,.35);color:#abb2bf}
+.D>.LH{background:linear-gradient(rgba(40,44,52,.92),rgba(28,31,38,.92));color:#abb2bf}
+.MC{color:#e5c07b}
+.MH{background:linear-gradient(rgba(97,175,239,.96),rgba(67,152,224,.96));border-color:rgba(97,175,239,.9);color:#21252b}
+.MH .MC{color:#1c4e7a}
+.IH{background:rgba(97,175,239,.16);border-color:rgba(97,175,239,.75)}
+.IHS{background:rgba(97,175,239,.36);border-color:#61afef}
+.HUD{color:#abb2bf}
+.HUD:after{background:rgba(33,37,43,.87);border-color:rgba(171,178,191,.20)}
+.HUD.D{color:#abb2bf}
+.HUD.D:after{background:rgba(28,31,38,.90);border-color:rgba(171,178,191,.20)}
+.WK{background:rgba(33,37,43,.90);border-color:rgba(171,178,191,.18);color:#abb2bf}
+.WKT{color:#61afef}
+.WKK{background:rgba(171,178,191,.12);border-color:rgba(171,178,191,.22);color:#e5c07b}
+.WKL{color:#abb2bf}
+.WKF{color:rgba(171,178,191,.55)}

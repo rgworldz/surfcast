@@ -2,8 +2,6 @@ import {
   CONST_, CurCVer_, helpDialogData_, IsEdg_, keyToCommandMap_, OnChrome, OnFirefox, inlineRunKey_
 } from "./store"
 import * as BgUtils_ from "./utils"
-import { browser_ } from "./browser"
-import { convertToUrl_ } from "./normalize_urls"
 import { extTrans_ } from "./i18n"
 
 type NoAliasInCNames<k extends kCName> =
@@ -40,7 +38,7 @@ const parseHTML = (template: string): [string, string] => {
         }
         if (noAllInitial) { head = head.replace("initial", "inherit") }
         if (noShadow) {
-          head = head.replace(<RegExpG> /[#.][A-Z][^,{};]*[,{]/g, "#VimiumUI $&");
+          head = head.replace(<RegExpG> /[#.][A-Z][^,{};]*[,{]/g, "#SurfcastUI $&");
         }
       }
     if (OnChrome && Build.MinCVer < BrowserVer.MinForcedColorsMode
@@ -51,12 +49,6 @@ const parseHTML = (template: string): [string, string] => {
     const consts = BgUtils_.safer_<Dict<string>>({
       homePage: CONST_.HomePage_,
       version: CONST_.VerName_,
-      release: convertToUrl_("vimium://release"),
-      reviewPage: OnFirefox
-          ? GlobalConsts.FirefoxAddonPrefix + "vimium-c/reviews/?src=external-help-dialog"
-          : (OnChrome && IsEdg_
-              ? GlobalConsts.EdgStorePage : GlobalConsts.ChromeWebStorePage).replace("$id", () => browser_.runtime.id),
-      webStore: i18n_.get(OnFirefox ? "addons" : IsEdg_ ? "edgestore" : "webstore"),
       browserHelp: OnFirefox ? GlobalConsts.FirefoxHelp as string
           : OnChrome && IsEdg_ ? GlobalConsts.EdgHelp
           : GlobalConsts.ChromeHelp
@@ -356,6 +348,7 @@ const commandGroups_: {
     , "joinTabs"
     , "sortTabs", "$sort=recency|createTime"
     , "togglePinTab"
+    , "toggleTabGroup", "$title, $color"
     , "toggleMuteTab", "$all, other"
     , "visitPreviousTab", "$blur, acrossWindows, onlyActive"
     , "closeTabsOnLeft", 1, "$$count=0"

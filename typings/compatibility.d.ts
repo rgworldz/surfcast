@@ -47,7 +47,7 @@ declare const enum BrowserVer {
   // but shadowRoot.getElementById still exists on C31
   Min$DocumentFragment$$getElementById = 36, // even if EXP or LEGACY
   MinPhysicalPixelOnWindows = 37, // even if EXP or LEGACY; replaced by MinHighDPIOnWindows
-  // before C37, if a page has no `'unsafe-inline'` in its CSP::`style-src`, then Vimium's styles is totally broken
+  // before C37, if a page has no `'unsafe-inline'` in its CSP::`style-src`, then Surfcast's styles is totally broken
   MinStyleSrcInCSPNotBreakUI = 37, // even if EXP or LEGACY
   MinSessions = 37,
   /*
@@ -252,7 +252,7 @@ declare const enum BrowserVer {
   MinPositionMayBeSticky = 52, // if EXP; enabled by default since C56 even if LEGACY
   MinAutoScrollerAllocNewSpace = 53, // even if EXP or LEGACY; if box-sizing is content-box
   MinEnsuredShadowDOMV1 = 53,
-  // since C53, Vimium's inner styles have been really safe, because `>>>` only works on "open" mode shadow trees
+  // since C53, Surfcast's inner styles have been really safe, because `>>>` only works on "open" mode shadow trees
   MinEnsuredSafeInnerCSS = MinEnsuredShadowDOMV1,
   MinEnsuredWebkitUserSelectAll = 53, // `-webkit-user-select: all` still works on C31 if EXP
   // even if EXP or LEGACY
@@ -386,7 +386,7 @@ declare const enum BrowserVer {
   // * if a `createShadowRoot()` from ext isolates after docReady and before wnd.onload,
   //   then some pages using ShadowDOM v0 heavily may be stuck.
   // * before C62 / since C64 / attachShadow has no such a bug
-  // https://github.com/philc/vimium/issues/2921#issuecomment-361052160
+  // the original project/issues/2921#issuecomment-361052160
   CreateShadowRootOnDocReadyBreakPages1 = 62,
   CreateShadowRootOnDocReadyBreakPages2 = 63,
   // the 8 below are correct even if EXP or LEGACY
@@ -531,7 +531,7 @@ declare const enum BrowserVer {
   // with a fresh user data on C85, the newtab is chrome-search://... , and chrome://new-tab-page/ since a second start
   MinChromeURL$NewTabPage = 80, // chrome://new-tab-page/ ; even if EXP or LEGACY
   MinAltBackspaceWithShiftToUndoOrRedo = 81, // a-backspace: undo; a-s-~: redo; even if EXP or LEGACY
-  // https://github.com/philc/vimium/issues/3449#issuecomment-568248237
+  // the original project/issues/3449#issuecomment-568248237
   FlagOutOfBlinkCorsMayCauseBug = 81,
   // #freeze-user-agent: https://www.chromestatus.com/features/5704553745874944
   FlagFreezeUserAgentGiveFakeUAMajor = 81, // FakeUAMajorWhenFreezeUserAgent
@@ -551,7 +551,7 @@ declare const enum BrowserVer {
   // 2->0.25/0.5; 5->0.04/0.2; 6->0.027778/0.166667
   MinBorderWidth$Ensure1$Or$Floor = 85, // even if EXP or LEGACY
   // on C84 options must be `new IsInputPendingOptions()`
-  // before C84 it logs a warning of "requires site-per-process" on Vimium C Options page
+  // before C84 it logs a warning of "requires site-per-process" on Surfcast Options page
   MinMaybeUsableNavigator$scheduling$$isInputPending = 85, // if EXP
   MinCorrectAriaSelected = 84, // even if EXP or LEGACY; aria-expanded is fixed in C73 if EXP
   MinClipboardWriteHTML = 86,
@@ -652,7 +652,7 @@ declare const enum FirefoxBrowserVer {
   Min$globalThis = 65,
   MinMediaQuery$PrefersColorScheme = 67,
   // See https://bugzilla.mozilla.org/show_bug.cgi?id=1408996 and https://bugzilla.mozilla.org/show_bug.cgi?id=1514050
-  MinExpandoObjectForSandboxWindowWrapperNotGetLost = 67, // https://github.com/philc/vimium/issues/2675
+  MinExpandoObjectForSandboxWindowWrapperNotGetLost = 67, // the original project/issues/2675
   // https://bugzilla.mozilla.org/show_bug.cgi?id=1522083
   Min$TargetIsBlank$Implies$Noopener = 67, // treats `[rel]=null` as `[rel=noopener]`
   MinEnsuredES$DynamicImport = 67, // static import is ensured since FF60
@@ -689,10 +689,10 @@ declare const enum FirefoxBrowserVer {
   MinContentEditableInShadowOfBodyRefuseShortcuts = 91,
   ESRPopupBlockerPassClicksFromExtensions = 91, // 91.6 ~ 91.12
   Min$structuredClone = 94,
-  MinBrowserDarkThemeSet$PrefersColorScheme = 95, // https://github.com/gdh1995/vimium-c/discussions/517
+  MinBrowserDarkThemeSet$PrefersColorScheme = 95, // the upstream repository/discussions/517
   // this logic change is imported by https://bugzilla.mozilla.org/show_bug.cgi?id=1739929
-  // but refuse a `click#ctrl=false&shift=false` on `<a target=_blank>`: https://github.com/gdh1995/vimium-c/issues/616
-  MinPopupBlockerPassUntrustedComposedClicks = 96, // https://github.com/philc/vimium/pull/3985#issue-1101757110
+  // but refuse a `click#ctrl=false&shift=false` on `<a target=_blank>`: upstream issue #616
+  MinPopupBlockerPassUntrustedComposedClicks = 96, // the original project/pull/3985#issue-1101757110
   MinPopupBlockerPassOrdinaryClicksDuringExtMessages = 96,
   Min$runtime$$getFrameId = 96,
   Min$sessions$$getRecentlyClosed$follow$maxResults = 96, // even if EXP or LEGACY

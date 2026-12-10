@@ -283,7 +283,7 @@ Object.assign<typeof updateHooks_, { [key in SettingsNS.DeclaredUpdateHooks]: Se
       searchEngines_.map.clear()
       searchEngines_.keywords = null
       searchEngines_.rules = parseSearchEngines_("~:" + settingsCache_.searchUrl
-          + "\n\n_browser: vimium://b-search-at/new-tab/$s re= Browser default search\n"
+          + "\n\n_browser: surfcast://b-search-at/new-tab/$s re= Browser default search\n"
           + settingsCache_.searchEngines, searchEngines_.map).reverse()
     },
     searchUrl (str): void {
@@ -414,7 +414,7 @@ yh|yahoo: https://search.yahoo.com/search?p=%s Yahoo
 maru|mailru|mail.ru: https://go.mail.ru/search?q=%s Mail.ru
 
 b.m|bm|map|b.map|bmap|\u5730\u56fe|\u767e\u5ea6\u5730\u56fe: \\
-  https://api.map.baidu.com/geocoder?output=html&address=%s&src=vimium-c \\
+  https://api.map.baidu.com/geocoder?output=html&address=%s&src=surfcast \\
   blank=https://map.baidu.com/
 gd|gaode|\u9ad8\u5fb7\u5730\u56fe: https://www.gaode.com/search?query=%s \\
   blank=https://www.gaode.com
@@ -439,9 +439,9 @@ j|jd|jingdong|\u4eac\u4e1c: https://search.jd.com/Search?enc=utf-8&keyword=%s \\
 az|amazon: https://www.amazon.com/s?k=%s \\
   blank=https://www.amazon.com/ \u4e9a\u9a6c\u900a
 
-\\:i: vimium://sed/s/^//,lower\\ $S re= Lower case
-v.m|math: vimium://math\\ $S re= \u8ba1\u7b97\u5668
-v.p: vimium://parse\\ $S re= Redo Search
+\\:i: surfcast://sed/s/^//,lower\\ $S re= Lower case
+v.m|math: surfcast://math\\ $S re= \u8ba1\u7b97\u5668
+v.p: surfcast://parse\\ $S re= Redo Search
 gh|github: https://github.com/search?q=$s \\
   blank=https://github.com/ GitHub 仓库
 ge|gitee: https://search.gitee.com/?type=repository&q=$s \\
@@ -469,7 +469,7 @@ maru|mailru|mail.ru: https://go.mail.ru/search?q=%s Mail.ru
 g.m|gm|g.map|gmap: https://www.google.com/maps?q=%s \\
   blank=https://www.google.com/maps Google Maps
 b.m|bm|map|b.map|bmap|\u767e\u5ea6\u5730\u56fe: \\
-  https://api.map.baidu.com/geocoder?output=html&address=%s&src=vimium-c \\
+  https://api.map.baidu.com/geocoder?output=html&address=%s&src=surfcast \\
   blank=https://map.baidu.com/
 y|yt: https://www.youtube.com/results?search_query=%s \\
   blank=https://www.youtube.com/ YouTube
@@ -485,9 +485,9 @@ j|jd|jb|joy|joybuy: https://www.joybuy.com/search?keywords=%s \\
 az|amazon: https://www.amazon.com/s?k=%s \\
   blank=https://www.amazon.com/ Amazon
 
-\\:i: vimium://sed/s/^//,lower\\ $S re= Lower case
-v.m|math: vimium://math\\ $S re= Calculate
-v.p: vimium://parse\\ $S re= Redo Search
+\\:i: surfcast://sed/s/^//,lower\\ $S re= Lower case
+v.m|math: surfcast://math\\ $S re= Calculate
+v.p: surfcast://parse\\ $S re= Redo Search
 gh|github: https://github.com/search?q=$s \\
   blank=https://github.com/ GitHub Repo
 ge|gitee: https://search.gitee.com/?type=repository&q=$s \\
@@ -508,7 +508,8 @@ js\\:|Js: javascript:\\ $S; JavaScript`,
           + VomnibarNS.PixelData.Item + "," + VomnibarNS.PixelData.WindowSizeRatioX
           + "," + VomnibarNS.PixelData.MaxWidthInPixel
           ,
-      styles: "mono-url"
+      styles: "mono-url",
+      exitOnClick: true
     },
     vimSync: null,
     vomnibarPage: "front/vomnibar.html",

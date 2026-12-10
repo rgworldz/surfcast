@@ -34,6 +34,7 @@
       "content/dom_ui.js",
       "content/async_dispatcher.js",
       "content/hud.js",
+      "content/which_key.js",
       "content/insert.js",
       "content/key_handler.js",
       "content/port.js",
@@ -60,7 +61,7 @@
   }, {
     "all_frames": true,
     "js": [
-      "content/extend_click_vc.js"
+      "content/extend_click_sc.js"
     ],
     "match_about_blank": true,
     "match_origin_as_fallback": true,
@@ -73,7 +74,6 @@
   },
   "default_locale": "en",
   "description": "__MSG_description__",
-  "homepage_url": "https://github.com/gdh1995/vimium-c",
   "host_permissions": [
     "<all_urls>"
   ],
@@ -122,10 +122,10 @@
     "tabs",
     "webNavigation"
   ],
-  "short_name": "Vimium C",
+  "short_name": "Surfcast",
   "update_url": "https://clients2.google.com/service/update2/crx",
-  "version": "2.13.3",
-  "version_name": "2.13.3",
+  "version": "0.1.1",
+  "version_name": "0.1.0",
   "web_accessible_resources": [ {
     "resources": [ "content/*", "front/vomnibar*", "lib/*" ],
     "matches": [ "<all_urls>", "chrome-extension://*/*" ],

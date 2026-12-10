@@ -29,10 +29,10 @@ export const ec_main_not_ff = (Build.BTypes !== BrowserType.Firefox as number ? 
     SignalDocOpen = -3,
     SignalDocWrite = -4,
     OffsetForBoxChildren = -8,
-    kSecretAttr = "data-vimium",
+    kSecretAttr = "data-surfcast",
 
-    kVOnClick = "VimiumCClickable",
-    kHook = "VimiumC",
+    kVOnClick = "SurfcastClickable",
+    kHook = "Surfcast",
     kCmd = "VC",
     kModToExposeSecret = 1e4,
     kRandStrLenInBuild = 7,
@@ -119,7 +119,7 @@ export const ec_main_not_ff = (Build.BTypes !== BrowserType.Firefox as number ? 
             insertInit()
             timeout_(onReadyState_, 18)
             Build.NDEBUG || reHookTimes++ ||
-            console.log("Vimium C: auto re-init after `document.%s()` on %o at %o."
+            console.log("Surfcast: auto re-init after `document.%s()` on %o at %o."
                 , index === InnerConsts.SignalDocOpen ? "open" : "write"
                 , detail[2]!.replace(<RegExpOne> /^.*(\/[^\/]+\/?)$/, "$1"), getTime())
           }
@@ -151,7 +151,7 @@ export const ec_main_not_ff = (Build.BTypes !== BrowserType.Firefox as number ? 
     if (!Build.NDEBUG && (!detail || tickDoc || tickBox) && (++counterResolvePath <= 32
         || Math.floor(Math.log(counterResolvePath) / Math.log(1.414)) !==
            Math.floor(Math.log(counterResolvePath - 1) / Math.log(1.414)))) {
-      console.log(`Vimium C: extend click: resolve ${detail ? "[%o + %o]" : "%o%s"} in %o @t=%o .`
+      console.log(`Surfcast: extend click: resolve ${detail ? "[%o + %o]" : "%o%s"} in %o @t=%o .`
         , detail ? tickDoc
           : target && (isTY(target.localName) ? `<${target.localName}>` : (target as ElementWithToStr) + "")
         , detail ? detail[1] ? -0 : tickBox
@@ -219,7 +219,7 @@ export const ec_main_not_ff = (Build.BTypes !== BrowserType.Firefox as number ? 
   isFirstResolve: number = isTop ? 3 : 0, readyTimeout: ValidTimeoutID
 
   if (!Build.NDEBUG && isFirstTime && readyState_ === "complete") {
-    alert("Vimium C: Error! should not run extend_click twice")
+    alert("Surfcast: Error! should not run extend_click twice")
     return
   }
 /**
@@ -231,7 +231,7 @@ export const ec_main_not_ff = (Build.BTypes !== BrowserType.Firefox as number ? 
  * * https://cs.chromium.org/chromium/src/third_party/blink/renderer/core/xml/parser/xml_document_parser.cc?q=XMLDocumentParser::DoEnd&l=1543
  * * https://cs.chromium.org/chromium/src/third_party/blink/renderer/core/xml/parser/xml_document_parser.cc?g=0&q=HasNoStyleInformation&l=106
  * * https://cs.chromium.org/chromium/src/third_party/blink/renderer/core/dom/document.cc?g=0&q=Document::CreateRawElement&l=946
- * Vimium issue: https://github.com/philc/vimium/pull/1797#issuecomment-135761835
+ * Surfcast issue: the original project/pull/1797#issuecomment-135761835
  */
   script = createElement_(kInjectManually ? "script" : "p" as never)
   if ((script as Element as ElementToHTML).lang == null || kInjectManually && !isAlive_) {
@@ -393,7 +393,7 @@ hookedFuncs = [0 as never as OnEventSetter, 0 as never as Function, 0 as never a
 let root = (Build.MV3 ? ( // @ts-ignore
     event as Event
     ).target : doc0.currentScript) as HTMLScriptElement | HTMLDivElement, timer = 1,
-sec = root.dataset.vimium!,
+sec = root.dataset.surfcast!,
 /** kMarkToVerify */ kMk = GlobalConsts.MarkAcrossJSWorlds as const,
 detectDisabled: string | 0 = kMk + "=>" + sec,
 myAELStr: string | undefined, myToStrStr: string | undefined,
@@ -627,7 +627,7 @@ DocCls.write = myDocWrite
           , "function($1")
     }
     injected = injected.replace(outKMK, "$&" + secret as `$&${typeof secret}`)
-    script.dataset.vimium = secret
+    script.dataset.surfcast = secret
     setupEventListener(0, kVOnClick1, onClick);
   }
   /**
@@ -645,7 +645,7 @@ DocCls.write = myDocWrite
     rAF_((): void => { set_noRAF_old_cr_(0) })
   }
   // not check MinEnsuredNewScriptsFromExtensionOnSandboxedPage
-  // for the case JavaScript is disabled in CS: https://github.com/philc/vimium/issues/3187
+  // for the case JavaScript is disabled in CS: the original project/issues/3187
   if (!parentNode_unsafe_s(script)) { // It succeeded in hooking.
     box = createElement_("div")
     vApi.e = execute;

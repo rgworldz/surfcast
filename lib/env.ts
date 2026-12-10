@@ -27,7 +27,7 @@ if (Build.BTypes & BrowserType.Chrome && Build.MinCVer < BrowserVer.MinEnsured$W
   var WeakRef: unknown;
 }
 
-var VApi: VApiTy | undefined, VimiumInjector: VimiumInjectorTy | undefined | null
+var VApi: VApiTy | undefined, SurfcastInjector: SurfcastInjectorTy | undefined | null
 
 declare var define: any, __filename: string | null | undefined
 
@@ -70,7 +70,7 @@ Build.Inline || (function (): void {
     if ((window as PartialOf<typeof globalThis, "define">).define !== myDefine) { return }
     (window as PartialOf<typeof globalThis, "define">).define = oldDefine
     if (!oldDefine) { return }
-    if (VimiumInjector === null) {
+    if (SurfcastInjector === null) {
       if (Build.BTypes & BrowserType.Chrome && Build.MinCVer < BrowserVer.MinEnsured$Object$$assign) {
         for (let key in modules) { (oldDefine as any)[key] = modules[key] }
       } else {

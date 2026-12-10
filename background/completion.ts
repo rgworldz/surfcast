@@ -1,6 +1,6 @@
 import {
   bookmarkCache_, Completion_, os_, CurCVer_, curTabId_, curWndId_, historyCache_, OnChrome, OnFirefox,
-  blank_, recencyForTab_, searchEngines_, evalVimiumUrl_, OnEdge, CONST_
+  blank_, recencyForTab_, searchEngines_, evalSurfcastUrl_, OnEdge, CONST_
 } from "./store"
 import { browser_, getGroupId, getTabUrl, isTabMuted } from "./browser"
 import * as BgUtils_ from "./utils"
@@ -83,10 +83,10 @@ const bookmarkEngine = {
     if (queryTerms.length === 0) {
       if (!index && bookmarkCache_.status_ === BookmarkStatus.notInited) {
         BookmarkManager_.onLoad_ = (): void => {
-          if (!query.o) { bookmarkEngine.checkRevoked_() || Completers.next_([], SugType.kBookmark) }
+          if (!query.o) { bookmarkEngine.listFolders_() }
         }
       } else {
-        bookmarkEngine.checkRevoked_(index == 0) || Completers.next_([], SugType.kBookmark)
+        bookmarkEngine.listFolders_()
         return
       }
     } else if (!(allExpectedTypes & SugType.kBookmark)) {
@@ -105,18 +105,94 @@ const bookmarkEngine = {
     }
     bookmarkCache_.status_ === BookmarkStatus.notInited && BookmarkManager_.refresh_()
   },
+  dirById_ (): Map<string, CompletersNS.BookmarkFolder> {
+    const map = new Map<string, CompletersNS.BookmarkFolder>()
+    for (const dir of bookmarkCache_.dirs_) { map.set(dir.id_, dir) }
+    return map
+  },
+  /** ancestor chain of dir, topmost first; roots (pid_ === "") are excluded */
+  dirChain_ (byId: Map<string, CompletersNS.BookmarkFolder>, dir: CompletersNS.BookmarkFolder)
+      : CompletersNS.BookmarkFolder[] {
+    const chain: CompletersNS.BookmarkFolder[] = []
+    let cur: CompletersNS.BookmarkFolder | undefined = dir
+    while (cur && cur.pid_) {
+      chain.unshift(cur)
+      cur = byId.get(cur.pid_)
+    }
+    return chain
+  },
+  dirPath_ (byId: Map<string, CompletersNS.BookmarkFolder>, dir: CompletersNS.BookmarkFolder): string {
+    return "/" + bookmarkEngine.dirChain_(byId, dir).map(d => d.title_).join("/")
+  },
+  /** full path of a bookmark from its parent chain; Bookmark.path_ is lossy for shallow folders */
+  bookmarkPath_ (byId: Map<string, CompletersNS.BookmarkFolder>, b: CompletersNS.Bookmark): string {
+    const titles: string[] = []
+    let pid = b.pid_
+    while (pid) {
+      const dir = byId.get(pid)
+      if (!dir) { break }
+      titles.unshift(dir.title_)
+      pid = dir.pid_
+    }
+    titles.push(b.title_)
+    return "/" + titles.join("/")
+  },
+  /** descendant bookmark counts, only for folder ids in wanted */
+  dirCounts_ (byId: Map<string, CompletersNS.BookmarkFolder>, wanted: string[]): Map<string, number> {
+    const counts = new Map<string, number>()
+    for (const b of bookmarkCache_.bookmarks_) {
+      let pid = b.pid_
+      while (pid) {
+        if (wanted.includes(pid)) { counts.set(pid, (counts.get(pid) || 0) + 1) }
+        pid = byId.get(pid)?.pid_ || ""
+      }
+    }
+    return counts
+  },
+  folderSug_ (byId: Map<string, CompletersNS.BookmarkFolder>, dir: CompletersNS.BookmarkFolder,
+      count: number, score: number): Suggestion {
+    const path = bookmarkEngine.dirPath_(byId, dir)
+    const sug = new Suggestion("bookm", path, path, cutTitle(dir.title_), get2ndArg, score)
+    sug.textSplit = `folder \u00b7 ${count} bookmark${count === 1 ? "" : "s"} \u00b7 ${path}`
+    sug.v = ""
+    sug.folderPath = path
+    return sug
+  },
+  listFolders_ (): void {
+    // opening the omni bar empty must stay empty: only list folders in pure bookmark mode
+    if (allExpectedTypes & (SugType.MultipleCandidates ^ SugType.kBookmark)) {
+      Completers.next_([], SugType.kBookmark)
+      return
+    }
+    if (bookmarkEngine.checkRevoked_(true)) { return }
+    if (bookmarkCache_.status_ < BookmarkStatus.inited) {
+      Completers.next_([], SugType.kBookmark)
+      return
+    }
+    const byId = bookmarkEngine.dirById_()
+    const dirs = bookmarkCache_.dirs_.filter(dir => dir.pid_)
+    const counts = bookmarkEngine.dirCounts_(byId, dirs.map(dir => dir.id_))
+    const sugs = dirs.slice(0, maxResults || 10)
+        .map(dir => bookmarkEngine.folderSug_(byId, dir, counts.get(dir.id_) || 0, 8))
+    matchedTotal += sugs.length
+    Completers.next_(sugs, SugType.kBookmark)
+  },
   performSearch_ (): void {
     const isPath = queryTerms.some(str => str.charCodeAt(0) === kCharCode.slash),
     oldCache = MatchCacheManager_.current_?.bookmarks_,
     newCache = MatchCacheManager_.newMatch_ ? [] as CompletersNS.Bookmark[] : null,
     arr = oldCache && oldCache[0] === isPath ? oldCache[1] : bookmarkCache_.bookmarks_,
-    len = arr.length;
-    let results: Array<[number, number]> = [], resultLength: number;
+    len = arr.length,
+    byId = bookmarkEngine.dirById_(),
+    rawLower = queryTerms.join(" ").toLowerCase();
+    let results: Array<[number, number]> = [], resultLength: number,
+    matchedInds: number[] = [];
     if (bookmarkEngine.checkRevoked_()) { return }
     for (let ind = 0; ind < len; ind++) {
       const i = arr[ind];
       const title = isPath ? i.path_ : i.title_;
-      if (!match2_(i.t, title)) { continue }
+      if (!match2_(i.t, title)
+          && !(isPath && bookmarkEngine.bookmarkPath_(byId, i).toLowerCase().includes(rawLower))) { continue }
       if (showThoseInBlocklist || i.visible_) {
         newCache !== null && newCache.push(i)
         if (bookmarkUrlToSkip && i.u.length < bookmarkUrlToSkip.length + 2
@@ -124,25 +200,64 @@ const bookmarkEngine = {
           continue;
         }
         results.push([-getWordRelevancy_(i.t, i.title_), ind])
+        matchedInds.push(ind)
       }
     }
     if (newCache) {
       MatchCacheManager_.newMatch_!.bookmarks_ = [isPath, newCache]
     }
+    // folders matching the query by name, or containing a matching bookmark, listed above the bookmarks
+    const folderSugs: Suggestion[] = [];
+    if (!offset) {
+      const sole = !(allExpectedTypes & (SugType.MultipleCandidates ^ SugType.kBookmark))
+      type Cand = { dir: CompletersNS.BookmarkFolder, name: boolean, score: number }
+      const candArr: Cand[] = []
+      if (!isPath) {
+        for (const ind of matchedInds) {
+          let pid = arr[ind].pid_
+          while (pid) {
+            const dir = byId.get(pid)
+            if (!dir || !dir.pid_) { break }
+            if (!candArr.some(c => c.dir.id_ === pid)) { candArr.push({ dir, name: false, score: 0 }) }
+            pid = dir.pid_
+          }
+        }
+      }
+      for (const dir of bookmarkCache_.dirs_) {
+        if (!dir.pid_) { continue }
+        const name = isPath ? bookmarkEngine.dirPath_(byId, dir).toLowerCase().includes(rawLower)
+            : match2_(dir.title_, dir.title_)
+        if (!name) { continue }
+        const cand = candArr.find(c => c.dir.id_ === dir.id_)
+        if (cand) { cand.name = true; cand.score = getWordRelevancy_(dir.path_, dir.title_) }
+        else { candArr.push({ dir, name: true, score: getWordRelevancy_(dir.path_, dir.title_) }) }
+      }
+      const cands = candArr
+          .sort((a, b) => Number(b.name) - Number(a.name) || b.score - a.score)
+          .slice(0, sole ? 5 : 3)
+      if (cands.length) {
+        const counts = bookmarkEngine.dirCounts_(byId, cands.map(c => c.dir.id_))
+        for (const c of cands) {
+          folderSugs.push(bookmarkEngine.folderSug_(byId, c.dir, counts.get(c.dir.id_) || 0,
+              sole ? (c.name ? 9 : 8) : (c.name ? 2 : 1) + Math.min(c.score, 1) / 2))
+        }
+      }
+    }
     resultLength = results.length;
-    matchedTotal += resultLength;
-    if (!resultLength) {
+    matchedTotal += resultLength + folderSugs.length;
+    const bookmarkLimit = offset === 0 && folderSugs.length ? Math.max(0, maxResults - folderSugs.length) : maxResults;
+    if (!resultLength && !folderSugs.length) {
       allExpectedTypes ^= SugType.kBookmark
     } else {
       results.sort(sortBy0);
       if (offset > 0 && !(allExpectedTypes & (SugType.MultipleCandidates ^ SugType.kBookmark))) {
         results = results.slice(offset, offset + maxResults);
         offset = 0;
-      } else if (resultLength > offset + maxResults) {
-        results.length = offset + maxResults;
+      } else if (resultLength > offset + bookmarkLimit) {
+        results.length = offset + bookmarkLimit;
       }
     }
-    const results2: Suggestion[] = [],
+    const results2: Suggestion[] = folderSugs,
     /** inline of {@link #recencyScore_} */
     fakeTimeScore = !(otherFlags & CompletersNS.QueryFlags.PreferBookmarks) ? 0
         : TimeEnums.NegativeScoreForFakeBookmarkVisitTime;
@@ -662,7 +777,7 @@ searchEngine = {
     }
     if (failIfNull) {
       if (!pattern) { return true; }
-    } else if (!pattern && !keyword.startsWith("vimium://")) {
+    } else if (!pattern && !keyword.startsWith("surfcast://") && !keyword.startsWith("vimium://")) {
       if (matchType === MatchType.plain && q.length <= 1) {
         matchType = q.length ? SearchKeywords_.isPrefix_() ? MatchType.searching_ : MatchType.plain : MatchType.reset
       }
@@ -694,9 +809,10 @@ searchEngine = {
     } else {
       text = url = q.join(" "); indexes = [];
     }
+    if (url.startsWith("vimium://")) { text = url = "surfcast://" + url.slice(9); }
     if (keyword === "~") { /* empty */ }
-    else if (url.startsWith("vimium://")) {
-      const ret = evalVimiumUrl_(url.slice(9), Urls.WorkType.ActIfNoSideEffects, true)
+    else if (url.startsWith("surfcast://")) {
+      const ret = evalSurfcastUrl_(url.slice(11), Urls.WorkType.ActIfNoSideEffects, true)
       const getSug = searchEngine.plainResult_.bind(searchEngine, q, url, text, oriPattern || pattern, indexes);
       if (ret instanceof Promise) {
         return ret.then<void>(searchEngine.onEvalUrl_.bind(searchEngine, query, oriPattern || pattern, getSug));
@@ -773,7 +889,7 @@ searchEngine = {
     return sug;
   },
   mathResult_ (stdSug: SearchSuggestion, arr: Urls.MathEvalResult): [SearchSuggestion, Suggestion] {
-    const result = arr[0], urlToCopy = "vimium://copy " + result
+    const result = arr[0], urlToCopy = "surfcast://copy " + result
     const sug = new Suggestion("math", stdSug.u, result, result, get2ndArg, 8)
     ; (stdSug.u satisfies string) = urlToCopy
     if (!(OnFirefox && isForAddressBar)) {
@@ -809,7 +925,7 @@ searchEngine = {
         : cutTitle(keyword, [])
     sug.textSplit = OnFirefox && isForAddressBar ? sug.t : BgUtils_.escapeText_(sug.t)
     sug.v = !(OnChrome && !isForAddressBar) ? "" : isSearch && oriPattern
-        && ((oriPattern.blank_ || oriPattern.url_).startsWith("vimium:") ? CONST_.OptionsPage_ : oriPattern.blank_)
+        && ((oriPattern.blank_ || oriPattern.url_).startsWith("surfcast:") ? CONST_.OptionsPage_ : oriPattern.blank_)
         || calcBestFaviconSource_only_cr_!(url)
     sug.p = isForAddressBar && isSearch ? "~" : ""
     sug.n = 1

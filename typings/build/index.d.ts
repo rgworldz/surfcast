@@ -18,6 +18,6 @@ declare const enum Build {
 }
 declare const enum BuildStr {
   Commit = "dev",
-  CoreGetterFuncName = "__VimiumC_priv__",
-  FirefoxID = "vimium-c@gdh1995.cn",
+  CoreGetterFuncName = "__Surfcast_priv__",
+  FirefoxID = "surfcast@gdh1995.cn",
 }

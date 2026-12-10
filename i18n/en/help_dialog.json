@@ -161,6 +161,7 @@
   "toggleLinkHintCharacters": "Toggle the other link hints",
   "toggleMuteTab": "Mute or unmute current tab",
   "togglePinTab": "Pin or unpin N tabs",
+  "toggleTabGroup": "Group or ungroup current tab (title defaults to site host)",
   "toggleReaderMode": "Toggle reader view",
   "toggleStyle": "Add or disable CSS styles",
   "toggleSwitchTemp": "Toggle switch only on current page",

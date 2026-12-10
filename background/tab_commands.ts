@@ -779,6 +779,44 @@ export const togglePinTab = (tabs: Tab[], oriRange: Range3, resolve: OnCmdResolv
   })
 }
 
+const tabGroupColors_ = ["grey", "blue", "red", "yellow", "green", "pink", "purple", "cyan", "orange"] as const
+
+export const toggleTabGroup = (tabs: [Tab], resolve: OnCmdResolved): void | kBgCmd.toggleTabGroup => {
+  if (!tabs || !tabs[0]) { resolve(0); return }
+  const tab: Tab = tabs[0]
+  if (!Tabs_.group || !Tabs_.ungroup) {
+    showHUD("Tab groups are not available on this browser")
+    resolve(0)
+    return
+  }
+  const fail = (): void => { showHUD("Could not toggle the tab group (pinned tabs cannot be grouped)"); resolve(0) }
+  if (getGroupId(tab) != null) {
+    Tabs_.ungroup(tab.id, (): void => runtimeError_() ? fail() : (showHUD("Tab removed from group"), resolve(1)))
+    return
+  }
+  const opts = get_cOptions<C.toggleTabGroup, true>()
+  let title = (opts.title || "").trim()
+  if (!title) {
+    const url = getTabUrl(tab), schemeEnd = url.indexOf("://")
+    let host = schemeEnd > 0 ? url.slice(schemeEnd + 3) : url
+    for (const sep of ["/", ":", "?", "#"]) {
+      const i = host.indexOf(sep)
+      i >= 0 && (host = host.slice(0, i))
+    }
+    const atSign = host.lastIndexOf("@")
+    atSign >= 0 && (host = host.slice(atSign + 1))
+    host.slice(0, 4) === "www." && (host = host.slice(4))
+    title = host || tab.title || ""
+  }
+  const rawColor = opts.color || ""
+  const color = (tabGroupColors_ as ReadonlyArray<string>).includes(rawColor)
+      ? rawColor as (typeof tabGroupColors_)[number] : "purple"
+  Tabs_.group({ tabIds: tab.id }).then((newGroupId): void => {
+    const done = (): void => { showHUD(`Tab grouped as "${title}"`); resolve(1) }
+    browser_.tabGroups.update(newGroupId, { title, color }).then(done, fail)
+  }, fail)
+}
+
 export const toggleTabUrl = (tabs: [Tab], resolve: OnCmdResolved): void | kBgCmd.toggleTabUrl => {
   let tab = tabs[0], url = getTabUrl(tab)
   const reader = get_cOptions<C.toggleTabUrl>().reader, keyword = get_cOptions<C.toggleTabUrl, true>().keyword

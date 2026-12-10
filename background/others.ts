@@ -9,7 +9,7 @@ import {
 import * as BgUtils_ from "./utils"
 import * as settings_ from "./settings"
 import { extTrans_, i18nLang_, trans_ } from "./i18n"
-import { convertToUrl_, formatVimiumUrl_ } from "./normalize_urls"
+import { convertToUrl_, formatSurfcastUrl_ } from "./normalize_urls"
 import { decodeFileURL_ } from "./normalize_urls"
 import { focusOrLaunch_, openUrlReq } from "./open_urls"
 
@@ -278,7 +278,7 @@ Build.MV3 || setTimeout((): void => {
     }
     if (text.slice(0, 7).toLowerCase() === "file://") {
       text = BgUtils_.getImageExtRe_().test(text)
-        ? formatVimiumUrl_("show image " + text, false, Urls.WorkType.Default)
+        ? formatSurfcastUrl_("show image " + text, false, Urls.WorkType.Default)
         : text
     }
     return sessionId != null ? reqH_[kFgReq.gotoSession]({ s: sessionId }) : openUrlReq({
@@ -343,7 +343,7 @@ OnChrome && Build.OnBrowserNativePages && ((): void => {
     if (listened !== !!status) {
       const webNav = browserWebNav_()
       if (!webNav) { return false }
-      // tabs.onUpdated can be triggered too many times: https://github.com/gdh1995/vimium-c/issues/381
+      // tabs.onUpdated can be triggered too many times: upstream issue #381
       webNav.onCommitted[(listened = !listened) ? "addListener" : "removeListener"](onCommitted)
     }
     refreshTimer = refreshTimer || status && setTimeout((): void => {
@@ -376,11 +376,11 @@ installation_ && void Promise.all([installation_, settings_.ready_]).then(([deta
       allowedRe.test(tab.url) && !framesForTab_.has(tab.id) && runContentScriptsOn_(tab.id)
     }
   });
-  console.log("%cVimium C%c has been %cinstalled%c with %o at %c%s%c.", "color:red", "color:auto"
+  console.log("%cSurfcast%c has been %cinstalled%c with %o at %c%s%c.", "color:red", "color:auto"
       , "color:#0c85e9", "color:auto", details, "color:#0c85e9", BgUtils_.now(), "color:auto")
 
   if (CONST_.DisallowIncognito_) {
-    console.log("Sorry, but some commands of Vimium C require the permission to run in incognito mode.");
+    console.log("Sorry, but some commands of Surfcast require the permission to run in incognito mode.");
   }
 
   if (!oldVer) {
@@ -407,13 +407,13 @@ installation_ && void Promise.all([installation_, settings_.ready_]).then(([deta
 
   if (!settingsCache_.notifyUpdate) { return }
 
-  let noteId = "vimium_c-upgrade-notification"
+  let noteId = "surfcast-upgrade-notification"
   void Promise.all([ trans_("Upgrade"), trans_("upgradeMsg", [CONST_.VerName_]), trans_("upgradeMsg2")
       , trans_("clickForMore") ]).then(([upgrade, msg, msg2, clickForMore]): void => {
   const args: chrome.notifications.NotificationOptions = {
     type: "basic",
     iconUrl: Origin2_ + "icons/icon128.png",
-    title: "Vimium C " + upgrade,
+    title: "Surfcast " + upgrade,
     message: msg + msg2 + "\n\n" + clickForMore
   };
   if (OnChrome && Build.MinCVer < BrowserVer.Min$NotificationOptions$$isClickable$IsDeprecated
@@ -431,7 +431,7 @@ installation_ && void Promise.all([installation_, settings_.ready_]).then(([deta
     browserNotifications.onClicked.addListener(function callback(id): void {
       if (id !== id) { return; }
       browserNotifications.clear(id)
-      focusOrLaunch_({ u: convertToUrl_("vimium://release") })
+      focusOrLaunch_({ u: convertToUrl_("surfcast://release") })
       browserNotifications.onClicked.removeListener(callback)
     });
   });

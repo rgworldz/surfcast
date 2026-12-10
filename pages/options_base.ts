@@ -36,7 +36,7 @@ export interface KnownOptionsDataset extends KnownDataset {
   autoResize: keyof AllowedOptions // enum of option names
   delay: "" | "continue" | "event" // work type when delaying click events
   permission: "webNavigation" | "C76" | string // required permissions
-  vimUrl: `vimium://${string}`
+  vimUrl: `surfcast://${string}`
 }
 export declare const enum kExclusionChange { NONE = 0, pattern = 1, passKeys = 2, mismatches = 4, deleted = 8 }
 
@@ -500,7 +500,7 @@ override readValueFromElement_ (part?: boolean): AllowedOptions["exclusionRules"
       continue;
     }
     if (changed & kExclusionChange.pattern) {
-    const isOtherProtocol = (<RegExpI> /^(about|vimium):/i).test(pattern)
+    const isOtherProtocol = (<RegExpI> /^(about|surfcast):/i).test(pattern)
     let schemeLen = pattern.startsWith(":") ? 0 : pattern.indexOf("://");
     if (!schemeLen) { /* empty */ }
     else if (!(<RegExpOne> /^[\^*]|[^\\][$()*+?\[\]{|}]/).test(pattern)) {

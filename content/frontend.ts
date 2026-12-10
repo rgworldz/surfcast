@@ -72,7 +72,7 @@ set_safeDestroy(((silent): void => {
     }
 
     if (runtime_port) { try { runtime_port.disconnect(); } catch {} }
-    silent || recordLog("Vimium C on %o has been destroyed at %o.")()
+    silent || recordLog("Surfcast on %o has been destroyed at %o.")()
 }) satisfies typeof safeDestroy)
 
 set_vApi(VApi = {
@@ -101,9 +101,9 @@ if (OnFirefox && isAsContent) {
     type Comparer = (this: void, rand2: number, testEncrypted: string) => boolean
     type SandboxGetterFunc = (this: void, comparer: Comparer, rand1: number) => VApiTy | 0 | null | undefined | void
     interface GetterWrapper { _get: SandboxGetterFunc }
-    type WindowWithGetter = Window & { __VimiumC__: GetterWrapper }
+    type WindowWithGetter = Window & { __Surfcast__: GetterWrapper }
     let randomKey = 0, recvTick = 0, sendTick = 0
-    const name = BuildStr.CoreGetterFuncName as string as "__VimiumC__"
+    const name = BuildStr.CoreGetterFuncName as string as "__Surfcast__"
     const encrypt = (trustedRand: number, unsafeRand: number): string => {
         trustedRand += (unsafeRand >= 0 && unsafeRand < 1 ? unsafeRand : trustedRand);
         let a = (0x8000 * trustedRand) | 0,
@@ -215,11 +215,11 @@ if (!(isTop || injector)) {
 }
 
 if (isAlive_) {
-    interface ElementWithClickable { vimiumClick?: boolean }
+    interface ElementWithClickable { surfcastClick?: boolean }
     set_clickable_(clickable_ || (!OnEdge && (!OnChrome || Build.MinCVer >= BrowserVer.MinEnsuredES6WeakMapAndWeakSet)
           || WeakSet ? new WeakSet!<Element>() as never : {
-        add (element: Element): any { (element as ElementWithClickable).vimiumClick = true },
-        has: (element: Element): boolean => !!(element as ElementWithClickable).vimiumClick
+        add (element: Element): any { (element as ElementWithClickable).surfcastClick = true },
+        has: (element: Element): boolean => !!(element as ElementWithClickable).surfcastClick
     }))
     // here we call it before vPort.connect, so that the code works well even if runtime.connect is sync
     hookOnWnd(HookAction.Install);

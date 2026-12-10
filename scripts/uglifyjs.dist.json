@@ -75,7 +75,7 @@
     "unused": true,
     "warnings": false
     // `true` will remove `/a?/.test("")`
-    // so "unsafe" is not what Vimium C needs
+    // so "unsafe" is not what Surfcast needs
   },
   "mangle": {
     "properties": {
@@ -90,7 +90,7 @@
       // # expected built-in global variables in content
       "WeakMap", "WeakSet", "Set", "InputDeviceCapabilities", "visualViewport", "queueMicrotask", "WeakRef",
       // # content global names:
-      "VimiumInjector", "VApi",
+      "SurfcastInjector", "VApi",
       // # front/vomnibar
       "VCID",
       // # lib/

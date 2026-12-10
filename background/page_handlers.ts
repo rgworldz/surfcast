@@ -1,5 +1,5 @@
 import {
-  contentPayload_, evalVimiumUrl_, keyFSM_, keyToCommandMap_, mappedKeyRegistry_, newTabUrls_, restoreSettings_,
+  contentPayload_, evalSurfcastUrl_, keyFSM_, keyToCommandMap_, mappedKeyRegistry_, newTabUrls_, restoreSettings_,
   CONST_, settingsCache_, shownHash_, substitute_, framesForTab_, curTabId_, extAllowList_, OnChrome, reqH_, OnEdge,
   storageCache_, os_, framesForOmni_, updateHooks_, Origin2_, CurCVer_, omniConfVer_
 } from "./store"
@@ -12,7 +12,7 @@ import { findUrlInText_, parseSearchEngines_ } from "./parse_urls"
 import * as settings_ from "./settings"
 import { indexFrame } from "./ports"
 import * as Exclusions from "./exclusions"
-import { MediaWatcher_, MergeAction, mergeCSS, reloadCSS_ } from "./ui_css"
+import { MediaWatcher_, MergeAction, reloadCSS_ } from "./ui_css"
 import { keyMappingErrors_ } from "./key_mappings"
 import { runNextOnTabLoaded } from "./run_commands"
 import { checkHarmfulUrl_, focusOrLaunch_ } from "./open_urls"
@@ -91,13 +91,6 @@ const pageRequestHandlers_: {
     }
     return errors ? formatCmdErrors_(errors) : ""
   },
-  /** kPgReq.parseCSS: */ (req): PgReq[kPgReq.parseCSS][1] => {
-    const port = indexFrame(req[1], 0) as Frames.Port | null
-    if (port && port.s) {
-      port.s.flags_ |= Frames.Flags.hasCSS | Frames.Flags.userActed | Frames.Flags.hasFindCSS
-    }
-    return mergeCSS(req[0], MergeAction.virtual)!
-  },
   /** kPgReq.reloadCSS: */ (req): PgReq[kPgReq.reloadCSS][1] => {
     req && settings_.setInLocal_(GlobalConsts.kIsHighContrast, req.hc ? "1" : null)
     reloadCSS_(MergeAction.rebuildAndBroadcast)
@@ -138,8 +131,10 @@ const pageRequestHandlers_: {
   /** kPgReq.focusOrLaunch: */ (req): PgReq[kPgReq.focusOrLaunch][1] => { focusOrLaunch_(req) },
   /** kPgReq.showUrl: */ (url): OrPromise<PgReq[kPgReq.showUrl][1]> => {
     let str1: Urls.Url | null = null
-    if (url.startsWith("vimium://")) {
-      str1 = evalVimiumUrl_(url.slice(9), Urls.WorkType.ActIfNoSideEffects, true)
+    if (url.startsWith("surfcast://")) {
+      str1 = evalSurfcastUrl_(url.slice(11), Urls.WorkType.ActIfNoSideEffects, true)
+    } else if (url.startsWith("vimium://")) {
+      str1 = evalSurfcastUrl_(url.slice(9), Urls.WorkType.ActIfNoSideEffects, true)
     }
     str1 = str1 !== null ? str1 : convertToUrl_(url, null, Urls.WorkType.ConvertKnown)
     if (typeof str1 === "string") {
@@ -241,7 +236,7 @@ const pageRequestHandlers_: {
     })
   },
   /** kPgReq.toggleStatus: */ ([url, tabId, frameId]): PgReq[kPgReq.toggleStatus][1] => {
-    evalVimiumUrl_("status/" + url, Urls.WorkType.EvenAffectStatus) as Urls.StatusEvalResult
+    evalSurfcastUrl_("status/" + url, Urls.WorkType.EvenAffectStatus) as Urls.StatusEvalResult
     const port = indexFrame(tabId, frameId) || indexFrame(tabId, 0)
     const lock = port ? framesForTab_.get(tabId)!.lock_ : null
     if (port && !lock) {

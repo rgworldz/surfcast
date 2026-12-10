@@ -19,6 +19,7 @@ import {
 import { keyIsDown as scroll_keyIsDown, onScrolls, scrollTick } from "./scroller"
 import { catchAsyncErrorSilently, evIDC_cr, lastHovered_, set_evIDC_cr, unhover_async } from "./async_dispatcher"
 import { hudHide } from "./hud"
+import { showWhichKey, hideWhichKey } from "./which_key"
 
 let passKeys: Set<string> | "" | null = null
 let isPassKeysReversed = false
@@ -39,7 +40,7 @@ let anyClickHandler: MouseEventListener = { handleEvent: noopEventHandler }
 let onPassKey: ((this: void, event?: KeyboardEvent | 0) => void) | null | undefined
 
 set_esc(function<T extends Exclude<HandlerResult, HandlerResult.ExitNormalMode>> (i: T): T {
-  currentKeys = ""; nextKeys = null; curKeyTimestamp = 0; return i
+  currentKeys = ""; nextKeys = null; curKeyTimestamp = 0; hideWhichKey?.(); return i
 })
 
 export {
@@ -98,7 +99,7 @@ set_getMappedKey(((eventWrapper: HandlerNS.Event, mode: kModeId): string => {
 export const checkKey = ((event: HandlerNS.Event, key: string
     , /** 0 means normal; 1 means (plain) insert; 2 means on-top normal */ modeType?: BOOL
     ): HandlerResult.Nothing | HandlerResult.Prevent | HandlerResult.PlainEsc | HandlerResult.AdvancedEsc => {
-  // when checkKey, Vimium C must be enabled, so passKeys won't be `""`
+  // when checkKey, Surfcast must be enabled, so passKeys won't be `""`
   if (passKeys && !currentKeys
       && passKeys.has(mappedKeys ? getMappedKey(event, kModeId.NO_MAP_KEY) : key) !== isPassKeysReversed
       && !passAsNormal) {
@@ -153,6 +154,7 @@ export const checkKey = ((event: HandlerNS.Event, key: string
     } else {
       nextKeys = keyFSM
     }
+    j !== KeyAction.count ? showWhichKey?.(currentKeys) : hideWhichKey?.()
   }
   return result
 }) as {
@@ -293,7 +295,7 @@ export const onKeydown = (event: KeyboardEventToPrevent): void => {
       }
   }
   if (action < HandlerResult.MinStopOrPreventEvents) {
-    // https://github.com/gdh1995/vimium-c/issues/390#issuecomment-894687506
+    // upstream issue #390#issuecomment-894687506
     if (Build.OS & kBOS.MAC && (Build.OS === kBOS.MAC as number || !os_) &&
         keydownEvents_[key] === 1 && !(Build.BTypes & BrowserType.Chrome ? event.repeat : isRepeated_(eventWrapper))) {
       keydownEvents_[key] = 0

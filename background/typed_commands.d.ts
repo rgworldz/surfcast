@@ -167,6 +167,7 @@ interface BgCmdOptions {
   [kBgCmd.toggleVomnibarStyle]: { style?: string; current: boolean; enable?: boolean | null, forced: boolean
       } & Req.FallbackOptions
   [kBgCmd.toggleZoom]: { level: number; in?: true; out?: true; reset?: true; min: number; max: number }
+  [kBgCmd.toggleTabGroup]: { title: string; color: string } & Req.FallbackOptions
   [kBgCmd.visitPreviousTab]: { acrossWindows: true; onlyActive: true } & TabFilterOptions & MoveTabOptions
   [kBgCmd.closeDownloadBar]: { newWindow?: null | true | false; all: 1 }
   [kBgCmd.reset]: { suppress: boolean } & Pick<BgCmdOptions[kBgCmd.insertMode], "unhover"> & Req.FallbackOptions
@@ -192,6 +193,7 @@ interface BgCmdInfoMap {
   [kBgCmd.toggleCS]: kCmdInfo.ActiveTab
   [kBgCmd.togglePinTab]: kCmdInfo.CurShownTabsIfRepeat
   [kBgCmd.toggleTabUrl]: kCmdInfo.ActiveTab
+  [kBgCmd.toggleTabGroup]: kCmdInfo.ActiveTab
   [kBgCmd.toggleVomnibarStyle]: kCmdInfo.ActiveTab
 }
 
@@ -492,6 +494,7 @@ interface CmdNameIds {
   toggleReaderMode: kBgCmd.toggleTabUrl
   toggleStyle: kFgCmd.toggleStyle
   toggleSwitchTemp: kBgCmd.toggle
+  toggleTabGroup: kBgCmd.toggleTabGroup
   toggleUrl: kBgCmd.toggleTabUrl
   toggleViewSource: kBgCmd.toggleTabUrl
   toggleVomnibarStyle: kBgCmd.toggleVomnibarStyle

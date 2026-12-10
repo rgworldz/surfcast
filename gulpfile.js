@@ -46,7 +46,7 @@ const JSON_TO_JS = ["i18n/*/options.json", "i18n/*/action.json"]
 var CompileTasks = {
   background: ["background/*.ts", "background/*.d.ts"],
   content: [["content/*.ts", "lib/*.ts", "!" + POLYFILL_FILE, "!lib/injector.ts", "!lib/simple_eval.ts"]
-              .concat(getBuildItem("MV3") ? [] : ["!*/extend_click_vc.*"])
+              .concat(getBuildItem("MV3") ? [] : ["!*/extend_click_sc.*"])
       , "lib/*.d.ts", {module: "distES6"}],
   front: [["front/*.ts", has_polyfill ? POLYFILL_FILE : "!" + POLYFILL_FILE
             , "lib/injector.ts", "lib/simple_eval.ts"], ["lib/base.omni.d.ts"], { inBatch: false }],
@@ -199,7 +199,7 @@ var Tasks = {
       jsmin_status[0] = true;
       return cb();
     }
-    cs.js = ["content/vimium-c.js"];
+    cs.js = ["content/surfcast.js"];
     var exArgs = { nameCache: {}, aggressiveMangle: true };
     var rest = ["content/*.js"];
     for (var arr = sources, i = 0, len = arr.length; i < len; i++) { rest.push("!" + arr[i]); }
@@ -285,7 +285,7 @@ var Tasks = {
             for (const item of manifest[key]) { delete item.match_origin_as_fallback }
           } else if (browser === BrowserType.Chrome && minVer >= /* BrowserVer.MinCSAcceptWorldInManifest */ 111) {
             const cs = structuredClone(manifest[key][0])
-            cs.js = ["content/extend_click_vc.js"]
+            cs.js = ["content/extend_click_sc.js"]
             cs.world = "MAIN"
             manifest[key].push(cs)
           }
@@ -304,7 +304,7 @@ var Tasks = {
       manifest.version = manifest.version.replace(/\.0+/g, ".").replace(/\.+$/, "")
     }
     if (browser & BrowserType.Edge) {
-      manifest.name = "Vimium C";
+      manifest.name = "Surfcast";
     }
     if (getBuildItem("EdgeC")) {
       delete manifest.key;
@@ -426,7 +426,7 @@ var Tasks = {
     } else {
       cmd += `npm run ${isEdge ? "mv2-edge" : getBuildItem("BTypes") === BrowserType.Firefox ? "mv2-ff" : "mv2-cr"}`
     }
-    let clone = shortCommit && `>>> git clone https://github.com/gdh1995/vimium-c.git`
+    let clone = shortCommit && `>>> git clone the upstream repository.git`
     let checkout = shortCommit && `>>> git checkout ${getGitCommit(-1) || shortCommit}`
     let install_deps = `npm ci`
     let fullCmds = [clone, checkout, install_deps, cmd].map(i => i && i.trim()).filter(i => i)
@@ -704,7 +704,7 @@ const beforeTerser = exports.beforeTerser = (file) => {
   }
   var btypes = getBuildItem("BTypes"), minCVer = getBuildItem("MinCVer");
   if (btypes & BrowserType.Chrome && minCVer < /* MinEnsuredAsyncFunctions */ 57
-      && allPathStr.includes("/vimium-c.js")) {
+      && allPathStr.includes("/surfcast.js")) {
     get();
     if (contents.includes("__awaiter(this")) {
       print("Warning: should avoid using `this` in async functions")
@@ -716,7 +716,7 @@ const beforeTerser = exports.beforeTerser = (file) => {
       contents = contents.replace(/\b__awaiter\(void 0,[^,]+,[^,]+,\s?(?=\(?function|\(\(?\))/g, "__myAwaiter(");
     }
   }
-  if (!(btypes & ~BrowserType.Firefox) && allPathStr.includes("/vimium-c.js")) {
+  if (!(btypes & ~BrowserType.Firefox) && allPathStr.includes("/surfcast.js")) {
     get();
     contents = contents.replaceAll("isSafeEl_()", "true");
   }
@@ -766,12 +766,12 @@ const postTerser = exports.postTerser = async (terserConfig, file, allPaths) => 
       contents = patchExtendClick(contents);
     }
   }
-  if (allPathStr.indexOf("extend_click_vc.") >= 0) {
+  if (allPathStr.indexOf("extend_click_sc.") >= 0) {
     get()
     if (!contents.includes("VC(1)")) {
       contents = contents.replace(/ ?\bVC\b ?/, "")
     }
-    logger("%o: %o %s", ":extend_click_vc", contents.length, "bytes in file");
+    logger("%o: %o %s", ":extend_click_sc", contents.length, "bytes in file");
   }
   if (locally) {
     get();
@@ -798,7 +798,7 @@ function copyByPath(path, mapFuncOrPipe) {
     .pipe(newer(DEST))
     .pipe(gulpMap(function(file) {
       var fileName = file.history.join("|");
-      if (fileName.indexOf("vimium-c.css") >= 0) {
+      if (fileName.indexOf("surfcast.css") >= 0) {
         ToBuffer(file, ToString(file).replace(/\r\n?/g, "\n"))
       } else if (fileName.indexOf("vomnibar.html") >= 0
           && getBuildItem("BTypes") === BrowserType.Firefox) {

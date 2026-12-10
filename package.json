@@ -1,8 +1,7 @@
 {
-  "name": "vimium-c",
-  "description": "A keyboard shortcut tool for keyboard-based page navigation and browser tab operations with an advanced omnibar and global shortcuts",
-  "author": "gdh1995",
-  "bugs": "https://github.com/gdh1995/vimium-c/issues",
+  "name": "surfcast",
+  "description": "Surf the web entirely from your keyboard: glass Vomnibar launcher, link hints, leader keys, tab groups and themes.",
+  "author": "Surfcast contributors",
   "private": true,
   "dependencies": {
     "pngjs": "^7.0.0",
@@ -28,10 +27,9 @@
     "node": ">=14",
     "npm": ">=7"
   },
-  "homepage": "https://github.com/gdh1995/vimium-c#readme",
   "license": "Apache-2.0",
   "keywords": [
-    "vimium",
+    "surfcast",
     "webextension",
     "chrome-extension",
     "web-extension",
@@ -47,10 +45,6 @@
     "@typescript-eslint/eslint-plugin": "^4.26.0",
     "@typescript-eslint/parser": "^4.26.0",
     "eslint": "^7.29.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/gdh1995/vimium-c.git"
   },
   "scripts": {
     "tsc": "node scripts/tsc.js",
@@ -83,5 +77,5 @@
     "start": "gulp local",
     "test": "gulp test"
   },
-  "version": "2.0.0"
+  "version": "0.1.1"
 }

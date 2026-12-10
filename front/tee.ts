@@ -128,17 +128,17 @@
         taskId !== kTeeTask.DrawAndCopy && (serialized.u = "")
         return copying
       }
-      Build.NDEBUG || console.log("Vimium C: error: unknown tee task id =", taskId)
+      Build.NDEBUG || console.log("Surfcast: error: unknown tee task id =", taskId)
     }
     const onFocus = (): void => {
       let p: ReturnType<typeof runTask> | undefined
       try {
         p = runTask()
       } catch (e) {
-        Build.NDEBUG || console.log("Vimium C: error: failed in running task id = %o:\n%o", taskId, e)
+        Build.NDEBUG || console.log("Surfcast: error: failed in running task id = %o:\n%o", taskId, e)
       }
       p ? p.then((): void => { onFinish(okResult) }, (err): void => {
-        console.log("Vimium C: can not run task=%o:", taskId, err)
+        console.log("Surfcast: can not run task=%o:", taskId, err)
         onFinish(false)
       }) : onFinish(false)
     }
@@ -167,7 +167,7 @@
   port.onMessage.addListener((_response: unknown): void => {
     const response = _response as Req.bg<kBgReq>
     if (response.N !== kBgReq.omni_runTeeTask || refusedMoreMessages) {
-      Build.NDEBUG || console.log("Vimium C: error: unknown message:", response)
+      Build.NDEBUG || console.log("Surfcast: error: unknown message:", response)
       destroy()
     } else {
       refusedMoreMessages = !isOffscreen

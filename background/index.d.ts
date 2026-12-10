@@ -68,7 +68,7 @@ declare namespace Urls {
     NoProtocolName = 1,
     NoScheme = 2,
     MaxOfInputIsPlainUrl = NoScheme,
-    PlainVimium = 3,
+    PlainSurfcast = 3,
     Search = 4, // eslint-disable-line @typescript-eslint/no-shadow
     Functional = 5,
   }
@@ -251,6 +251,8 @@ declare namespace CompletersNS {
   }
   interface BookmarkFolder extends BaseBookmark {
     readonly u?: undefined
+    /** parent folder id, or "" for root folders (Bookmarks bar, Other bookmarks, ...) */
+    readonly pid_: string
   }
   interface Bookmark extends BaseBookmark, DecodedItem {
     readonly u: string

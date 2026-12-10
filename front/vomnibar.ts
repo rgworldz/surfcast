@@ -6,6 +6,7 @@ interface SuggestionE extends Readonly<CompletersNS.BaseSuggestion> {
   favIcon?: string;
   label?: string;
   r: number | string;
+  folderPath?: string;
 }
 interface SuggestionEx extends SuggestionE {
   https_: boolean;
@@ -50,7 +51,7 @@ interface ConfigurableItems {
 }
 interface KnownDataset {
   mode: CompletersNS.ValidTypes | "omni" | "bomni"
-  vimiumId: string
+  surfcastId: string
   favicons: "" | "true" | "false" // if "" or "true" then always show favicons
   version: `${number}.${number}` // html version
   media: "" | "(...)"
@@ -259,7 +260,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
   styles_: "",
   customCss_: "",
   styleEl_: null as HTMLStyleElement | null,
-  darkBtn_: null as HTMLElement | null,
   last_scrolling_key_: kKeyCode.None,
   showTime_: 0 as 0 | /** abs-num */ 1 | /** abs */ 2 | /** relative */ 3,
   show_ (): void {
@@ -483,10 +483,21 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     (a.isSelOriginal_ || old === -1) && (a.inputText_ = a.input_.value)
     a.selection_ = sel
     a.updateInput_()
+    a.footHint_()
     old >= 1 && ref[old - 1].classList.remove("p");
     old >= 0 && ref[old].classList.remove("s");
     sel >= 1 && ref[sel - 1].classList.add("p");
     sel >= 0 && ref[sel].classList.add("s");
+  },
+  /** footer hint follows the selected row and the OS primary modifier: Cmd on macOS, Ctrl elsewhere */
+  footHint_ (this: void): void {
+    const a = Vomnibar_
+    const isMac = ((a.os_ || Build.OS) & kBOS.MAC) !== 0 || (navigator.userAgent || "").includes("Macintosh")
+    const mod = isMac ? "\u2318\u23ce" : "\u2303\u23ce"
+    const sel = a.completions_ && a.selection_ >= 0 ? a.completions_[a.selection_] as SuggestionE : null
+    document.body!.style.setProperty("--vc-foot", sel && sel.folderPath
+        ? `"↵ open folder · ${mod} open all in new tab · esc close"`
+        : `"↵ open · ${mod} new tab · esc close"`)
   },
   _keyNames: [kChar.space, kChar.pageup, kChar.pagedown, kChar.end, kChar.home,
         kChar.left, kChar.up, kChar.right, kChar.down,
@@ -978,6 +989,17 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
       a.onUpdate_ = a.onEnter_;
       return;
     }
+    // bookmark folder row: Enter drills into the folder ("/path" search) instead of navigating;
+    // Cmd/Ctrl+Enter (PrimaryModifier) falls through: the background opens all bookmarks in the folder
+    if (sel >= 0 && !(eventKey & KeyStat.PrimaryModifier)) {
+      const folderPath = (a.completions_[sel] as SuggestionE).folderPath
+      if (folderPath) {
+        a.input_.value = a.inputText_ = folderPath
+        a.selection_ = -1
+        a.isSelOriginal_ = true
+        return a.update_(0)
+      }
+    }
     type UrlInfo = SugToExec & Partial<Pick<CompletersNS.Suggestion, "s">>
     const useItem = sel >= 0, testUrl = options.testUrl
     const item: SuggestionE | UrlInfo = useItem ? a.completions_[sel] : { u: a.input_.value.trim() },
@@ -1238,6 +1260,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     a.isSelOriginal_ = true;
     a.ParseCompletions_(a.completions_)
     a.renderItems_(a.completions_, list);
+    a.footHint_()
     if (!oldH) { a.bodySt_.display = "" }
     a.toggleInputMode_()
     if (Build.BTypes === BrowserType.Firefox as number
@@ -1302,16 +1325,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     const body = document.body as HTMLBodyElement
     const dark = omniStyles.includes(" dark ")
     if (Build.BTypes & BrowserType.Firefox && Vomnibar_.options_.d && !omniStyles.includes(" ignore-filter ")) {
-      Vomnibar_.darkBtn_ && (Vomnibar_.darkBtn_.style.display = "none")
       Vomnibar_.styles_ = omniStyles = (dark ? omniStyles.replace(" dark ", " ") : omniStyles + "dark ") + "filtered "
-    } else if (Vomnibar_.darkBtn_) {
-      if (!Vomnibar_.darkBtn_.childElementCount) {
-        Vomnibar_.darkBtn_.textContent = dark ? "\u2600" : "\u263D";
-      }
-      Vomnibar_.darkBtn_.classList.toggle("toggled", dark);
-      if (Build.BTypes & BrowserType.Firefox) {
-        Vomnibar_.darkBtn_.style.display = ""
-      }
     }
     const monospaceURL = omniStyles.includes(" mono-url ");
     Vomnibar_.showTime_ = !omniStyles.includes("time ") ? 0 : omniStyles.includes(" absolute-num-time ") ? 1
@@ -1508,12 +1522,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
       listen("keyup", a.HandleKeyup_ff_!, true);
     }
     a.styleEl_ && document.head!.appendChild(a.styleEl_);
-    a.darkBtn_ = document.querySelector("#toggle-dark") as HTMLElement | null;
-    a.darkBtn_ && (a.darkBtn_.onclick = (event: MouseEventToPrevent): void => {
-      Vomnibar_.toggleStyle_({ t: "", b: event.ctrlKey || event.metaKey })
-      VUtils_.Stop_(event, 1)
-      Vomnibar_.input_.focus();
-    });
     a.onStyleUpdate_(a.styles_);
     a.onCss_(a.customCss_)
     if (a.pageType_ === VomnibarNS.PageType.inner) {
@@ -1736,7 +1744,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
   },
   _parseFavIcon_not_ff (item: SuggestionE, visited: boolean, url: string): string {
     let str = url.slice(0, 11).toLowerCase(), optionsPage = "/" + GlobalConsts.OptionsPage
-    return str.startsWith("vimium://")
+    return str.startsWith("surfcast://")
       ? Vomnibar_.pageType_ !== VomnibarNS.PageType.ext
         ? chrome.runtime.getURL(optionsPage) : location.protocol + "//" + VHost_ + optionsPage
       : url.length > 512 || str === "javascript:" || str.startsWith("data:") ? ""
@@ -2162,7 +2170,7 @@ if (Build.BTypes === BrowserType.Chrome as number ? false : !(Build.BTypes & Bro
     VHost_ = VCID_;
     if (!(Build.BTypes & BrowserType.Chrome)
         || Build.BTypes !== BrowserType.Chrome as number && VCID_.includes("-")) {
-      VCID_ = curEl.dataset.vimiumId || BuildStr.FirefoxID;
+      VCID_ = curEl.dataset.surfcastId || BuildStr.FirefoxID;
     }
   } else {
     curEl.remove();
@@ -2191,7 +2199,7 @@ if (Build.BTypes === BrowserType.Chrome as number ? false : !(Build.BTypes & Bro
   onUnknownMsg = (event: MessageEvent): void => {
     if (event.source !== parent) { return }
     const data: VomnibarNS.MessageData = event.data
-    if (!(data && data.length === 3 && data[0] === "VimiumC"
+    if (!(data && data.length === 3 && data[0] === "Surfcast"
           && typeof data[1] === "string" && typeof data[2] === "object")) { return }
     isWeb && VUtils_.Stop_(event, 0) // smell like VomnibarNS.MessageData
     if (data[1].length === GlobalConsts.VomnibarSecretLength) {
@@ -2210,10 +2218,10 @@ if (Build.BTypes === BrowserType.Chrome as number ? false : !(Build.BTypes & Bro
   }, 700)
   Vomnibar_.secret_ = function (this: void, { l: payload, s: secret, v: confVersion }): void {
     Vomnibar_.secret_ = null;
-    if (!secret) { // see https://github.com/philc/vimium/issues/3832
+    if (!secret) { // see the original project/issues/3832
       _sec = "2"; unsafeMsg.length = 0
       removeEventListener("message", onUnknownMsg, true)
-      console.log("%cVimium C: warning: Vomnibar was unexpectedly opened without triggering Vomnibar.activate!!!"
+      console.log("%cSurfcast: warning: Vomnibar was unexpectedly opened without triggering Vomnibar.activate!!!"
           , "color: red; background: lightyellow;")
       if (!Build.NDEBUG) { clearTimeout(autoUnloadTimer); setTimeout(() => { location.href = "about:blank" }, 500) }
       return
@@ -2230,6 +2238,11 @@ if (Build.BTypes === BrowserType.Chrome as number ? false : !(Build.BTypes & Bro
       (payload.o || (Vomnibar_.keyIdCorrectionOffset_old_cr_ = 300))
     }
     if (Build.OS & (Build.OS - 1)) { Vomnibar_.os_ = payload.o }
+    /* footer hint glyph follows the primary modifier: Cmd on macOS, Ctrl elsewhere */
+    const isMac_ = ((Vomnibar_.os_ || Build.OS) & kBOS.MAC) !== 0
+        || (navigator.userAgent || "").includes("Macintosh")
+    document.body!.style.setProperty("--vc-foot"
+        , isMac_ ? `"↵ open · ⌘↵ new tab · esc close"` : `"↵ open · ⌃↵ new tab · esc close"`)
     Vomnibar_.styles_ = ` ${payload.t} `
     Vomnibar_.customCss_ = payload.c
     Vomnibar_.updateOptions_(payload, confVersion)

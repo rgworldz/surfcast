@@ -89,7 +89,7 @@ const __myAwaiter = Build.BTypes & BrowserType.Chrome ? Build.MinCVer < BrowserV
         , Build.NDEBUG ? resolveVoid : logDebugAndResolve)
   }
   function logDebugAndResolve(err: any): void {
-    console.log("Vimium C: an async function fails:", err)
+    console.log("Surfcast: an async function fails:", err)
     resolveVoid()
   }
 }
@@ -113,7 +113,7 @@ const __myAwaiter = Build.BTypes & BrowserType.Chrome ? Build.MinCVer < BrowserV
   resume_()
   return promise.p
   function logDebugAndResolve(err: any): void {
-    console.log("Vimium C: an async function fails:", err)
+    console.log("Surfcast: an async function fails:", err)
     resolveVoid()
   }
 }
@@ -129,7 +129,7 @@ export { __generator as __asyncGenerator, __awaiter as __asyncAwaiter }
 
 export const catchAsyncErrorSilently = <T> (__pFromAsync: Promise<T>): Promise<T | void> =>
     Build.NDEBUG ? __pFromAsync : OnChrome && Build.MinCVer < BrowserVer.MinEnsuredES2017AsyncFunctions ? __pFromAsync
-    : __pFromAsync.catch(e => { console.log("Vimium C: unexpected error\n", e) })
+    : __pFromAsync.catch(e => { console.log("Surfcast: unexpected error\n", e) })
 
 /** sync dispatchers */
 
@@ -534,7 +534,7 @@ export const select_ = (element: LockableElement, rect?: Rect | null, show_flash
       try {
         moveSel_s_throwable(element, action)
       } catch (e) {
-        console.log("Vimium C: failed in moving caret.", e)
+        console.log("Surfcast: failed in moving caret.", e)
       }
     }
     if (suppressRepeated) { suppressTail_() }
@@ -566,7 +566,7 @@ if (Build.BTypes & BrowserType.Chrome && Build.MinCVer < BrowserVer.MinEnsuredGe
 }
 if (Build.BTypes & BrowserType.Chrome && Build.MinCVer < BrowserVer.MinEnsuredGeneratorFunction
     && Build.BTypes & BrowserType.Firefox) {
-  const error = "Assert error: Vimium C for Firefox requires `async`, so doesn't work on Chrome " + Build.MinCVer
+  const error = "Assert error: Surfcast for Firefox requires `async`, so doesn't work on Chrome " + Build.MinCVer
   if (Build.NDEBUG) {
     alert(error)
   } else {

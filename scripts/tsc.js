@@ -33,9 +33,9 @@ if (!fs.existsSync("package.json")) {
   }
 }
 
-var _WORKER_ENV_KEY = "__VIMIUM_C_TSC_WORKER__";
+var _WORKER_ENV_KEY = "__SURFCAST_TSC_WORKER__";
 var IN_WORKER = +(process.env[_WORKER_ENV_KEY] || 0) > 0;
-var fakeArg = "--vimium-c-fake-arg";
+var fakeArg = "--surfcast-fake-arg";
 var _tscPatched = IN_WORKER, _tsNSPatched = false;
 
 function patchTSC() {

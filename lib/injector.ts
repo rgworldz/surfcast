@@ -4,32 +4,32 @@
 /// <reference path="../typings/build/index.d.ts" />
 
 interface KnownDataset {
-  vimiumId: string
+  surfcastId: string
   extensionId: string
   blockFocus: "" | "true" | "false" // if "true" then do grab
-  vimiumHooks: "" | "true" | "false" // if "false" then not hook addEventListener
+  surfcastHooks: "" | "true" | "false" // if "false" then not hook addEventListener
 }
 
 // eslint-disable-next-line no-var, @typescript-eslint/no-unused-vars
-var VimiumInjector: VimiumInjectorTy | undefined | null
+var SurfcastInjector: SurfcastInjectorTy | undefined | null
 ((): void => {
-  const old = VimiumInjector, cur: VimiumInjectorTy = {
+  const old = SurfcastInjector, cur: SurfcastInjectorTy = {
     id: "", alive: -1, host: "", version: "", cache: null,
     clickable: undefined, eval: null, reload: null as never, checkIfEnabled: null as never,
     $: null as never, $h: null as never, $m: null as never, $r: null as never, $g: null,
     getCommandCount: null as never, callback: null, destroy: null
   };
   if (old) {
-    for (let key of <Array<keyof VimiumInjectorTy>> Object.keys(old)) {
-      (cur as Generalized<VimiumInjectorTy>)[key] = old[key]
+    for (let key of <Array<keyof SurfcastInjectorTy>> Object.keys(old)) {
+      (cur as Generalized<SurfcastInjectorTy>)[key] = old[key]
     }
   }
   cur.alive = -1
   cur.$g = null
-  VimiumInjector = cur
+  SurfcastInjector = cur
 })();
 
-(function (_a0: 1, injectorBuilder: (scriptSrc: string) => VimiumInjectorTy["reload"]): void {
+(function (_a0: 1, injectorBuilder: (scriptSrc: string) => SurfcastInjectorTy["reload"]): void {
 const MayChrome = !!(Build.BTypes & BrowserType.Chrome), MayNotChrome = Build.BTypes !== BrowserType.Chrome as number
 const MayEdge = !!(Build.BTypes & BrowserType.Edge)
 const mayBrowser_ = MayChrome && MayNotChrome
@@ -44,24 +44,24 @@ let onIdle = MayChrome && Build.MinCVer < BrowserVer.MinEnsured$requestIdleCallb
     ? window.requestIdleCallback : requestIdleCallback
 let tick = 1, extHost = scriptSrc.slice(i0, scriptSrc.indexOf("/", i0)), extID = extHost;
 if (!MayChrome || MayNotChrome && extID.indexOf("-") > 0) {
-  extID = curEl.dataset.vimiumId || BuildStr.FirefoxID;
+  extID = curEl.dataset.surfcastId || BuildStr.FirefoxID;
 }
 extID = curEl.dataset.extensionId || extID;
 if (Build.BTypes & ~(BrowserType.Firefox | BrowserType.Edge) && extID === extHost
     && (!(Build.BTypes & BrowserType.Firefox) || location.protocol.startsWith("moz-"))) {
   if (((runtime.getManifest() || {}).manifest_version || 3) >= 3) {
-    alert("Require [data-extension-id] on <script> of vimium-c/injector.js")
+    alert("Require [data-extension-id] on <script> of surfcast/injector.js")
     return
   }
 }
-VimiumInjector.id = extID;
+SurfcastInjector.id = extID;
 if (MayChrome && Build.MinCVer < BrowserVer.MinEnsured$requestIdleCallback || MayEdge) {
   onIdle = typeof onIdle !== "function" || "tagName" in (onIdle as unknown as Element) ? null as never : onIdle
 }
 type LastError = chrome.runtime.LastError;
 function handler(this: void, res: ExternalMsgs[kFgReq.inject]["res"] | undefined | false, err?: LastError): void {
   let str: string | undefined, noBackend: boolean
-  const _old = VimiumInjector, oldClickable = _old && _old.clickable, oldCallback = _old && _old.callback;
+  const _old = SurfcastInjector, oldClickable = _old && _old.clickable, oldCallback = _old && _old.callback;
   if (!res) {
     const msg: string | void = err && err.message,
     host = runtime.id || location.host || location.protocol;
@@ -81,7 +81,7 @@ function handler(this: void, res: ExternalMsgs[kFgReq.inject]["res"] | undefined
     if (!noBackend) {
       str = str || ` (${tick} retries).`;
       const colorRed = "color:red", colorAuto = "color:auto";
-      console.log("%cVimium C%c: %cfail%c to inject into %c%s%c %s"
+      console.log("%cSurfcast%c: %cfail%c to inject into %c%s%c %s"
         , colorRed, colorAuto, colorRed, colorAuto, "color:#0c85e9"
         , host, colorAuto, str);
       oldCallback && _old.callback!(-1, str)
@@ -92,7 +92,7 @@ function handler(this: void, res: ExternalMsgs[kFgReq.inject]["res"] | undefined
   }
 
   const verHash = res ? res.h : ""
-  const newInjector = VimiumInjector = {
+  const newInjector = SurfcastInjector = {
     id: extID,
     alive: 0,
     host: !MayNotChrome ? extID : res ? res.host : "",
@@ -104,7 +104,7 @@ function handler(this: void, res: ExternalMsgs[kFgReq.inject]["res"] | undefined
     checkIfEnabled: null as never,
     $: null as never,
     $h (stat_num) { return PortNameEnum.Prefix + stat_num + verHash },
-    $m (task): void { VimiumInjector && VimiumInjector.$r(typeof task === "object" ? task.t : task); },
+    $m (task): void { SurfcastInjector && SurfcastInjector.$r(typeof task === "object" ? task.t : task); },
     $r (): void { /* empty */ },
     $g: confBlockFocus != null ? (confBlockFocus === "" || confBlockFocus.toLowerCase() === "true") : null,
     getCommandCount: null as never,
@@ -173,9 +173,9 @@ if (document.readyState !== "loading") {
 } else {
   addEventListener("DOMContentLoaded", start, { capture: true, once: true })
 }
-})(1, function (scriptSrc): VimiumInjectorTy["reload"] {
+})(1, function (scriptSrc): SurfcastInjectorTy["reload"] {
   return function (isAsync): void {
-    const injector = VimiumInjector;
+    const injector = SurfcastInjector;
     if (injector) {
       const oldClickable = injector.clickable;
       if (typeof injector.destroy === "function") {
@@ -191,7 +191,7 @@ if (document.readyState !== "loading") {
       script.type = "text/javascript";
       script.async = false;
       script.src = scriptSrc;
-      console.log("%cVimium C%c begins to reload%s."
+      console.log("%cSurfcast%c begins to reload%s."
         , "color:red", "color:auto"
         , isAsync === InjectorTask.reload ? " because it has been updated." : "");
       if (Build.BTypes && Build.MinCVer < BrowserVer.MinEnsured$ParentNode$$appendAndPrepend) {
@@ -205,39 +205,39 @@ if (document.readyState !== "loading") {
 });
 
 (!document.currentScript
-  || ((document.currentScript as HTMLScriptElement).dataset.vimiumHooks || "").toLowerCase() !== "false"
-  ) && VimiumInjector.clickable !== null &&
+  || ((document.currentScript as HTMLScriptElement).dataset.surfcastHooks || "").toLowerCase() !== "false"
+  ) && SurfcastInjector.clickable !== null &&
 (function (): void {
-type ListenerEx = EventTarget["addEventListener"] & { vimiumHooked?: boolean };
+type ListenerEx = EventTarget["addEventListener"] & { surfcastHooked?: boolean };
 type _EventTargetEx = typeof EventTarget;
 interface EventTargetEx extends _EventTargetEx {
-  vimiumRemoveHooks: (this: void) => void;
+  surfcastRemoveHooks: (this: void) => void;
 }
 interface ElementWithClickable {
-  vimiumClick?: boolean;
+  surfcastClick?: boolean;
 }
-VimiumInjector.clickable = VimiumInjector.clickable
+SurfcastInjector.clickable = SurfcastInjector.clickable
     || ( Build.MinCVer >= BrowserVer.MinEnsuredES6WeakMapAndWeakSet || !(Build.BTypes & BrowserType.Chrome)
         || typeof WeakSet === "function" && !("tagName" in (WeakSet as unknown as Element))
         ? new WeakSet!<Element>() : <WeakSet<Element>> {
-  add (element: Element) { (element as ElementWithClickable).vimiumClick = true; return this; },
-  has (element: Element): boolean { return !!(element as ElementWithClickable).vimiumClick; },
+  add (element: Element) { (element as ElementWithClickable).surfcastClick = true; return this; },
+  has (element: Element): boolean { return !!(element as ElementWithClickable).surfcastClick; },
   delete (element: Element): boolean {
-    const oldVal = (element as ElementWithClickable).vimiumClick;
-    oldVal && ((element as ElementWithClickable).vimiumClick = false);
+    const oldVal = (element as ElementWithClickable).surfcastClick;
+    oldVal && ((element as ElementWithClickable).surfcastClick = false);
     return !!oldVal;
   }
 });
 
 const obj = EventTarget as EventTargetEx, cls = obj.prototype, _listen = cls.addEventListener as ListenerEx;
-if (_listen.vimiumHooked === true) { return; }
+if (_listen.surfcastHooked === true) { return; }
 
 const HACls = HTMLAnchorElement, ElCls = Element;
 
 const newListen: ListenerEx = cls.addEventListener =
 function addEventListener(this: EventTarget, type: string, listener: EventListenerOrEventListenerObject) {
   if (type === "click" && !(this instanceof HACls) && listener && this instanceof ElCls) {
-    const injector = VimiumInjector;
+    const injector = SurfcastInjector;
     injector && injector.clickable && injector.clickable.add(this);
   }
   const args = arguments, len = args.length;
@@ -249,9 +249,9 @@ funcCls = Function.prototype, funcToString = funcCls.toString,
 newToString = funcCls.toString = function toString(this: (this: unknown, ...args: unknown[]) => unknown): string {
   return funcToString.apply(this === newListen ? _listen : this === newToString ? funcToString : this, arguments);
 };
-newListen.vimiumHooked = true;
-obj.vimiumRemoveHooks = function () {
-  delete (obj as Partial<EventTargetEx>).vimiumRemoveHooks
+newListen.surfcastHooked = true;
+obj.surfcastRemoveHooks = function () {
+  delete (obj as Partial<EventTargetEx>).surfcastRemoveHooks
   cls.addEventListener === newListen && (cls.addEventListener = _listen);
   funcCls.toString === newToString && (funcCls.toString = funcToString);
 };

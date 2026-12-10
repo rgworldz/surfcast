@@ -8,10 +8,13 @@
 	user-select: auto;
 }
 #HDlg {
-	background: white;
-	border: 1px solid #b3b3b3;
-	border-radius: 8px;
-	box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
+	background: linear-gradient(135deg, rgba(255,255,255,.88), rgba(255,255,255,.78));
+	backdrop-filter: blur(24px) saturate(1.7);
+	-webkit-backdrop-filter: blur(24px) saturate(1.7);
+	border: 1px solid rgba(255,255,255,.65);
+	border-radius: 16px;
+	box-shadow: 0 24px 70px rgba(15,15,35,.30), 0 4px 16px rgba(15,15,35,.12), inset 0 1px 0 rgba(255,255,255,.8);
+	color: #1c1c22;
 	box-sizing: border-box;
 	contain: content;
 	left: calc(50% - 479px);
@@ -49,10 +52,10 @@
 }
 
 .Vim {
-	color: #2f508e;
+	color: #5e5ce6;
 }
 .VimC {
-	color: #a55e18;
+	color: #a86e00;
 }
 .title2 {
 	font-size: 16px;
@@ -90,7 +93,7 @@
 }
 .HDivider {
 	/* keep 1px so it can be more conspicuous than 0.5px */
-	border-bottom: 1px solid #ddd;
+	border-bottom: 1px solid rgba(20,20,40,.10);
 	clear: both;
 	height: 1px;
 	margin: 10px 1px;
@@ -113,11 +116,13 @@
 	text-align: left;
 }
 .HelpKey {
-	background-color: #f3f3f3;
-	border: 1px solid #ccc;
-	border-bottom: 2px solid #bbb;
-	border-radius: 3px;
-	padding: 1px 4px 0;
+	background-color: rgba(255,255,255,.75);
+	border: 1px solid rgba(20,20,40,.14);
+	border-bottom: 2px solid rgba(20,20,40,.20);
+	border-radius: 6px;
+	box-shadow: 0 1px 2px rgba(15,15,35,.08), inset 0 1px 0 rgba(255,255,255,.9);
+	color: #1c1c22;
+	padding: 1px 6px 0;
 }
 .HelpCommandInfo {
 	font-size: 14px;
@@ -141,20 +146,20 @@
 	background: none;
 	border: none;
 	box-shadow: none;
-	color: #15c;
+	color: #4440c8;
 	cursor: pointer;
 	font: inherit;
 	padding: 0;
 	text-decoration: underline;
 }
 .VimL:visited {
-	color: #15c;
+	color: #4440c8;
 }
 .VimL:active {
-	color: #052577;
+	color: #2c28a8;
 }
 .VimL:focus {
-	outline: 2px auto #4d90fe;
+	outline: 2px auto #5e5ce6;
 }
 .TopLink {
 	font-size: 14px;
@@ -215,22 +220,26 @@
 	}
 }
 .D>#HDlg {
-	background: #000;
-	border-color: #555;
-	color: #aab0b6;
+	background: linear-gradient(135deg, rgba(40,40,48,.90), rgba(22,22,28,.94));
+	border-color: rgba(255,255,255,.14);
+	box-shadow: 0 24px 70px rgba(0,0,0,.55), 0 4px 16px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.10);
+	color: #e8e8ee;
 }
-.D .Vim { color: #9bf; }
-.D .VimC { color: #e6ccb3; }
-.D .VimL, .D #HCls { color: #5b96f5; }
-.D .VimL:hover, .D #HCls:hover { color: #8ab4f8; }
-.D .HDivider { border-color: #555; }
+.D .Vim { color: #a5a0ff; }
+.D .VimC { color: #e8bd63; }
+.D .VimL, .D #HCls { color: #a5a0ff; }
+.D .VimL:hover, .D #HCls:hover { color: #c4c0ff; }
+.D .HDivider { border-color: rgba(255,255,255,.12); }
 .D .HelpKey {
-	background: #18191b;
-	color: #aab0b6;
-	border-color: #666;
+	background: rgba(255,255,255,.09);
+	color: #f0f0f5;
+	border-color: rgba(255,255,255,.20);
+	border-bottom-color: rgba(255,255,255,.26);
+	box-shadow: 0 1px 2px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
 }
 @media (forced-colors: active) {
 	#HDlg {
+		backdrop-filter: none;
 		border-radius: 0;
 	}
 	.HelpKey {
@@ -299,12 +308,11 @@
 
 <div id="HelpContent">
 	<div id="HelpBanner">
-		<span id="HelpTitle"><span class="Vim">Vim</span>ium <span class="VimC"
-				>C</span>{{name2}}<span class="title2">{{title2}}</span></span>
+		<span id="HelpTitle"><span class="Vim">Surf</span><span class="VimC">cast</span>{{name2}}<span class="title2">{{title2}}</span></span>
 		<span id="HelpLinks">
 			<a class="VimL TopLink" target="_blank" rel="noopener noreferrer" href="{{homePage}}/wiki">$Wiki</a>
 			<a class="VimL TopLink" target="_blank" rel="noopener noreferrer" href="{{browserHelp}}">$browserHelp</a>
-			<a class="VimL TopLink" target="_blank" id="HOpt" href="vimium://options">$Options</a>
+			<a class="VimL TopLink" target="_blank" id="HOpt" href="surfcast://options">$Options</a>
 			<button class="VimL TopLink" id="HCls" title="$Close"
 					><svg xmlns="http://www.w3.org/2000/svg" id="HCloseT" width="12px" height="12px" stroke="currentColor">
 				<path d="M2 2l8 8zM2 10L10 2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -342,28 +350,10 @@
 		<button class="VimL" id="HAdv"
 				><span data-s="$Show" data-h="$Hide">$Show</span><span>$advCmd</span></button>
 
-			<div id="HelpVersion">$VerIs<a
-					class="VimL" target="_blank" rel="noopener noreferrer" href="{{release}}"
-				>{{version}}</a></div>
-				$Enjoying <span class="Vim">Vim</span>ium <span class="VimC">C</span>$question$NS<a
-				  class="VimL" target="_blank" rel="noopener noreferrer" href="{{reviewPage}}"
-				>$HReview{{webStore}}$HReview_2</a>$semicolon$NS<a
-				  class="VimL" target="_blank" rel="noopener noreferrer" href="{{homePage}}"
-				>$HStar</a>$semicolon$NS<a
-					class="VimL" target="_blank" rel="noopener noreferrer" href="https://gitee.com/gdh1995/vimium-c"
-				>$HStar2</a>$semicolon$NS<a
-					class="VimL" target="_blank" rel="noopener noreferrer" href="{{homePage}}#donate"
-				>$Donate</a>$period$NS$ifBug<a
-					class="VimL" rel="noopener noreferrer" target="_blank" href="{{homePage}}/issues"
-					>$HReport</a>$period
+			<div id="HelpVersion">$VerIs{{version}}</div>
+				$Enjoying <span class="Vim">Surf</span><span class="VimC">cast</span>$question$period
 			<br/>
-			$HCredits<a
-					class="VimL" target="_blank" rel="noopener noreferrer" href="https://github.com/philc/vimium"
-				>Vimium</a>$HOriginal<a
-					class="VimL" target="_blank" rel="noopener noreferrer" href="https://github.com/fengyuanchen/viewerjs"
-				>Viewer.js</a>$HBy<i>Chen Fengyuan</i>$HAnd<a
-					class="VimL" target="_blank" rel="noopener noreferrer" href="https://github.com/silentmatt/expr-eval"
-				>JavaScript Expression Evaluator</a>$HBy<i>Matthew Crumley</i>$HEnd
+			Surfcast includes <a class="VimL" target="_blank" rel="noopener noreferrer" href="https://github.com/fengyuanchen/viewerjs">Viewer.js</a> by <i>Chen Fengyuan</i> and <a class="VimL" target="_blank" rel="noopener noreferrer" href="https://github.com/silentmatt/expr-eval">JavaScript Expression Evaluator</a> by <i>Matthew Crumley</i>.
 	</div>
 </div>
 </div>

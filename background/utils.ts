@@ -153,12 +153,12 @@ export const DecodeURLPart_ = (url: string | undefined, wholeURL?: 1 | "atob"): 
 
 export const decodeUrlForCopy_ = (url: string, __allowSpace?: boolean): string => {
     if (!url.includes("%")) { return url }
-    if (!protocolRe_.test(url) && !(<RegExpI> /^(about|data|javascript|vimium)/i).test(url)) { return url }
+    if (!protocolRe_.test(url) && !(<RegExpI> /^(about|data|javascript|surfcast)/i).test(url)) { return url }
     const ori = url.replace(<RegExpG> /%(2[356f]|3[adf]|40)/gi, "%25$1"
         ).replace(<RegExpG> /%(?![\da-fA-F]{2})/g, "%25")
     let str = DecodeURLPart_(ori, 1)
     str = str.length !== ori.length ? str : encodeAsciiURI_(url, 1)
-    const noSpace = !__allowSpace && (protocolRe_.test(str) ? !str.startsWith("vimium:")
+    const noSpace = !__allowSpace && (protocolRe_.test(str) ? !str.startsWith("surfcast:")
         : str.startsWith("data:") || str.startsWith("about:"))
     str = str.replace(noSpace ? spacesRe_ : <RegExpG & RegExpSearchable<0>> /[\r\n]+/g, encodeURIComponent)
   let ch = str && str.charAt(str.length - 1)
@@ -310,7 +310,7 @@ export const fetchFile_ = ((filePath: string, format?: "blob" | "arraybuffer"): 
   })
 }) as {
   <T extends `/_locales/${string}/messages.json` | `/i18n/${string}.json`
-        | "words.txt" | "vimium-c.css" | "help_dialog.html"> (file: T, format?: undefined
+        | "words.txt" | "surfcast.css" | "help_dialog.html"> (file: T, format?: undefined
   ): Promise<T extends `${string}.json` ? Map<string, any> : string>
   <F extends "blob" | "arraybuffer"> (file: `data:${string}`, format: F): Promise<F extends "blob" ? Blob : ArrayBuffer>
 }
@@ -375,7 +375,7 @@ let  _secret = "", _secretTimestamp = 0
 export const getOmniSecret_ = (mayRefresh: boolean): string => {
   const now = Date.now() // safe for time changes
   if (now - _secretTimestamp > GlobalConsts.VomnibarSecretTimeout) {
-    if (!mayRefresh) { return "" } // see https://github.com/philc/vimium/issues/3832
+    if (!mayRefresh) { return "" } // see the original project/issues/3832
     const rnd_arr = new Uint8Array(GlobalConsts.VomnibarSecretLength / 2)
     crypto.getRandomValues(rnd_arr)
     _secret = (OnChrome && Build.MinCVer < BrowserVer.Min$TypedArray$reduce && !rnd_arr.reduce

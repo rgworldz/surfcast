@@ -287,7 +287,7 @@ set_reqH_([
         }
         OnChrome || msgId && sendResponse(port, msgId, !!port2)
         // here seems useless if to retry to inject content scripts,
-        // see https://github.com/philc/vimium/issues/3353#issuecomment-505564921
+        // see the original project/issues/3353#issuecomment-505564921
       })
       return msgId ? port : false
     }

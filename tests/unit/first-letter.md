@@ -88,10 +88,10 @@ index a56d7f69..0942531e 100644
 +    return hintArray.length ? (isHC_ && setMode(hintMode_), hint_box!.classList.toggle("ML", limit > 0), 2) : 0
    }
  }
-diff --git a/front/vimium-c.css b/front/vimium-c.css
+diff --git a/front/surfcast.css b/front/surfcast.css
 index db895c9b..f1b99aa7 100644
---- a/front/vimium-c.css
-+++ b/front/vimium-c.css
+--- a/front/surfcast.css
++++ b/front/surfcast.css
 @@ -18,7 +18,7 @@ padding:4px 4px 1px;right:152px;text-overflow:ellipsis;white-space:nowrap}
  .Flash{box-shadow:0 0 4px 2px #4183c4;padding:1px}.AbsF{padding:0;position:absolute}.Sel{box-shadow:0 0 4px 2px #fa0}
  .Frame{border:5px solid #ff0}.Frame,.HUD:after{box-sizing:border-box;height:100%;left:0;top:0;width:100%}

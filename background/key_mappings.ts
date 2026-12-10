@@ -1,6 +1,7 @@
 import {
-  bgIniting_, CONST_, os_, keyFSM_, keyToCommandMap_, mappedKeyRegistry_, mappedKeyTypes_, omniPayload_,
-  OnChrome, OnEdge, OnFirefox, OnOther_, set_keyFSM_, set_keyToCommandMap_, set_mappedKeyRegistry_, set_mappedKeyTypes_,
+  bgIniting_, CONST_, os_, keyFSM_, keyHintLabels_, keyToCommandMap_, mappedKeyRegistry_, mappedKeyTypes_, omniPayload_,
+  OnChrome, OnEdge, OnFirefox, OnOther_, set_keyFSM_, updateKeyHintLabels_, set_keyToCommandMap_,
+  set_mappedKeyRegistry_, set_mappedKeyTypes_,
   settingsCache_, updateHooks_, CurCVer_, CurFFVer_
 } from "./store"
 import * as BgUtils_ from "./utils"
@@ -457,6 +458,9 @@ const parseKeyMappings_ = (wholeMappings: string): void => {
     envRegistry_ = envMap
     set_mappedKeyRegistry_(mkReg)
     omniPayload_.m = omniMkReg
+    const hintLabels = BgUtils_.safeObj_<string>()
+    registry.forEach((item, seq) => { hintLabels[seq] = hintLabel_(item) })
+    updateKeyHintLabels_(hintLabels)
 }
 
 const setupShortcut_ = (cmdMap: NonNullable<typeof shortcutRegistry_>, key: StandardShortcutNames
@@ -493,6 +497,84 @@ const collectMapKeyTypes_ = (mapKeys: SafeDict<string>): kMapKey => {
       }
     }
     return types
+}
+
+const hintLabelsPretty_: { [cmd: string]: string } = {
+  "Vomnibar.activate": "Omnibar",
+  "Vomnibar.activateBookmarks": "Bookmarks",
+  "Vomnibar.activateBookmarksInNewTab": "Bookmarks (new tab)",
+  "Vomnibar.activateHistory": "History",
+  "Vomnibar.activateHistoryInNewTab": "History (new tab)",
+  "Vomnibar.activateTabs": "All tabs",
+  "Vomnibar.activateUrl": "Omnibar (URL)",
+  "Vomnibar.activateEditUrl": "Edit URL",
+  "scrollPageDown": "Page down",
+  "scrollPageUp": "Page up",
+  "scrollDown": "Scroll down",
+  "scrollUp": "Scroll up",
+  "scrollToTop": "Top of page",
+  "scrollToBottom": "Bottom of page",
+  "createTab": "New tab",
+  "removeTab": "Close tab",
+  "restoreTab": "Restore closed tab",
+  "nextTab": "Next tab",
+  "previousTab": "Previous tab",
+  "reload": "Reload",
+  "reloadTab": "Reload tab",
+  "enterFindMode": "Find in page",
+  "showHelp": "Help",
+  "copyCurrentUrl": "Copy URL",
+  "togglePinTab": "Pin/unpin tab",
+  "toggleTabGroup": "Group/ungroup tab",
+  "LinkHints.activate": "Link hints",
+  "LinkHints.activateOpenInNewTab": "Link hints (new tab)",
+  "Marks.activate": "Marks",
+  "Marks.activateCreate": "Create mark",
+  "focusOrLaunch": "Settings",
+}
+const hintLabel_ = (item: CommandsNS.Item): string => {
+  const cmd = item.command_ as string
+  const rawOpts: unknown = item.options_
+  let keyword = "", url = ""
+  const extractOpt = (name: string): string => {
+    const optsStr = rawOpts as string
+    const idx = optsStr.indexOf(name + "=")
+    if (idx < 0) { return "" }
+    let v = optsStr.slice(idx + name.length + 1).trim()
+    const q = v[0]
+    if (q === '"' || q === "'") {
+      const end = v.indexOf(q, 1)
+      v = end > 0 ? v.slice(1, end) : v.slice(1)
+    } else {
+      v = v.split(" ")[0]
+    }
+    return v
+  }
+  if (typeof rawOpts === "string") {
+    keyword = extractOpt("keyword")
+    url = extractOpt("url")
+  } else if (rawOpts && typeof rawOpts === "object") {
+    const kw = (rawOpts as { keyword?: unknown }).keyword
+    typeof kw === "string" && (keyword = kw)
+    const u = (rawOpts as { url?: unknown }).url
+    typeof u === "string" && (url = u)
+  }
+  if (cmd === "Vomnibar.activateTabSelection") {
+    return keyword ? `Tabs · ${keyword}` : "All tabs"
+  }
+  if ((cmd === "focusOrLaunch" || cmd === "openUrl") && url.includes("options")) {
+    return "Settings"
+  }
+  const known = hintLabelsPretty_[cmd]
+  if (known) { return known }
+  const last = cmd.slice(cmd.lastIndexOf(".") + 1)
+  let spaced = ""
+  for (let i = 0; i < last.length; i++) {
+    const ch = last[i]
+    i > 0 && ch >= "A" && ch <= "Z" && (spaced += " ")
+    spaced += ch
+  }
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1)
 }
 
 const populateKeyMap_ = (value: string | null): void => {
@@ -825,6 +907,7 @@ export const availableCommands_: { readonly [key in kCName]: CommandsNS.Descript
   toggleReaderMode: [ kBgCmd.toggleTabUrl, kCxt.bg, 1, { reader: true, reuse: ReuseType.current, opener: true } ],
   toggleStyle: [ kFgCmd.toggleStyle, kCxt.fg, 1 ],
   toggleSwitchTemp: [ kBgCmd.toggle, kCxt.bg, 1 ],
+  toggleTabGroup: [ kBgCmd.toggleTabGroup, kCxt.bg, 0 ],
   toggleUrl: [ kBgCmd.toggleTabUrl, kCxt.bg, 1, { url_mask: true, reuse: ReuseType.current } ],
   toggleViewSource: [ kBgCmd.toggleTabUrl, kCxt.bg, 1, { opener: true, viewSource: true } ],
   toggleVomnibarStyle: [ kBgCmd.toggleVomnibarStyle, kCxt.bg, 1 ],
@@ -895,7 +978,7 @@ export const visualKeys_: VisualModeNS.KeyMap = {
 
 if (!Build.NDEBUG) {
   (availableCommands_ as unknown as Writable<NameMetaMapEx>).focusOptions = [
-    kBgCmd.openUrl, kCxt.bg, 1, { reuse: ReuseType.reuse, url: "vimium://options" }
+    kBgCmd.openUrl, kCxt.bg, 1, { reuse: ReuseType.reuse, url: "surfcast://options" }
   ];
 }
 
@@ -921,12 +1004,14 @@ if (bgIniting_ & BackendHandlersNS.kInitStat.settings) {
 
 updateHooks_.keyMappings = (value: string | null): void => {
   const oldMappedKeys = mappedKeyRegistry_, oldOmniMapKeys = omniPayload_.m, oldFSM = keyFSM_
+  const oldHintLabels = keyHintLabels_
   populateKeyMap_(value)
   const f = JSON.stringify, curMapped = mappedKeyRegistry_, curOmniMapped = omniPayload_.m,
   updatesInKeyFSM = !!oldFSM && f(keyFSM_) !== f(oldFSM),
   updatesInMappedKeys = oldMappedKeys ? !curMapped || f(oldMappedKeys) !== f(curMapped) : !!oldFSM && !!curMapped;
-  (updatesInMappedKeys || updatesInKeyFSM) && settings_.broadcast_({
+  (updatesInMappedKeys || updatesInKeyFSM || !oldHintLabels) && settings_.broadcast_({
     N: kBgReq.keyFSM, m: mappedKeyRegistry_, t: mappedKeyTypes_, k: updatesInKeyFSM ? keyFSM_ : null,
+    h: keyHintLabels_,
     v: BgUtils_.nextConfUpdate(0)
   });
   if (oldOmniMapKeys ? !curOmniMapped || f(oldOmniMapKeys) !== f(curOmniMapped) : curOmniMapped) {

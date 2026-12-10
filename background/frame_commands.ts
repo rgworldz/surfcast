@@ -141,8 +141,8 @@ export const nextFrame = (): void | kBgCmd.nextFrame => {
 export const parentFrame = (): void | kBgCmd.parentFrame => {
   const sender = cPort.s,
   msg = OnChrome && Build.MinCVer < BrowserVer.MinWithFrameId && CurCVer_ < BrowserVer.MinWithFrameId
-    ? `Vimium C can not know parent frame before Chrome ${BrowserVer.MinWithFrameId}`
-    : !(sender.tabId_ >= 0 && getFrames_(cPort)) ? "Vimium C can not access frames in current tab" : null
+    ? `Surfcast can not know parent frame before Chrome ${BrowserVer.MinWithFrameId}`
+    : !(sender.tabId_ >= 0 && getFrames_(cPort)) ? "Surfcast can not access frames in current tab" : null
   msg && showHUD(msg)
   void getParentFrame(sender.tabId_, sender.frameId_, cRepeat).then(port => {
     port ? focusFrame(port, true, FrameMaskType.ForcedSelf) : mainFrame()
@@ -270,7 +270,10 @@ export const showVomnibar = (forceInner?: boolean): void => {
     t: useInner ? VomnibarNS.PageType.inner : preferWeb ? VomnibarNS.PageType.web : VomnibarNS.PageType.ext,
     s: trailingSlash,
     j: useInner ? "" : CONST_.VomnibarScript_f_,
-    e: !!(get_cOptions<C.showVomnibar>()).exitOnClick,
+    // Surfcast: dismiss the launcher on an outside click by default (like Esc);
+    // opt out with `exitOnClick: false` in vomnibarOptions or in the key mapping.
+    e: ((get_cOptions<C.showVomnibar>().exitOnClick
+        ?? settingsCache_.vomnibarOptions.exitOnClick) !== false),
     u: defaultUrl,
     url: typeof optUrl === "string" ? defaultUrl || optUrl : optUrl,
     k: BgUtils_.getOmniSecret_(true),
@@ -635,7 +638,7 @@ export const toggleZoom = (resolve: OnCmdResolved): void | kBgCmd.toggleZoom => 
     return
   }
   if (OnChrome && Build.MinCVer < BrowserVer.Min$Tabs$$setZoom && CurCVer_ < BrowserVer.Min$Tabs$$setZoom) {
-    showHUD(`Vimium C can not control zoom settings before Chrome ${BrowserVer.Min$Tabs$$setZoom}`)
+    showHUD(`Surfcast can not control zoom settings before Chrome ${BrowserVer.Min$Tabs$$setZoom}`)
     resolve(0)
     return
   }

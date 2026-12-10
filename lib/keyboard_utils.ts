@@ -81,7 +81,7 @@ export const char_ = (eventWrapper: HandlerNS.Event, forceASCII: number): kChar 
   let event: Pick<KeyboardEvent, "code" | "key" | "keyCode" | "keyIdentifier" | "location" | "shiftKey" | "altKey">
         = eventWrapper.e
   const shiftKey = OnFirefox ? hasShift_ff!(event as KeyboardEvent) : event.shiftKey
-  // on macOS, Alt+T can cause `.key === "Unidentified"` - https://github.com/gdh1995/vimium-c/issues/615
+  // on macOS, Alt+T can cause `.key === "Unidentified"` - upstream issue #615
   let mapped: number, key = event.key!, isDeadKey = !OnEdge && (key === "Dead" || key === "Unidentified")
   if (OnChrome && Build.MinCVer < BrowserVer.MinEnsured$KeyboardEvent$$Key && !key) {
     // since Browser.Min$KeyboardEvent$MayHave$$Key and before .MinEnsured$KeyboardEvent$$Key
@@ -103,16 +103,16 @@ export const char_ = (eventWrapper: HandlerNS.Event, forceASCII: number): kChar 
       }
       // Note: <Alt+P> may generate an upper-case '\u013b' on Mac,
       // so for /^Key[A-Z]/, can assume the status of CapsLock.
-      // https://github.com/philc/vimium/issues/2161#issuecomment-225813082
+      // the original project/issues/2161#issuecomment-225813082
       key = code.length === 1 && isKeyShort
             ? !shiftKey || code < "0" || code > "9" ? code : kChar.EnNumTrans[+code]
             : _modifierKeys[key]
             ? fgCache.l > kKeyLayout.MapModifierStart - 1
               && (fgCache.l >> kKeyLayout.MapModifierOffset) === event.location ? MDF : ""
-            : key === "Escape" ? kChar.esc // e.g. https://github.com/gdh1995/vimium-c/issues/129
-            // 1. an example of code is empty is https://github.com/philc/vimium/issues/3451#issuecomment-569124026
+            : key === "Escape" ? kChar.esc // e.g. upstream issue #129
+            // 1. an example of code is empty is the original project/issues/3451#issuecomment-569124026
             // 2. if both `key` is long, then prefer `key` to support outside mappings (like composed-key-as-an-action).
-            //    see https://github.com/gdh1995/vimium-c/issues/435
+            //    see upstream issue #435
             : code.length < 2 || !isKeyShort ? key.startsWith("Arrow") && key.slice(5) || key
             : (mapped = _codeCorrectionMap.indexOf(code)) < 0 ? code
             : (OnChrome && Build.MinCVer < BrowserVer.MinEnsured$KeyboardEvent$$Key || Build.OS & kBOS.MAC

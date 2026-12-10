@@ -1,0 +1,20 @@
+/* Surfcast - Solarized Dark in-page theme (link hints, HUD, which-key).
+   Reference only: the background injects these palettes via theme CSS
+   variables. The matching Vomnibar token is "theme-solarized" (Appearance pane). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(0,43,54,.88),rgba(7,54,66,.90));border-color:rgba(147,161,161,.35);color:#93a1a1}
+.D>.LH{background:linear-gradient(rgba(0,43,54,.92),rgba(0,33,42,.92));color:#93a1a1}
+.MC{color:#cb4b16}
+.MH{background:linear-gradient(rgba(181,137,0,.96),rgba(160,120,0,.96));border-color:rgba(181,137,0,.9);color:#002b36}
+.MH .MC{color:#fdf6e3}
+.IH{background:rgba(181,137,0,.16);border-color:rgba(181,137,0,.75)}
+.IHS{background:rgba(181,137,0,.38);border-color:#b58900}
+.HUD{color:#93a1a1}
+.HUD:after{background:rgba(0,33,42,.87);border-color:rgba(147,161,161,.18)}
+.HUD.D{color:#93a1a1}
+.HUD.D:after{background:rgba(0,26,34,.90);border-color:rgba(147,161,161,.18)}
+.WK{background:rgba(0,33,42,.90);border-color:rgba(147,161,161,.18);color:#93a1a1}
+.WKT{color:#b58900}
+.WKK{background:rgba(147,161,161,.12);border-color:rgba(147,161,161,.22);color:#cb4b16}
+.WKL{color:#93a1a1}
+.WKF{color:rgba(147,161,161,.55)}

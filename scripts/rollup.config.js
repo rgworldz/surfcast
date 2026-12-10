@@ -9,7 +9,7 @@ module.exports = {
     tryCatchDeoptimization: false,
   },
   output: {
-    file: "dist/", // e.g. "dist/content/vimium-c.js"
+    file: "dist/", // e.g. "dist/content/surfcast.js"
     freeze: false,
     format: "iife",
     esModule: false,

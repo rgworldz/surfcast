@@ -169,7 +169,7 @@ declare namespace chrome.tabGroups {
   interface TabGroup {
     id: number
     collapsed: boolean
-    color: "grey" | "blue" | "red"
+    color: "grey" | "blue" | "red" | "yellow" | "green" | "pink" | "purple" | "cyan" | "orange"
     title?: string
     windowId: number
   }

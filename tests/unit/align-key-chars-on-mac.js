@@ -1,6 +1,6 @@
 // @ts-check
 /// <reference path="../../typings/base/base.d.ts" />
-/// <reference path="../../typings/vimium_c.d.ts" />
+/// <reference path="../../typings/surfcast.d.ts" />
 /// <reference path="../../lib/base.d.ts" />
 // Usage: void await import("./align-key-chars-on-mac.js?clear&ok=ignore" + Date.now())
 "use strict";

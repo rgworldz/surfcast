@@ -1,0 +1,20 @@
+/* Surfcast - Ayu Dark in-page theme (link hints, HUD, which-key).
+   Reference only: the background injects these palettes via theme CSS
+   variables. The matching Vomnibar token is "theme-ayu" (Appearance pane). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(11,14,20,.88),rgba(15,20,28,.90));border-color:rgba(191,189,182,.35);color:#bfbdb6}
+.D>.LH{background:linear-gradient(rgba(11,14,20,.92),rgba(9,11,17,.92));color:#bfbdb6}
+.MC{color:#e7c547}
+.MH{background:linear-gradient(rgba(255,180,84,.96),rgba(255,143,64,.96));border-color:rgba(255,180,84,.9);color:#0b0e14}
+.MH .MC{color:#6e4a12}
+.IH{background:rgba(255,180,84,.16);border-color:rgba(255,180,84,.75)}
+.IHS{background:rgba(255,180,84,.36);border-color:#ffb454}
+.HUD{color:#bfbdb6}
+.HUD:after{background:rgba(15,20,28,.87);border-color:rgba(191,189,182,.18)}
+.HUD.D{color:#bfbdb6}
+.HUD.D:after{background:rgba(9,11,17,.90);border-color:rgba(191,189,182,.18)}
+.WK{background:rgba(15,20,28,.90);border-color:rgba(191,189,182,.18);color:#bfbdb6}
+.WKT{color:#ffb454}
+.WKK{background:rgba(191,189,182,.12);border-color:rgba(191,189,182,.22);color:#e7c547}
+.WKL{color:#bfbdb6}
+.WKF{color:rgba(191,189,182,.55)}

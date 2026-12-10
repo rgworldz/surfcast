@@ -1,0 +1,20 @@
+/* Surfcast - Osaka Jade in-page theme (link hints, HUD, which-key).
+   Reference only: Surfcast Options has no Custom CSS field.
+   The matching Vomnibar token is "theme-osaka-jade" (theme picker in Options). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(17,28,24,.88),rgba(12,21,18,.90));border-color:rgba(193,196,151,.35);color:#c1c497}
+.D>.LH{background:linear-gradient(rgba(17,28,24,.92),rgba(12,21,18,.92));color:#c1c497}
+.MC{color:#f7e8b2}
+.MH{background:linear-gradient(rgba(80,148,117,.96),rgba(80,148,117,.88));border-color:rgba(80,148,117,.9);color:#0c1512}
+.MH .MC{color:#dcebb2}
+.IH{background:rgba(80,148,117,.16);border-color:rgba(80,148,117,.75)}
+.IHS{background:rgba(80,148,117,.38);border-color:#509475}
+.HUD{color:#c1c497}
+.HUD:after{background:rgba(12,21,18,.87);border-color:rgba(193,196,151,.20)}
+.HUD.D{color:#c1c497}
+.HUD.D:after{background:rgba(12,21,18,.90);border-color:rgba(193,196,151,.20)}
+.WK{background:rgba(12,21,18,.90);border-color:rgba(193,196,151,.18);color:#c1c497}
+.WKT{color:#63b07a}
+.WKK{background:rgba(193,196,151,.12);border-color:rgba(193,196,151,.22);color:#f7e8b2}
+.WKL{color:#c1c497}
+.WKF{color:rgba(193,196,151,.55)}

@@ -123,6 +123,7 @@ interface BgReq {
     /** mappedKeys */ m: SafeDict<string> | null;
     /** keyFSM */ k: KeyFSM;
     /** mappedKeyTypes */ t: kMapKey;
+    /** which-key hint labels by key sequence */ h?: SafeDict<string> | null;
   } & ConfVersionReq
   [kBgReq.injectorRun]: {
     /** task */ t: InjectorTask;
@@ -139,6 +140,7 @@ interface BgReq {
     /** mappedKeys */ m: SafeDict<string> | null;
     /** keyMap */ k: KeyFSM | null;
     /** mappedKeyTypes */ t: kMapKey;
+    /** which-key hint labels by key sequence */ h?: SafeDict<string> | null;
   } & ConfVersionReq
   [kBgReq.showHUD]: {
     /** kTip */ k?: kTip | 0
@@ -246,7 +248,7 @@ declare const enum kBgCmd {
   reloadTab, removeRightTab, removeTab, removeTabsR, reopenTab, restoreTab, runKey,
   searchInAnother, sendToExtension, showHUD,
   toggleCS, toggleMuteTab, togglePinTab, toggleTabUrl, toggleVomnibarStyle, toggleZoom,
-  visitPreviousTab, closeDownloadBar, reset, openBookmark, toggleWindow,
+  visitPreviousTab, closeDownloadBar, reset, openBookmark, toggleWindow, toggleTabGroup,
   END, ENDS = "END",
 }
 

@@ -1,0 +1,20 @@
+/* Surfcast - Catppuccin Mocha in-page theme (link hints, HUD, which-key).
+   Reference only: Surfcast Options has no Custom CSS field.
+   The matching Vomnibar token is "theme-mocha" (theme picker in Options). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(30,30,46,.88),rgba(24,24,37,.90));border-color:rgba(205,214,244,.35);color:#cdd6f4}
+.D>.LH{background:linear-gradient(rgba(30,30,46,.92),rgba(17,17,27,.92));color:#cdd6f4}
+.MC{color:#f9e2af}
+.MH{background:linear-gradient(rgba(203,166,247,.96),rgba(166,123,235,.96));border-color:rgba(203,166,247,.9);color:#1e1e2e}
+.MH .MC{color:#6c4ab0}
+.IH{background:rgba(203,166,247,.16);border-color:rgba(203,166,247,.75)}
+.IHS{background:rgba(203,166,247,.38);border-color:#cba6f7}
+.HUD{color:#cdd6f4}
+.HUD:after{background:rgba(24,24,37,.85);border-color:rgba(205,214,244,.20)}
+.HUD.D{color:#cdd6f4}
+.HUD.D:after{background:rgba(17,17,27,.88);border-color:rgba(205,214,244,.20)}
+.WK{background:rgba(24,24,37,.88);border-color:rgba(205,214,244,.18);color:#cdd6f4}
+.WKT{color:#cba6f7}
+.WKK{background:rgba(205,214,244,.12);border-color:rgba(205,214,244,.22);color:#f9e2af}
+.WKL{color:#cdd6f4}
+.WKF{color:rgba(205,214,244,.55)}

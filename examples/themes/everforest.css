@@ -1,0 +1,20 @@
+/* Surfcast - Everforest in-page theme (link hints, HUD, which-key).
+   Reference only: Surfcast Options has no Custom CSS field.
+   The matching Vomnibar token is "theme-everforest" (theme picker in Options). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(45,53,59,.88),rgba(37,45,51,.90));border-color:rgba(211,198,170,.35);color:#d3c6aa}
+.D>.LH{background:linear-gradient(rgba(45,53,59,.92),rgba(37,45,51,.92));color:#d3c6aa}
+.MC{color:#dbbc7f}
+.MH{background:linear-gradient(rgba(127,187,179,.96),rgba(127,187,179,.88));border-color:rgba(127,187,179,.9);color:#2d353b}
+.MH .MC{color:#5c4a1f}
+.IH{background:rgba(127,187,179,.16);border-color:rgba(127,187,179,.75)}
+.IHS{background:rgba(127,187,179,.38);border-color:#7fbbb3}
+.HUD{color:#d3c6aa}
+.HUD:after{background:rgba(37,45,51,.87);border-color:rgba(211,198,170,.20)}
+.HUD.D{color:#d3c6aa}
+.HUD.D:after{background:rgba(37,45,51,.90);border-color:rgba(211,198,170,.20)}
+.WK{background:rgba(37,45,51,.90);border-color:rgba(211,198,170,.18);color:#d3c6aa}
+.WKT{color:#7fbbb3}
+.WKK{background:rgba(211,198,170,.12);border-color:rgba(211,198,170,.22);color:#dbbc7f}
+.WKL{color:#d3c6aa}
+.WKF{color:rgba(211,198,170,.55)}

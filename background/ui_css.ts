@@ -38,7 +38,7 @@ export const reloadCSS_ = (action: MergeAction, knownCssStr?: string): SettingsN
       return
     }
   }
-  void fetchFile_("vimium-c.css").then((css: string): void => {
+  void fetchFile_("surfcast.css").then((css: string): void => {
     const browserInfo = StyleCacheId_.slice(StyleCacheId_.indexOf(",") + 1),
     hasAll = OnChrome && Build.MinCVer >= BrowserVer.MinUsableCSS$All || browserInfo.includes("a")
     if (!(Build.NDEBUG || css.startsWith(":host{"))) {
@@ -123,16 +123,16 @@ export const reloadCSS_ = (action: MergeAction, knownCssStr?: string): SettingsN
           && (!OnFirefox || Build.MinFFVer >= FirefoxBrowserVer.MinEnsuredShadowDOMV1)
           && !OnEdge)
         && !browserInfo.includes("s")) {
-      /** Note: {@link ../front/vimium-c.css}: this requires `:host{` is at the beginning */
+      /** Note: {@link ../front/surfcast.css}: this requires `:host{` is at the beginning */
       const hostEnd = css.indexOf("}") + 1, secondEnd = css.indexOf("}", hostEnd) + 1,
-      prefix = "#VimiumUI"
+      prefix = "#SurfcastUI"
       let body = css.slice(secondEnd)
       if (hasAll) {
         body = body.replace(<RegExpG> /\b[IL]H\s?\{/g, "$&all:inherit;")
       }
       body += `${prefix}::before,${prefix}::after,.R::before,.R:not(.HUD)::after{display:none!important}`
       css = prefix + css.slice(5, hostEnd) +
-          /** Note: {@link ../front/vimium-c.css}: this requires no ID/attr selectors in "ui" styles */
+          /** Note: {@link ../front/surfcast.css}: this requires no ID/attr selectors in "ui" styles */
           body.replace(<RegExpG> /\.[A-Z][^,{]*/g, prefix + " $&")
     }
     css = css.replace(<RegExpG> /\n/g, "")
@@ -178,12 +178,42 @@ const parseFindCSS_ = (find2: string): FindCSS => {
     i: find2.slice(endFH + 1) }
 }
 
+/* Theme palettes for in-page surfaces (link hints, HUD, which-key, find):
+   values in this order: match, matchSoft, activeA, activeB, activeInk,
+   activeMatch, hintBg1, hintBg2, hintBg1d, hintBg2d, hintInk, hintBorder,
+   ihBg, ihBorder, ihsBg, ihsBorder, panelBg, panelInk, panelBorder,
+   hudBg, hudBgD, wkTitle, wkKey, wkLabel, wkFoot. Mirrors examples/themes/. */
+const themeVarSets_: { [token: string]: string[] } = {
+  "theme-mocha": ["#f9e2af", "rgba(249,226,175,.55)", "rgba(203,166,247,.96)", "rgba(166,123,235,.96)", "#1e1e2e", "#6c4ab0", "rgba(30,30,46,.88)", "rgba(24,24,37,.90)", "rgba(30,30,46,.92)", "rgba(17,17,27,.92)", "#cdd6f4", "rgba(205,214,244,.35)", "rgba(203,166,247,.16)", "rgba(203,166,247,.75)", "rgba(203,166,247,.38)", "#cba6f7", "rgba(24,24,37,.88)", "#cdd6f4", "rgba(205,214,244,.18)", "rgba(24,24,37,.85)", "rgba(17,17,27,.88)", "#cba6f7", "#f9e2af", "#cdd6f4", "rgba(205,214,244,.55)"],
+  "theme-latte": ["#b06f0a", "rgba(223,142,29,.50)", "rgba(136,57,239,.96)", "rgba(114,38,214,.96)", "#eff1f5", "#ffd479", "rgba(239,241,245,.90)", "rgba(230,233,239,.92)", "rgba(239,241,245,.94)", "rgba(230,233,239,.94)", "#4c4f69", "rgba(76,79,105,.28)", "rgba(136,57,239,.12)", "rgba(136,57,239,.60)", "rgba(136,57,239,.30)", "#8839ef", "rgba(239,241,245,.90)", "#4c4f69", "rgba(76,79,105,.20)", "rgba(239,241,245,.88)", "rgba(230,233,239,.90)", "#8839ef", "#8839ef", "#4c4f69", "rgba(76,79,105,.60)"],
+  "theme-onedark": ["#e5c07b", "rgba(229,192,123,.55)", "rgba(97,175,239,.96)", "rgba(67,152,224,.96)", "#21252b", "#1c4e7a", "rgba(40,44,52,.88)", "rgba(33,37,43,.90)", "rgba(40,44,52,.92)", "rgba(28,31,38,.92)", "#abb2bf", "rgba(171,178,191,.35)", "rgba(97,175,239,.16)", "rgba(97,175,239,.75)", "rgba(97,175,239,.36)", "#61afef", "rgba(33,37,43,.90)", "#abb2bf", "rgba(171,178,191,.18)", "rgba(33,37,43,.87)", "rgba(28,31,38,.90)", "#61afef", "#e5c07b", "#abb2bf", "rgba(171,178,191,.55)"],
+  "theme-tokyonight": ["#e0af68", "rgba(224,175,104,.55)", "rgba(122,162,247,.96)", "rgba(96,140,235,.96)", "#16161e", "#33477a", "rgba(26,27,38,.88)", "rgba(22,22,30,.90)", "rgba(26,27,38,.92)", "rgba(20,20,27,.92)", "#c0caf5", "rgba(192,202,245,.32)", "rgba(122,162,247,.16)", "rgba(122,162,247,.75)", "rgba(122,162,247,.36)", "#7aa2f7", "rgba(22,22,30,.90)", "#c0caf5", "rgba(192,202,245,.18)", "rgba(22,22,30,.87)", "rgba(20,20,27,.90)", "#7aa2f7", "#e0af68", "#c0caf5", "rgba(192,202,245,.55)"],
+  "theme-osaka-jade": ["#f7e8b2", "rgba(247,232,178,.55)", "rgba(80,148,117,.96)", "rgba(66,128,99,.96)", "#0c1512", "#dcebb2", "rgba(17,28,24,.88)", "rgba(12,21,18,.90)", "rgba(17,28,24,.92)", "rgba(9,15,13,.92)", "#c1c497", "rgba(193,196,151,.35)", "rgba(80,148,117,.16)", "rgba(80,148,117,.75)", "rgba(80,148,117,.38)", "#509475", "rgba(12,21,18,.88)", "#c1c497", "rgba(193,196,151,.18)", "rgba(12,21,18,.87)", "rgba(9,15,13,.90)", "#63b07a", "#8cd3cb", "#c1c497", "rgba(193,196,151,.55)"],
+  "theme-nord": ["#ebcb8b", "rgba(235,203,139,.55)", "rgba(129,161,193,.96)", "rgba(105,138,170,.96)", "#2e3440", "#4c566a", "rgba(46,52,64,.88)", "rgba(38,44,54,.90)", "rgba(46,52,64,.92)", "rgba(30,36,46,.92)", "#d8dee9", "rgba(216,222,233,.35)", "rgba(129,161,193,.16)", "rgba(129,161,193,.75)", "rgba(129,161,193,.36)", "#81a1c1", "rgba(38,44,54,.90)", "#d8dee9", "rgba(216,222,233,.18)", "rgba(38,44,54,.87)", "rgba(30,36,46,.90)", "#81a1c1", "#ebcb8b", "#d8dee9", "rgba(216,222,233,.55)"],
+  "theme-gruvbox": ["#d8a657", "rgba(216,166,87,.55)", "rgba(125,174,163,.96)", "rgba(102,150,139,.96)", "#282828", "#7a5c1e", "rgba(40,40,40,.88)", "rgba(31,31,31,.90)", "rgba(40,40,40,.92)", "rgba(26,26,26,.92)", "#d4be98", "rgba(212,190,152,.35)", "rgba(125,174,163,.16)", "rgba(125,174,163,.75)", "rgba(125,174,163,.36)", "#7daea3", "rgba(31,31,31,.90)", "#d4be98", "rgba(212,190,152,.18)", "rgba(31,31,31,.87)", "rgba(26,26,26,.90)", "#7daea3", "#d8a657", "#d4be98", "rgba(212,190,152,.55)"],
+  "theme-rose-pine": ["#b4637a", "rgba(180,99,122,.50)", "rgba(86,148,159,.96)", "rgba(68,125,135,.96)", "#faf4ed", "#ffd9a8", "rgba(250,244,237,.90)", "rgba(242,233,225,.92)", "rgba(250,244,237,.94)", "rgba(242,233,225,.94)", "#575279", "rgba(87,82,121,.28)", "rgba(86,148,159,.12)", "rgba(86,148,159,.60)", "rgba(86,148,159,.30)", "#56949f", "rgba(242,233,225,.90)", "#575279", "rgba(87,82,121,.20)", "rgba(242,233,225,.87)", "rgba(230,220,210,.90)", "#40707a", "#40707a", "#575279", "rgba(87,82,121,.60)"],
+  "theme-kanagawa": ["#e6c384", "rgba(230,195,132,.55)", "rgba(126,156,216,.96)", "rgba(102,132,200,.96)", "#1f1f28", "#3d4a6b", "rgba(31,31,40,.88)", "rgba(24,24,32,.90)", "rgba(31,31,40,.92)", "rgba(20,20,27,.92)", "#dcd7ba", "rgba(220,215,186,.35)", "rgba(126,156,216,.16)", "rgba(126,156,216,.75)", "rgba(126,156,216,.36)", "#7e9cd8", "rgba(24,24,32,.90)", "#dcd7ba", "rgba(220,215,186,.18)", "rgba(24,24,32,.87)", "rgba(20,20,27,.90)", "#7e9cd8", "#e6c384", "#dcd7ba", "rgba(220,215,186,.55)"],
+  "theme-everforest": ["#dbbc7f", "rgba(219,188,127,.55)", "rgba(127,187,179,.96)", "rgba(103,165,157,.96)", "#2d353b", "#5c4a1f", "rgba(45,53,59,.88)", "rgba(37,44,49,.92)", "rgba(45,53,59,.92)", "rgba(32,38,43,.92)", "#d3c6aa", "rgba(211,198,170,.35)", "rgba(127,187,179,.16)", "rgba(127,187,179,.75)", "rgba(127,187,179,.36)", "#7fbbb3", "rgba(37,44,49,.90)", "#d3c6aa", "rgba(211,198,170,.18)", "rgba(37,44,49,.87)", "rgba(32,38,43,.90)", "#7fbbb3", "#dbbc7f", "#d3c6aa", "rgba(211,198,170,.55)"],
+  "theme-solarized": ["#cb4b16", "rgba(203,75,22,.55)", "rgba(181,137,0,.96)", "rgba(160,120,0,.96)", "#002b36", "#fdf6e3", "rgba(0,43,54,.88)", "rgba(7,54,66,.90)", "rgba(0,43,54,.92)", "rgba(0,33,42,.92)", "#93a1a1", "rgba(147,161,161,.35)", "rgba(181,137,0,.16)", "rgba(181,137,0,.75)", "rgba(181,137,0,.38)", "#b58900", "rgba(0,33,42,.90)", "#93a1a1", "rgba(147,161,161,.18)", "rgba(0,33,42,.87)", "rgba(0,26,34,.90)", "#b58900", "#cb4b16", "#93a1a1", "rgba(147,161,161,.55)"],
+  "theme-ayu": ["#e7c547", "rgba(231,197,71,.55)", "rgba(255,180,84,.96)", "rgba(255,143,64,.96)", "#0b0e14", "#6e4a12", "rgba(11,14,20,.88)", "rgba(15,20,28,.90)", "rgba(11,14,20,.92)", "rgba(9,11,17,.92)", "#bfbdb6", "rgba(191,189,182,.35)", "rgba(255,180,84,.16)", "rgba(255,180,84,.75)", "rgba(255,180,84,.36)", "#ffb454", "rgba(15,20,28,.90)", "#bfbdb6", "rgba(191,189,182,.18)", "rgba(15,20,28,.87)", "rgba(9,11,17,.90)", "#ffb454", "#e7c547", "#bfbdb6", "rgba(191,189,182,.55)"],
+  "theme-dracula": ["#f1fa8c", "rgba(241,250,140,.55)", "rgba(255,121,198,.96)", "rgba(255,85,150,.96)", "#282a36", "#f1fa8c", "rgba(40,42,54,.88)", "rgba(33,34,44,.90)", "rgba(40,42,54,.92)", "rgba(28,29,38,.92)", "#f8f8f2", "rgba(248,248,242,.32)", "rgba(255,121,198,.16)", "rgba(255,121,198,.75)", "rgba(255,121,198,.36)", "#ff79c6", "rgba(33,34,44,.90)", "#f8f8f2", "rgba(248,248,242,.18)", "rgba(33,34,44,.87)", "rgba(28,29,38,.90)", "#ff79c6", "#ffb86c", "#f8f8f2", "rgba(248,248,242,.55)"],
+  "theme-vaporwave": ["#01cdfe", "rgba(1,205,254,.50)", "rgba(255,113,206,.96)", "rgba(185,103,255,.96)", "#1a0b2e", "#fffb8f", "rgba(26,11,46,.88)", "rgba(16,4,38,.90)", "rgba(26,11,46,.92)", "rgba(10,2,28,.92)", "#efe6ff", "rgba(255,113,206,.38)", "rgba(1,205,254,.16)", "rgba(1,205,254,.75)", "rgba(1,205,254,.36)", "#01cdfe", "rgba(16,4,38,.90)", "#efe6ff", "rgba(255,113,206,.22)", "rgba(16,4,38,.87)", "rgba(10,2,28,.90)", "#ff71ce", "#01cdfe", "#efe6ff", "rgba(232,220,255,.55)"],
+}
+const themeVarNames_ = ["--sc-match", "--sc-match-soft", "--sc-active-a", "--sc-active-b", "--sc-active-ink", "--sc-active-match", "--sc-hint-bg1", "--sc-hint-bg2", "--sc-hint-bg1d", "--sc-hint-bg2d", "--sc-hint-ink", "--sc-hint-border", "--sc-ih-bg", "--sc-ih-border", "--sc-ihs-bg", "--sc-ihs-border", "--sc-panel-bg", "--sc-panel-ink", "--sc-panel-border", "--sc-hud-bg", "--sc-hud-bg-d", "--sc-wk-title", "--sc-wk-key", "--sc-wk-label", "--sc-wk-foot"]
+const themeVarsBlock_ = (): string => {
+  const styles = (settingsCache_.vomnibarOptions && settingsCache_.vomnibarOptions.styles || "") + ""
+  const token = styles.split(/\s+/).find(t => !!themeVarSets_[t]) || ""
+  if (!token) { return "" }
+  const vals = themeVarSets_[token]
+  return "\n:host{" + themeVarNames_.map((name, i) => name + ":" + vals[i]).join(";") + "}"
+}
+
 export const mergeCSS = (css2Str: string, action: MergeAction | "userDefinedCss"
     ): SettingsNS.MergedCustomCSS | void => {
   let css = storageCache_.get("innerCSS")!, idx = css.indexOf("\n")
   css = idx > 0 ? css.slice(0, idx) : css
   const css2 = parseSections_(css2Str)
-  let newInnerCSS = css2.ui ? css + "\n" + css2.ui : css
+  let newInnerCSS = (css2.ui ? css + "\n" + css2.ui : css) + themeVarsBlock_()
   let findh = css2["find:host"], findSel = css2["find:selection"]
   let find2 = css2.find, omni2 = css2.omni
   const F = "findCSS", O = "omniCSS"
@@ -426,6 +456,13 @@ void ready_.then((): void => {
     installation_ && installation_.then(details => details && reloadCSS_(MergeAction.rebuildWhenInit))
   }
   updateHooks_.userDefinedCss = mergeCSS
+  /* Chain, don't overwrite: tools.ts registered updateOMNIConf_ on this key. */
+  const prevVomnibarHook_ = updateHooks_.vomnibarOptions as
+      ((options: SettingsNS.BackendSettings["vomnibarOptions"] | null) => void) | undefined
+  updateHooks_.vomnibarOptions = (options: SettingsNS.BackendSettings["vomnibarOptions"] | null): void => {
+    prevVomnibarHook_ && prevVomnibarHook_(options)
+    reloadCSS_(MergeAction.rebuildAndBroadcast)
+  }
   if (!Build.MV3 && OnFirefox && Build.MinFFVer < FirefoxBrowserVer.MinMediaQueryListenersWorkInBg) {
     hasReliableWatchers = CurFFVer_ > FirefoxBrowserVer.MinMediaQueryListenersWorkInBg - 1
     _mediaTimer = hasReliableWatchers ? -1 : 0

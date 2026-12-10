@@ -1,0 +1,20 @@
+/* Surfcast - Tokyo Night in-page theme (link hints, HUD, which-key).
+   Reference only: Surfcast Options has no Custom CSS field.
+   The matching Vomnibar token is "theme-tokyonight" (theme picker in Options). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(26,27,38,.88),rgba(22,22,30,.90));border-color:rgba(192,202,245,.32);color:#c0caf5}
+.D>.LH{background:linear-gradient(rgba(26,27,38,.92),rgba(20,20,27,.92));color:#c0caf5}
+.MC{color:#e0af68}
+.MH{background:linear-gradient(rgba(122,162,247,.96),rgba(96,140,235,.96));border-color:rgba(122,162,247,.9);color:#16161e}
+.MH .MC{color:#33477a}
+.IH{background:rgba(122,162,247,.16);border-color:rgba(122,162,247,.75)}
+.IHS{background:rgba(122,162,247,.36);border-color:#7aa2f7}
+.HUD{color:#c0caf5}
+.HUD:after{background:rgba(22,22,30,.87);border-color:rgba(192,202,245,.20)}
+.HUD.D{color:#c0caf5}
+.HUD.D:after{background:rgba(20,20,27,.90);border-color:rgba(192,202,245,.20)}
+.WK{background:rgba(22,22,30,.90);border-color:rgba(192,202,245,.18);color:#c0caf5}
+.WKT{color:#7aa2f7}
+.WKK{background:rgba(192,202,245,.12);border-color:rgba(192,202,245,.22);color:#e0af68}
+.WKL{color:#c0caf5}
+.WKF{color:rgba(192,202,245,.55)}

@@ -1,5 +1,5 @@
 VApi!.e = function (cmd, el2): void {
-  const injector = VimiumInjector;
+  const injector = SurfcastInjector;
   if (cmd === kContentCmd.Destroy && injector) {
     const rEL = removeEventListener, onHashChnage = injector.checkIfEnabled
     if (onHashChnage) {
@@ -32,7 +32,7 @@ VApi!.e = function (cmd, el2): void {
       || !!(Build.BTypes & BrowserType.Edge) && _OnOther === BrowserType.Edge
 
   const thisApi = VApi!
-  const injector = VimiumInjector!
+  const injector = SurfcastInjector!
   const trArgsRe = <RegExpSearchable<0>> /\$\d/g
   const runtime = (OnChrome ? chrome : browser as typeof chrome).runtime
   const safeFrameElement_ = (): HTMLIFrameElement | HTMLFrameElement | null | void => {
@@ -46,7 +46,7 @@ VApi!.e = function (cmd, el2): void {
   }
   let jsEvalPromise: Promise<void> | undefined
   const tryEval = (code: string): unknown => {
-    const injector1 = VimiumInjector!
+    const injector1 = SurfcastInjector!
     if (injector1.eval) { const ret2 = injector1.eval(code); if (ret2 !== code) { return ret2 } }
     jsEvalPromise = jsEvalPromise || new Promise((resolve): void => {
       const script = document.createElement("script")
@@ -67,7 +67,7 @@ VApi!.e = function (cmd, el2): void {
   ref[0](kFgReq.i18n, 0, (res): void => {
     i18nMessages = res;
     if (VApi!.z) {
-      VimiumInjector!.$r(InjectorTask.extInited)
+      SurfcastInjector!.$r(InjectorTask.extInited)
     }
   })
   ref[2]!(2, (tid, args): string => {
@@ -78,8 +78,8 @@ VApi!.e = function (cmd, el2): void {
 
   const parentInjector = top !== window
       && safeFrameElement_()
-      && (parent as Window & {VimiumInjector?: typeof VimiumInjector}).VimiumInjector,
-  // share the set of all clickable, if .dataset.vimiumHooks is not "false"
+      && (parent as Window & {SurfcastInjector?: typeof SurfcastInjector}).SurfcastInjector,
+  // share the set of all clickable, if .dataset.surfcastHooks is not "false"
   clickable = injector.clickable = parentInjector && parentInjector.clickable || injector.clickable;
   clickable && (ref[2]!(1, clickable));
 
@@ -101,14 +101,14 @@ VApi!.e = function (cmd, el2): void {
   } else {
     injector.alive = 0.5;
     const colorRed = "color:red", colorAuto = "color:auto";
-    console.log("%cVimium C%c: injected %cpartly%c into %c%s"
+    console.log("%cSurfcast%c: injected %cpartly%c into %c%s"
       , colorRed, colorAuto, colorRed, colorAuto, "color:#0c85e9"
       , runtime.id || location.host, ".");
   }
   let livingCheckTimer: number = TimerID.None;
   injector.$r = function (task): void {
     if (task === InjectorTask.reload) {
-      const injector1 = VimiumInjector;
+      const injector1 = SurfcastInjector;
       injector1 && injector1.reload(InjectorTask.reload);
       return;
     }
@@ -126,7 +126,7 @@ VApi!.e = function (cmd, el2): void {
     }
     switch (task) {
     case InjectorTask.extInited:
-      const injector1 = VimiumInjector!;
+      const injector1 = SurfcastInjector!;
       injector1.cache = VApi!.z
       if (i18nMessages) {
         VApi!.v = tryEval

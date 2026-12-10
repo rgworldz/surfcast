@@ -15,7 +15,7 @@ type PromisifyApi<F extends Function> =
     F extends { (...args: infer A1): infer R1; (...args: infer A2): infer R2 }
     ? PromisifyApi1<(...args: A1) => R1> | PromisifyApi1<(...args: A2) => R2>
     : PromisifyApi1<F>
-// When loading Vimium C on Chrome 60 startup using scripts/chrome2.sh, an options page may have no chrome.permissions
+// When loading Surfcast on Chrome 60 startup using scripts/chrome2.sh, an options page may have no chrome.permissions
 const _rawPermissionAPI = OnEdge ? null as never : browser_.permissions
 const wrapApi = ((funcName: AllowedApi): Function => {
   if (!_rawPermissionAPI) {

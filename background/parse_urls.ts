@@ -2,7 +2,7 @@ import { CONST_, CurCVer_, CurFFVer_, OnChrome, OnEdge, OnFirefox, searchEngines
 import * as BgUtils_ from "./utils"
 import {
   checkSpecialSchemes_, resetLastUrlType_, getDelimiter_,
-  convertToUrl_, formatVimiumUrl_, lastUrlType_, removeComposedScheme_, searchVariableRe_, searchWordRe_
+  convertToUrl_, formatSurfcastUrl_, lastUrlType_, removeComposedScheme_, searchVariableRe_, searchWordRe_
 } from "./normalize_urls"
 
 
@@ -31,7 +31,7 @@ export const parseSearchUrl_ = (request: FgReqWithRes[kFgReq.parseSearchUrl]): F
     if (url.startsWith(showPage)) {
       s0 = s0.slice(showPage.length).replace(<RegExpOne> /^#!?/, "")
       return {
-        k: "vimium://show",
+        k: "surfcast://show",
         u: s0,
         s: s0.startsWith("image") && s0.lastIndexOf("&", s0.indexOf(":") + 1) + 1 || s0.indexOf(" ") + 1,
       }
@@ -58,7 +58,7 @@ export const parseSearchUrl_ = (request: FgReqWithRes[kFgReq.parseSearchUrl]): F
     colon = colon > 0 && colon < url.length ? colon : 0
     if (colon && !BgUtils_.protocolRe_.test(url) && !url.startsWith("file:")) {
       const schemeType = checkSpecialSchemes_(url, colon, url.indexOf(" "))
-      colon = schemeType !== Urls.TempType.Unspecified && schemeType <= Urls.Type.PlainVimium ? colon : 0
+      colon = schemeType !== Urls.TempType.Unspecified && schemeType <= Urls.Type.PlainSurfcast ? colon : 0
     }
     isResultUrl = colon > 0 ? url.startsWith("data:") ? 2 : 1 : 0
     if (isResultUrl) {
@@ -313,7 +313,7 @@ const detectLinkDeclaration_ = (str: string): string => {
   if (nextTasks & 1 && url && leftCharRe.test(url[0])) { url = url.slice(1) }
   resetLastUrlType_()
   url = fixCharsInUrl_(url, false, true)
-  return lastUrlType_ <= Urls.Type.MaxOfInputIsPlainUrl && !url.startsWith("vimium:") ? url : str;
+  return lastUrlType_ <= Urls.Type.MaxOfInputIsPlainUrl && !url.startsWith("surfcast:") ? url : str;
 }
 
 export const fixCharsInUrl_ = (url: string, alwaysNo3002?: boolean, forceConversion?: boolean): string => {
@@ -492,11 +492,13 @@ const reParseSearchUrl_ = (url: string, ind: number, pattern: string): Search.Tm
 }
 
 export const prepareReParsingPrefix_ = (prefix: string): string => {
-  const head = prefix.slice(0, 9).toLowerCase(), httpType = BgUtils_.IsURLHttp_(head)
+  const head = prefix.slice(0, 11).toLowerCase(), httpType = BgUtils_.IsURLHttp_(head)
   if (httpType) {
     prefix = prefix.slice(httpType)
-  } else if (head === "vimium://") {
-    prefix = formatVimiumUrl_(prefix.slice(9), false, Urls.WorkType.ConvertKnown)
+  } else if (head === "surfcast://") {
+    prefix = formatSurfcastUrl_(prefix.slice(11), false, Urls.WorkType.ConvertKnown)
+  } else if (head.startsWith("vimium://")) {
+    prefix = formatSurfcastUrl_(prefix.slice(9), false, Urls.WorkType.ConvertKnown)
   }
   return prefix;
 }

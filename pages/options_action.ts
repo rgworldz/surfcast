@@ -99,12 +99,12 @@ class PopExclusionRulesOption extends ExclusionRulesOption_ {
       ? (hasSubDomain < 2 && main[4] !== ":" ? "^https://" : "^https?://") + (hasSubDomain ? "(?:[^/]+\.)?" : "")
         + escapeAllForRe_(main.split("/", 3)[2]) + "/"
       : main.startsWith(location.origin + "/")
-      ? ":vimium:/" + new URL(main).pathname.replace("/pages", "")
+      ? ":surfcast:/" + new URL(main).pathname.replace("/pages", "")
       : (<RegExpOne> /^[^:]+:\/\/./).test(main) && !main.startsWith("file:")
       ? ":" + (main.split("/", 3).join("/") + "/") : ":" + main
     if (!testers_[url2]) {
       testers_[url2] = deserializeMatcher(url2[0] === "^" ? { t: kMatchUrl.RegExp, v: url2 }
-          : { t: kMatchUrl.StringPrefix, v: url2.startsWith(":vimium:") ? main : url2.slice(1)})
+          : { t: kMatchUrl.StringPrefix, v: url2.startsWith(":surfcast:") ? main : url2.slice(1)})
     }
     PopExclusionRulesOption.generateDefaultPattern_ = () => url2
     return url2

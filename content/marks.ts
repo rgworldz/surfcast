@@ -16,7 +16,7 @@ export const dispatchMark = ((mark?: MarksNS.ScrollInfo | 0 | undefined, global?
   newMark: MarksNS.ScrollInfo | 0 | null | undefined
   mark && textContent_s(a, oldStr = mark + "")
   global || (a.dataset.local = "")
-  newMark = !dispatchEvent_(window, newEvent_("vimiumMark", 0, 0, 0
+  newMark = !dispatchEvent_(window, newEvent_("surfcastMark", 0, 0, 0
         , { relatedTarget: a }, FocusEvent)) ? null
       : (newStr = textContent_s(a)) === oldStr ? mark
       : (match = newStr.split(",")).length > 1 ? ([~~match[0], ~~match[1]] as const
@@ -62,7 +62,7 @@ export const activate = (options: CmdOptions[kFgCmd.marks], count: number): void
     post_<kFgReq.marks>({
       H: kFgReq.marks, c: options, l: local, k: event.i, n: keyChar,
       s: options.a ? dispatchMark(0, !local) : local && (storage = localStorage)
-          ? storage.getItem(`vimiumMark|${locHref().split("#", 1)[0]}|${keyChar}`) : 0,
+          ? storage.getItem(`surfcastMark|${locHref().split("#", 1)[0]}|${keyChar}`) : 0,
       u: locHref()
     });
     timeout_((): void => { hud_tipTimer || hudHide() }, 100)

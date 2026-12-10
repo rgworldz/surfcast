@@ -81,6 +81,8 @@ declare namespace CompletersNS {
     label?: string;
     /** source page of favIcon */ v?: string;
     favIcon?: string;
+    /** bookmark folder: full "/" path; Enter drills into it instead of navigating to u */
+    folderPath?: string;
   }
   interface Suggestion extends BaseSuggestion {
     /** relevancy */ r: number;
@@ -276,7 +278,7 @@ declare namespace Frames {
 }
 
 declare const enum PortNameEnum {
-  Prefix = "vimium-c.",
+  Prefix = "surfcast.",
   PrefixLen = 9,
   Delimiter = "@",
 }
@@ -336,6 +338,8 @@ declare namespace SettingsNS {
   interface VomnibarBackendItems extends SelectNVType<Omit<VomnibarOptionItems, "t">> {
     actions: string;
     styles: string | string[]
+    /** dismiss the Vomnibar on an outside click (default: true in Surfcast) */
+    exitOnClick?: boolean
   }
   interface OtherVomnibarItems {
     /** css */ c: ["omniCSS", string];
@@ -418,15 +422,15 @@ declare namespace VomnibarNS {
   }
   const enum PixelData {
     FrameTop = 64,
-    InputBar = 54, InputBarWithLine = InputBar + 1,
-    Item = 44, LastItemDelta = 46 - Item,
+    InputBar = 60, InputBarWithLine = InputBar + 1,
+    Item = 52, LastItemDelta = 26,
     MarginV1 = 9, MarginV2 = 10, ShadowOffset = 2, MarginV = MarginV1 + MarginV2 + ShadowOffset * 2,
     OthersIfEmpty = InputBar + MarginV,
     OthersIfNotEmpty = InputBarWithLine + MarginV + LastItemDelta,
     ListSpaceDeltaWithoutScrollbar = FrameTop + MarginV1 + InputBarWithLine + LastItemDelta + ((MarginV2 / 2) | 0),
     MarginH = 24, AllHNotUrl = 20 * 2 + 20 + MarginH,
     MeanWidthOfMonoFont = 7.7, MeanWidthOfNonMonoFont = 4,
-    WindowSizeRatioX = 0.8, MaxWidthInPixel = 1944, AllHNotInput = AllHNotUrl,
+    WindowSizeRatioX = 0.8, MaxWidthInPixel = 832, AllHNotInput = AllHNotUrl,
   }
   interface GlobalOptions extends TrailingSlashOptions, UserSedOptions {
     mode?: string;
@@ -474,12 +478,12 @@ declare const enum InjectorTask {
   extInited = 4,
 }
 interface VApiTy {
-  $r?: VimiumInjectorTy["$r"]
+  $r?: SurfcastInjectorTy["$r"]
   /** destroy */ d: (this: void, silent?: boolean | BOOL | 9) => void
-  /** evalJS */ v: { (code: string): unknown; vimiumEval? (code: string): unknown; doubleEval? (code: string): unknown
+  /** evalJS */ v: { (code: string): unknown; surfcastEval? (code: string): unknown; doubleEval? (code: string): unknown
       tryEval? (code: string): { ok: boolean | number, result: unknown } }
 }
-interface VimiumInjectorTy {
+interface SurfcastInjectorTy {
   id: string;
   alive: 0 | 0.5 | 1 | -1;
   host: string;
@@ -553,7 +557,7 @@ declare const enum GlobalConsts {
   SecretBase = 1e7,
   SecretStringLength = 8,
   MaxRetryTimesForSecret = 89,
-  MarkAcrossJSWorlds = "__VimiumC_", // .length should be {@link #GlobalConsts.LengthOfMarkAcrossJSWorlds}
+  MarkAcrossJSWorlds = "__Surfcast_", // .length should be {@link #GlobalConsts.LengthOfMarkAcrossJSWorlds}
   LengthOfMarkAcrossJSWorlds = 10,
   ExtendClick_EndTimeOfAutoReloadLinkHints = 600,
   ExtendClick_DelayToStartIteration = 666,
@@ -567,9 +571,7 @@ declare const enum GlobalConsts {
   MinStayTimeToRecordTabRecency = 666,
   FirefoxAddonPrefix = "https://addons.mozilla.org/firefox/addon/",
   FirefoxHelp = "https://support.mozilla.org/kb/keyboard-shortcuts-perform-firefox-tasks-quickly",
-  ChromeWebStorePage = "https://chrome.google.com/webstore/detail/vimium-c-all-by-keyboard/$id/reviews",
   ChromeHelp = "https://support.google.com/chrome/answer/157179",
-  EdgStorePage = "https://microsoftedge.microsoft.com/addons/detail/aibcglbfblnogfjhbcmmpobjhnomhcdo",
   EdgHelp = "https://support.microsoft.com/help/4531783/microsoft-edge-keyboard-shortcuts",
   kCssDefault = ":default",
 
@@ -585,8 +587,8 @@ declare const enum GlobalConsts {
   KeySequenceTimeout = 30_000,
   ModifierKeyTimeout = 2_900,
   OptionsPage = "pages/options.html",
-  kLoadEvent = "VimiumC",
-  kEvalNameInMV3 = "__VimiumC_eval__",
+  kLoadEvent = "Surfcast",
+  kEvalNameInMV3 = "__Surfcast_eval__",
   KeepAliveTime = 900_000,
 }
 

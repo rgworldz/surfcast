@@ -93,7 +93,7 @@ function formatDate_(time: number | Date): string {
 }
 
 interface ExportedSettings extends Dict<any> {
-  name: "Vimium C";
+  name: "Surfcast";
   author?: string;
   description?: string;
   time?: number;
@@ -113,7 +113,7 @@ let _lastBlobURL = "";
 const buildExportedFile = (now: Date, want_static: boolean): { text: string, options: number } => {
   let exported_object: ExportedSettings | null;
   exported_object = Object.create(null) as ExportedSettings & SafeObject;
-  exported_object.name = "Vimium C";
+  exported_object.name = "Surfcast";
   if (!want_static) {
     exported_object["@time"] = now.toLocaleString();
     exported_object.time = now.getTime();
@@ -180,7 +180,7 @@ exportBtn_.onclick = function (event): void {
   const now = new Date()
   const all_static = event ? event.ctrlKey || event.metaKey || event.shiftKey : false
   const blob_data = buildExportedFile(now, all_static).text, d_s = formatDate_(now)
-  let file_name = "vimium_c-";
+  let file_name = "surfcast-";
   if (all_static) {
     file_name += "settings";
   } else {
@@ -467,7 +467,8 @@ function importSettings_(time: number | string | Date, data: string, is_recommen
   }
   {
     time = +new Date(new_data.time || (typeof time === "object" ? +time : time)) || 0;
-    if ((new_data.name !== "Vimium C" && new_data.name !== "Vimium++") || (time < 10000 && time > 0)) {
+    // "Vimium C"/"Vimium++" are legacy names from pre-Surfcast exports, still accepted on import.
+    if ((new_data.name !== "Surfcast" && new_data.name !== "Vimium C" && new_data.name !== "Vimium++") || (time < 10000 && time > 0)) {
       err_msg = oTrans_("notVCJSON");
       return alert(err_msg);
     }

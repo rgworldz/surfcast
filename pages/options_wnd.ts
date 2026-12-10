@@ -5,7 +5,7 @@ import {
   isRepeated_, prevent_, pageLangs_
 } from "./async_bg"
 import {
-  bgSettings_, type KnownOptionsDataset, showI18n_, setupBorderWidth_, Option_, AllowedOptions, debounce_, oTrans_,
+  bgSettings_, type KnownOptionsDataset, showI18n_, setupBorderWidth_, Option_, AllowedOptions, oTrans_,
   delayBinding_, didBindEvent_, getSettingsCache_
 } from "./options_base"
 import { saveBtn_, exportBtn_, savedStatus_, onKeyMappingsError_, type SaveBtn } from "./options_defs"
@@ -26,7 +26,8 @@ nextTick_(showI18n_)
 setupBorderWidth_ && nextTick_(setupBorderWidth_);
 nextTick_((versionEl): void => {
   versionEl.textContent = manifest_.version_name || manifest_.version
-  if ((parseInt(manifest_.version) >= 2) !== (manifest_.manifest_version === 3)) {
+  for (const el of $$(".about-version")) { el.textContent = versionEl.textContent }
+  if (manifest_.manifest_version !== 3) {
     versionEl.parentElement.nextElementSibling.textContent = "-mv" + manifest_.manifest_version
   }
 }, $<EnsuredMountedHTMLElement>("#version"))
@@ -185,13 +186,13 @@ let optionsInit1_ = function (): void {
   })(permissionEls);
   if (OnEdge) {
     nextTick_((tipForNoShadow): void => {
-      tipForNoShadow.innerHTML = '(On Edge, may need "<kbd>#VimiumUI</kbd>" as prefix if no Shadow DOM)';
+      tipForNoShadow.innerHTML = '(On Edge, may need "<kbd>#SurfcastUI</kbd>" as prefix if no Shadow DOM)';
     }, $("#tipForNoShadow"));
   }
 
   delayBinding_("[data-vim-url]", "mousedown", (): void => {
     document.onmouseover = null as never
-    document.removeEventListener("vimiumData", FillDataHref)
+    document.removeEventListener("surfcastData", FillDataHref)
     for (const element of $$<HTMLAnchorElement & { dataset: KnownOptionsDataset }>("[data-vim-url]")) {
       element.onmousedown = null as never
       void post_(kPgReq.convertToUrl, [element.dataset.vimUrl, Urls.WorkType.ConvertKnown]).then(([str]): void => {
@@ -207,7 +208,7 @@ let optionsInit1_ = function (): void {
     ; ($<HTMLElement>("[data-vim-url]").onmousedown as () => void)()
   }
   document.onmouseover = FillDataHref
-  document.addEventListener("vimiumData", FillDataHref)
+  document.addEventListener("surfcastData", FillDataHref)
 
   const browserLinks = ["#openExtensionsPage", "#browserSettingsSearch"].map($<HTMLAnchorElement>)
   if (OnChrome && Build.MinCVer < BrowserVer.MinEnsuredChromeURL$ExtensionShortcuts
@@ -302,6 +303,11 @@ optionsInitAll_ = function (): void {
 
   !(Build.OS & kBOS.MAC) || Build.OS !== kBOS.MAC as number && PageOs_ ||
   nextTick_((el): void => { el.textContent = "Cmd" }, $("#Ctrl"))
+  nextTick_((): void => {
+    const el = document.getElementById("saveShortcutKbd")
+    const ua = navigator.userAgent || ""
+    el && (el.textContent = ua.includes("Macintosh") || ua.includes("Mac OS X") ? "⌘⏎" : "Ctrl+Enter")
+  })
   for (let key in Option_.all_) {
     void Option_.all_[key as keyof AllowedOptions].onSave_()
   }
@@ -430,33 +436,6 @@ const onKeyUp = (event: KeyboardEventToPrevent): void => {
   }
 }
 
-delayBinding_(Option_.all_.userDefinedCss.element_, "input", debounce_((): void => {
-  const self = Option_.all_.userDefinedCss
-  const isDebugging = self.element_.classList.contains("debugging")
-  if (self.saved_ && !isDebugging || !VApi || !VApi.z) { return }
-  const newVal = self.readValueFromElement_(), isSame = newVal === self.previous_,
-  cssPromise = post_(kPgReq.parseCSS, [newVal, selfTabId_]), misc = VApi.y(), root = misc.r
-  void cssPromise.then(css => {
-  self.element_.classList.toggle("debugging", !isSame)
-  VApi!.t({
-    k: root || isSame ? 0 : kTip.raw, t: oTrans_("livePreview") || "Live preview CSS\u2026",
-    H: css.ui, f: css.find
-  })
-  const frame = root && root.querySelector("iframe.Omnibar") as HTMLIFrameElement | null
-  const doc = frame && frame.contentDocument
-  if (doc) {
-    let styleDebug = doc.querySelector("style.debugged") || doc.querySelector("style#custom")
-    if (!styleDebug) {
-      /** should keep the same as {@link ../front/vomnibar#Vomnibar_.css_} */
-      styleDebug = doc.createElement("style")
-      styleDebug.id = "custom"
-    }
-    styleDebug.parentNode || (doc.head as HTMLHeadElement).appendChild(styleDebug)
-    styleDebug.classList.add("debugged")
-    styleDebug.textContent = (isSame ? "\n" : "\n.inactive { opacity: 1; }\n") + (css.omni && css.omni + "\n" || "")
-  }
-  })
-}, 1200, null, 0))
 
 if (OnChrome && Build.MinCVer < BrowserVer.Min$Option$HasReliableFontSize
     && CurCVer_ < BrowserVer.Min$Option$HasReliableFontSize) {
@@ -501,6 +480,7 @@ el0.textContent = (OnEdge ? "MS Edge (EdgeHTML)"
     : name + " " + version + (OnChrome && name === "Chromium" ? oTrans_("based") : "")
   ) + oTrans_("comma") + oTrans_("NS")
   + (oTrans_(platform as "win" | "mac") || platform[0].toUpperCase() + platform.slice(1))
+  for (const el of $$(".about-browser")) { el.textContent = el0.textContent }
 }, $("#browserName"));
 
 document.addEventListener("keydown", (event): void => {
@@ -521,7 +501,7 @@ document.addEventListener("keydown", (event): void => {
     }
     else if (key === "?") {
       if (!Build.NDEBUG) {
-        console.log('The document receives a "?" key which has been passed (excluded) by Vimium C,',
+        console.log('The document receives a "?" key which has been passed (excluded) by Surfcast,',
           "so open the help dialog.");
       }
       $("#showCommands").click();
@@ -534,10 +514,49 @@ document.addEventListener("keydown", (event): void => {
   }
 });
 
+/* Category panes: show only rows belonging to the selected sidebar category
+   (like macOS Settings). Rows carry data-pane in options.html; "all" shows
+   every row. The dialog-ui popup has no sidebar and always shows all rows. */
+let curPane_ = ""
+let searchQuery_ = ""
+const paneOf_ = (node: HTMLElement): string => {
+  for (let el: HTMLElement | null = node; el; el = el.parentElement as HTMLElement | null) {
+    const pane = el.getAttribute("data-pane")
+    if (pane) { return pane }
+  }
+  return ""
+}
+const applyVisibility_ = (): void => {
+  let anyField = false
+  for (const row of $$("#wrapper tr[data-pane]")) {
+    const isHead = row.classList.contains("pane-head")
+    const show = searchQuery_
+        ? !isHead && (row.textContent || "").toLowerCase().includes(searchQuery_)
+        : curPane_ === "all" || row.getAttribute("data-pane") === curPane_
+    row.style.display = show ? "" : "none"
+    anyField ||= show && !isHead
+  }
+  const emptyRow = $("#searchEmpty")
+  emptyRow && (emptyRow.style.display = searchQuery_ && !anyField ? "" : "none")
+  for (const link of $$("#sidebar .nav-item")) {
+    link.classList.toggle("active", !searchQuery_ && (link.getAttribute("data-pane") || "") === curPane_)
+  }
+}
+const activatePane_ = (pane: string): void => {
+  if (document.body!.classList.contains("dialog-ui")) { return }
+  for (const el of $$(".highlight")) { el.classList.remove("highlight") }
+  curPane_ = pane
+  searchQuery_ = ""
+  const searchInput = $("#settingsSearch") as (HTMLInputElement & { value: string }) | null
+  searchInput && (searchInput.value = "")
+  applyVisibility_()
+}
+
 export const onHash_ = (hash: string): void => {
   let node: HTMLElement | null;
   hash = hash.slice(hash[1] === "!" ? 2 : 1);
   if (!hash || !(<RegExpI> /^[a-z][\w-]*$/i).test(hash)) { return; }
+  if (hash === "all") { activatePane_("all"); return; }
   if (node = $(`[data-hash="${hash}"]`) as HTMLElement | null) {
     didBindEvent_("click")
     if (node.onclick) {
@@ -555,6 +574,8 @@ export const onHash_ = (hash: string): void => {
       }
       node.classList.add("highlight")
     }
+    const pane = paneOf_(node)
+    pane && activatePane_(pane)
     const callback = function (event?: Event): void {
       if (event && event.target !== window) { return; }
       if (window.onload) {
@@ -573,6 +594,219 @@ export const onHash_ = (hash: string): void => {
   }
 };
 window.onhashchange = () => { onHash_(location.hash) }
+
+/* Sidebar active-section tracking: highlight the nav item whose target
+   section is currently crossing the upper part of the viewport. */
+nextTick_((): void => {
+  const items: Array<[string, HTMLElement, HTMLElement]> = []
+  for (const link of $$("#sidebar .nav-item")) {
+    const hash = (link.getAttribute("href") || "").slice(1)
+    const target = hash && document.getElementById(hash)
+    target && items.push([hash, link, target])
+  }
+  if (!items.length) { return }
+  let queued = false
+  const update = (): void => {
+    queued = false
+    if (searchQuery_ || curPane_ && curPane_ !== "all") { return; }
+    let current = scrollY < 50 ? items[0][0] : ""
+    if (scrollY >= 50) {
+      for (let i = 0; i < items.length; i++) {
+        items[i][2].getBoundingClientRect().top <= (window.innerHeight as number) * 0.5 && (current = items[i][0])
+      }
+    }
+    for (let i = 0; i < items.length; i++) {
+      items[i][1].classList.toggle("active", items[i][0] === current)
+    }
+  }
+  window.addEventListener("scroll", (): void => {
+    if (!queued) { queued = true; requestAnimationFrame(update) }
+  })
+  /* Rowspans would land on the next visible row when panes hide rows and
+     shift its cells a column right; following rows have empty captions. */
+  for (const td of $$("#wrapper td[rowspan]")) { td.removeAttribute("rowspan") }
+  /* rows without a help cell: span the control cell so card backgrounds align */
+  for (const row of $$("#wrapper tr[data-pane]")) {
+    const cells = row.children
+    cells.length === 2 && !cells[1].getAttribute("colspan") && cells[1].setAttribute("colspan", "2")
+  }
+  !curPane_ && activatePane_("keymappings")
+  update()
+})
+
+/* Sidebar settings search: while querying, show only matching rows
+   (across panes); clearing restores the active pane. */
+nextTick_((): void => {
+  const input = $("#settingsSearch") as (HTMLInputElement & { value: string }) | null
+  input && input.addEventListener("input", (): void => {
+    searchQuery_ = input.value.trim().toLowerCase()
+    applyVisibility_()
+  })
+})
+
+/* Theme picker tiles: rewrite the theme-* token inside #vomnibarOptions JSON
+   (all other style tokens preserved), fire input, then auto-save that option. */
+nextTick_((): void => {
+  const ta = $("#vomnibarOptions") as (HTMLTextAreaElement & { value: string }) | null
+  if (!ta || !$("#themePicker")) { return }
+  const tiles = $$("#themePicker .theme-tile")
+  const readObj = (): Dict<any> | null => {
+    const text = ta.value.trim()
+    if (!text) { return {} }
+    try {
+      const obj = JSON.parse(text) as Dict<any>
+      return obj && typeof obj === "object" ? obj : null
+    } catch { return null }
+  }
+  const tokensOf = (obj: Dict<any>): string[] =>
+      (((obj["styles"] as string) || "") + "").split(/\s+/).filter(Boolean)
+  const sync = (): void => {
+    const obj = readObj()
+    const theme = obj ? tokensOf(obj).find(t => t.startsWith("theme-")) || "" : ""
+    for (const tile of tiles) {
+      tile.classList.toggle("active", (tile.getAttribute("data-theme") || "") === theme)
+    }
+  }
+  let saveChain: Promise<void> = Promise.resolve()
+  const apply = (token: string): void => {
+    const obj = readObj()
+    if (!obj) { return }
+    const rest = tokensOf(obj).filter(t => !t.startsWith("theme-"))
+    token && rest.push(token)
+    obj["styles"] = rest.join(" ")
+    ta.value = JSON.stringify(obj, null, 4)
+    ta.dispatchEvent(new Event("input", { bubbles: true }))
+    sync()
+    /* Auto-save just the Vomnibar option, so picking a theme applies at once
+       instead of requiring a manual "Save changes" click. */
+    const opt = Option_.all_.vomnibarOptions
+    opt && (saveChain = saveChain.then(async (): Promise<void> => {
+      await opt.save_()
+      ta.dispatchEvent(new Event("input", { bubbles: true }))
+    }))
+  }
+  for (const tile of tiles) {
+    tile.addEventListener("click", (): void => apply(tile.getAttribute("data-theme") || ""))
+  }
+  ta.addEventListener("input", sync)
+  sync()
+  /* settings are fetched async; re-sync until the textarea is populated */
+  let tries = 0
+  const timer = setInterval((): void => {
+    sync()
+    if (ta.value.trim() || ++tries > 15) { clearInterval(timer) }
+  }, 200)
+})
+
+/* Vomnibar GUI: controls edit the same JSON the hidden textarea holds
+   (theme picker pattern: parse -> mutate -> stringify -> dispatch input). */
+nextTick_((): void => {
+  const ta = $("#vomnibarOptions") as (HTMLTextAreaElement & { value: string }) | null
+  if (!ta || !$("#vomniGui")) { return }
+  const el = <T extends HTMLElement> (sel: string): (T & { checked: boolean, value: string }) | null =>
+      $(sel) as (T & { checked: boolean, value: string }) | null
+  const defaults: Dict<any> = { actions: "", maxMatches: 10, queryInterval: 333, sizes: "83,27,52,0.8,832", styles: "mono-url" }
+  const readObj = (): Dict<any> | null => {
+    const text = ta.value.trim()
+    if (!text) { return { ...defaults } }
+    try {
+      const obj = JSON.parse(text) as Dict<any>
+      return obj && typeof obj === "object" ? obj : null
+    } catch { return null }
+  }
+  const tokens = (obj: Dict<any>, key: string): string[] =>
+      (((obj[key] as string) || "") + "").split(/\s+/).filter(Boolean)
+  const setToken = (obj: Dict<any>, key: string, token: string, on: boolean): void => {
+    const list = tokens(obj, key).filter(t => t !== token)
+    on && list.push(token)
+    obj[key] = list.join(" ")
+  }
+  const clampNum = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, isFinite(v) ? v : lo))
+  const sync = (): void => {
+    const obj = readObj()
+    if (!obj) { return }
+    const styles = tokens(obj, "styles"), actions = tokens(obj, "actions")
+    const dark = el<HTMLInputElement>("#vgDark"), mono = el<HTMLInputElement>("#vgMonoUrl")
+    const opener = el<HTMLInputElement>("#vgOpener"), icase = el<HTMLInputElement>("#vgIcase")
+    dark && (dark.checked = styles.includes("dark"))
+    mono && (mono.checked = styles.includes("mono-url"))
+    opener && (opener.checked = actions.includes("opener"))
+    icase && (icase.checked = actions.includes("icase"))
+    const timeTok = styles.includes("absolute-num-time") ? "absolute-num-time"
+        : styles.includes("absolute-time") ? "absolute-time" : styles.includes("time") ? "time" : ""
+    for (const btn of $$("#vgTime button")) {
+      btn.classList.toggle("active", (btn.getAttribute("data-time") || "") === timeTok)
+    }
+    const mm = el<HTMLInputElement>("#vgMaxMatches"), qi = el<HTMLInputElement>("#vgQueryInterval")
+    mm && (mm.value = String(clampNum(+obj["maxMatches"] || 10, 3, 25)))
+    qi && (qi.value = String(clampNum(+obj["queryInterval"] || 0, 0, 1200)))
+    const parts = ((obj["sizes"] as string) || defaults["sizes"]).split(",")
+    for (let i = 0; i < 5; i++) {
+      const input = el<HTMLInputElement>("#vgSize" + i)
+      input && (input.value = parts[i] != null && parts[i] !== "" ? parts[i] : (defaults["sizes"] as string).split(",")[i])
+    }
+  }
+  const apply = (mutate: (obj: Dict<any>) => void): void => {
+    const obj = readObj()
+    if (!obj) { sync(); return }
+    mutate(obj)
+    ta.value = JSON.stringify(obj, null, 4)
+    ta.dispatchEvent(new Event("input", { bubbles: true }))
+    sync()
+  }
+  const bindToggle = (sel: string, key: string, token: string): void => {
+    const input = el<HTMLInputElement>(sel)
+    input && input.addEventListener("change", (): void =>
+        apply(obj => setToken(obj, key, token, input.checked)))
+  }
+  bindToggle("#vgDark", "styles", "dark")
+  bindToggle("#vgMonoUrl", "styles", "mono-url")
+  bindToggle("#vgOpener", "actions", "opener")
+  bindToggle("#vgIcase", "actions", "icase")
+  for (const btn of $$("#vgTime button")) {
+    btn.addEventListener("click", (): void => {
+      const tok = btn.getAttribute("data-time") || ""
+      apply(obj => {
+        const rest = tokens(obj, "styles").filter(t => t !== "time" && t !== "absolute-time" && t !== "absolute-num-time")
+        tok && rest.push(tok)
+        obj["styles"] = rest.join(" ")
+      })
+    })
+  }
+  const bindNumber = (sel: string, fn: (obj: Dict<any>, v: number) => void): void => {
+    const input = el<HTMLInputElement>(sel)
+    input && input.addEventListener("change", (): void => {
+      const v = parseFloat(input.value)
+      isFinite(v) && apply(obj => fn(obj, v))
+    })
+  }
+  bindNumber("#vgMaxMatches", (obj, v) => { obj["maxMatches"] = clampNum(Math.round(v), 3, 25) })
+  bindNumber("#vgQueryInterval", (obj, v) => { obj["queryInterval"] = clampNum(Math.round(v), 0, 1200) })
+  for (let i = 0; i < 5; i++) {
+    const idx = i
+    bindNumber("#vgSize" + idx, (obj, v) => {
+      const parts = ((obj["sizes"] as string) || defaults["sizes"]).split(",")
+      const dfl = (defaults["sizes"] as string).split(",")
+      while (parts.length < 5) { parts.push(dfl[parts.length]) }
+      parts[idx] = String(idx === 3 ? v : Math.round(v))
+      obj["sizes"] = parts.join(",")
+    })
+  }
+  const reset = $("#vgReset")
+  reset && reset.addEventListener("click", (): void => {
+    ta.value = ""
+    ta.dispatchEvent(new Event("input", { bubbles: true }))
+    sync()
+  })
+  ta.addEventListener("input", sync)
+  sync()
+  /* settings load async; re-sync until the textarea is populated */
+  let tries = 0
+  const timer = setInterval((): void => {
+    sync()
+    if (ta.value.trim() || ++tries > 15) { clearInterval(timer) }
+  }, 200)
+})
 
 const scrollAndFocus_ = <T extends HTMLElement> (node: T, near?: boolean, callback?: (node: T) => void): void => {
   let last = -1

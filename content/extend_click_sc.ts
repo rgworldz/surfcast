@@ -11,10 +11,10 @@ Build.MV3 && Build.BTypes & BrowserType.Chrome && (function VC(this: void, delay
     SignalDocOpen = -3,
     SignalDocWrite = -4,
     OffsetForBoxChildren = -8,
-    kSecretAttr = "data-vimium",
+    kSecretAttr = "data-surfcast",
 
-    kVOnClick = "VimiumCClickable",
-    kHook = "VimiumC",
+    kVOnClick = "SurfcastClickable",
+    kHook = "Surfcast",
     kCmd = "VC",
     kModToExposeSecret = 1e4,
     kRandStrLenInBuild = 7,
@@ -302,12 +302,12 @@ if (!docEl || (Build.BTypes & ~BrowserType.Chrome || Build.MinCVer < BrowserVer.
     return
 }
 if (dataset && (
-  dataset.vimium = kRC,
+  dataset.surfcast = kRC,
 
 // only the below can affect outsides
 
   _dispatch(new DECls(kOC, {relatedTarget: root})),
-  !dataset.vimium
+  !dataset.surfcast
 )) {
   root[kAEL](InnerConsts.kCmd, executeCmd, !0)
   timer = toRegister.length > 0 ? setTimeout_(next, InnerConsts.DelayForNext) : 0

@@ -790,24 +790,6 @@ Option_.all_.vomnibarPage.onSave_ = function (): void {
   }
 }
 
-Option_.all_.userDefinedCss.onSave_ = function () {
-  if (!this.element_.classList.contains("debugging")) { return }
-  nextTick_((): void => {
-    const root = VApi!.y().r
-    for (const frame of $$<HTMLIFrameElement>("iframe", root)) {
-      const isFind = frame.classList.contains("HUD"),
-      style = frame.contentDocument!.querySelector("style.debugged") as HTMLStyleElement | null
-      if (!style) { /* empty */ }
-      else if (isFind) {
-        style.remove()
-      } else {
-        style.classList.remove("debugged")
-      }
-    }
-    this.element_.classList.remove("debugging")
-  })
-}
-
 Option_.all_.autoReduceMotion.onSave_ = function (): void {
   nextTick_(() => {
     const value = this.previous_

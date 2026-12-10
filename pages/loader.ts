@@ -1,6 +1,6 @@
 /// <reference path="../typings/lib/window.d.ts" />
 /* eslint-disable @typescript-eslint/prefer-string-starts-ends-with, @typescript-eslint/prefer-includes */
-var VApi: VApiTy | undefined, VimiumInjector: VimiumInjectorTy | undefined | null = null; // eslint-disable-line no-var
+var VApi: VApiTy | undefined, SurfcastInjector: SurfcastInjectorTy | undefined | null = null; // eslint-disable-line no-var
 
 (Build.NDEBUG || (window.browser || window.chrome || {}).runtime) && (function () {
   const MayChrome = !!(Build.BTypes & BrowserType.Chrome), MayNotChrome = Build.BTypes !== BrowserType.Chrome as number

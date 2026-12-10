@@ -394,7 +394,7 @@ export const executeShortcut = (shortcutName: StandardShortcutNames, ref: Frames
   } else if (!opts || !opts.$noWarn) {
     ((opts || ((registry as Writable<typeof registry>).options_ = BgUtils_.safeObj_<any>())
       ) as CommandsNS.SharedInnerOptions).$noWarn = true
-      console.log("Error: Command", cmdName, "must run on pages which have run Vimium C")
+      console.log("Error: Command", cmdName, "must run on pages which have run Surfcast")
   }
 }
 

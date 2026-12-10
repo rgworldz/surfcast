@@ -59,7 +59,7 @@ export function set_readonlyFocused_ (_newRoFocused: 0 | 1 | -1): 0 | 1 | -1 { r
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
 
 export const insertInit = (doesGrab?: boolean | null, inLoading?: 1): void => {
-  let activeEl = deepActiveEl_unsafe_() // https://github.com/gdh1995/vimium-c/issues/381#issuecomment-873529695
+  let activeEl = deepActiveEl_unsafe_() // upstream issue #381#issuecomment-873529695
   let counter = inLoading ? 0 : 1, tick = 0
   if (doesGrab) {
     if (activeEl && getEditableType_(activeEl)) {
@@ -371,11 +371,11 @@ const onWndBlur = (): void => {
 }
 
 const getSimpleNodeMap = (): ShadowNodeMap => {
-  interface NodeWithInfo extends Node { vimiumC?: kNodeInfo }
+  interface NodeWithInfo extends Node { surfcastC?: kNodeInfo }
   return WeakMap ? new WeakMap() : {
-    set (node: Node, info: Exclude<kNodeInfo, kNodeInfo.NONE>): any { (node as NodeWithInfo).vimiumC = info },
-    get (node: Node): kNodeInfo | undefined { return (node as NodeWithInfo).vimiumC },
-    delete (node: Node): any { (node as NodeWithInfo).vimiumC = kNodeInfo.NONE }
+    set (node: Node, info: Exclude<kNodeInfo, kNodeInfo.NONE>): any { (node as NodeWithInfo).surfcastC = info },
+    get (node: Node): kNodeInfo | undefined { return (node as NodeWithInfo).surfcastC },
+    delete (node: Node): any { (node as NodeWithInfo).surfcastC = kNodeInfo.NONE }
   }
 }
 

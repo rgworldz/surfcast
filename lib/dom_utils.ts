@@ -673,7 +673,7 @@ export const elFromPoint_ = (center?: Point2D | null, baseEl?: SafeElement | Sha
 
 //#region action section
 
-/** Note: still call functions even if Vimium C has been destroyed */
+/** Note: still call functions even if Surfcast has been destroyed */
 let OnDocLoaded_: (callback: (this: void) => any, onloaded?: 1) => void
 let onReadyState_: (event?: Event | TimerType.fake) => void
 

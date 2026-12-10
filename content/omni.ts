@@ -130,7 +130,7 @@ const init = ({k: secret, v: page, t: type, i: inner}: FullOptions): void => {
         const channel = new MessageChannel();
         portToOmni = channel.port1;
         (portToOmni as typeof channel.port1).onmessage = onOmniMessage
-        const sec: VomnibarNS.MessageData = ["VimiumC", secret, omniOptions as VomnibarNS.FgOptionsToFront]
+        const sec: VomnibarNS.MessageData = ["Surfcast", secret, omniOptions as VomnibarNS.FgOptionsToFront]
         wnd.postMessage(sec, !isFile ? new URL(page).origin : "*" // lgtm [js/cross-window-information-leak]
             , [channel.port2])
       }

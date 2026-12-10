@@ -1,0 +1,20 @@
+/* Surfcast - Rosé Pine (Dawn) in-page theme (link hints, HUD, which-key).
+   Reference only: Surfcast Options has no Custom CSS field.
+   The matching Vomnibar token is "theme-rose-pine" (theme picker in Options). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(250,244,237,.88),rgba(242,233,225,.90));border-color:rgba(87,82,121,.28);color:#575279}
+.D>.LH{background:linear-gradient(rgba(250,244,237,.92),rgba(242,233,225,.92));color:#575279}
+.MC{color:#b4637a}
+.MH{background:linear-gradient(rgba(86,148,159,.96),rgba(86,148,159,.88));border-color:rgba(86,148,159,.9);color:#faf4ed}
+.MH .MC{color:#ffd9a8}
+.IH{background:rgba(86,148,159,.12);border-color:rgba(86,148,159,.60)}
+.IHS{background:rgba(86,148,159,.30);border-color:#56949f}
+.HUD{color:#575279}
+.HUD:after{background:rgba(242,233,225,.87);border-color:rgba(87,82,121,.20)}
+.HUD.D{color:#575279}
+.HUD.D:after{background:rgba(242,233,225,.90);border-color:rgba(87,82,121,.20)}
+.WK{background:rgba(242,233,225,.90);border-color:rgba(87,82,121,.20);color:#575279}
+.WKT{color:#40707a}
+.WKK{background:rgba(87,82,121,.10);border-color:rgba(87,82,121,.22);color:#40707a}
+.WKL{color:#575279}
+.WKF{color:rgba(87,82,121,.60)}

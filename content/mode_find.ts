@@ -220,7 +220,7 @@ export const activate = (options: CmdOptions[kFgCmd.findMode]): void => {
   const showCount = (changed?: BOOL): void => {
     let count = matchCount
     if (changed) {
-        countEl.dataset.vimium = suppressOnInput_ ? VTr(kTip.paused)
+        countEl.dataset.surfcast = suppressOnInput_ ? VTr(kTip.paused)
             : !parsedQuery_ ? "" : VTr(count > 1 ? kTip.nMatches : count ? kTip.oneMatch
             : hasResults ? kTip.someMatches : kTip.noMatches, [count])
     }
@@ -462,7 +462,7 @@ const onLoad2 = (): void => {
     countEl = addElement(0, "c")
     createStyle(findCSS.i, styleInHUD = addElement("style") as HTMLStyleElement);
     // add `<div>` to fix that a body with backgroundColor doesn't follow border-radius on FF63; and on Linux
-    // an extra <div> may be necessary for Ctrl+A: https://github.com/gdh1995/vimium-c/issues/79#issuecomment-540921532
+    // an extra <div> may be necessary for Ctrl+A: upstream issue #79#issuecomment-540921532
     const box = OnFirefox
         && (Build.MinFFVer >= FirefoxBrowserVer.MinContentEditableInShadowOfBodyRefuseShortcuts
             || firefoxVer_ > FirefoxBrowserVer.MinContentEditableInShadowOfBodyRefuseShortcuts - 1

@@ -2,7 +2,7 @@ import {
   framesForTab_, cPort, cRepeat, get_cOptions, set_cOptions, set_cPort, set_cRepeat, set_cEnv, runOneMapping_,
   lastWndId_, curIncognito_, curTabId_, curWndId_, recencyForTab_, vomnibarBgOptions_, OnFirefox, OnChrome, OnEdge,
   CurCVer_, IsEdg_, paste_, substitute_, newTabUrls_, os_, CONST_, shownHash_, set_shownHash_, newTabUrl_f,
-  innerClipboard_, settingsCache_, CurFFVer_
+  innerClipboard_, settingsCache_, CurFFVer_, bookmarkCache_
 } from "./store"
 import * as BgUtils_ from "./utils"
 import {
@@ -486,7 +486,7 @@ export const openShowPage = (url: string, reuse: ReuseType, options: KnownOption
     return arr[0]
   })
   arr[2] = setTimeout(() => {
-    arr[0] = "#!url vimium://error (vimium://show: sorry, the info has expired.)"
+    arr[0] = "#!url surfcast://error (surfcast://show: sorry, the info has expired.)"
     arr[2] = setTimeout(function () {
       if (shownHash_ === arr[1]) { set_shownHash_(null) }
       arr[0] = "", arr[1] = null
@@ -580,7 +580,7 @@ export const openUrlWithActions = (url: Urls.Url, workType: Urls.WorkType, sed?:
           : createSearchUrl_(url.trim().split(BgUtils_.spacesRe_), keyword
               , isSpecialKW ? Urls.WorkType.KeepAll : workType)
       url = testUrl || !isSpecialKW ? url : convertToUrl_(url as string, null
-          , hasUsedKeyword_ && (url as string).startsWith("vimium:") ? Urls.WorkType.EvenAffectStatus : workType)
+          , hasUsedKeyword_ && (url as string).startsWith("surfcast:") ? Urls.WorkType.EvenAffectStatus : workType)
     }
     const goNext = get_cOptions<C.openUrl, true>().goNext
     if (goNext && url && typeof url === "string") {
@@ -769,6 +769,32 @@ export const openUrl = (tabs?: [Tab] | []): void => {
   }
 }
 
+/** Cmd/Ctrl+Enter on a bookmark folder row sends u = folder full path; resolve it to all descendant bookmark urls */
+const bookmarkFolderUrls_ = (path: string): string[] | null => {
+  const byId = new Map<string, CompletersNS.BookmarkFolder>()
+  for (const dir of bookmarkCache_.dirs_) { byId.set(dir.id_, dir) }
+  let target: CompletersNS.BookmarkFolder | undefined
+  for (const dir of bookmarkCache_.dirs_) {
+    const chain: string[] = []
+    let cur: CompletersNS.BookmarkFolder | undefined = dir
+    while (cur && cur.pid_) {
+      chain.unshift(cur.title_)
+      cur = byId.get(cur.pid_)
+    }
+    if ("/" + chain.join("/") === path) { target = dir; break }
+  }
+  if (!target) { return null }
+  const urls: string[] = []
+  for (const b of bookmarkCache_.bookmarks_) {
+    let pid = b.pid_
+    while (pid) {
+      if (pid === target.id_) { urls.push(b.jsUrl_ || b.u); break }
+      pid = byId.get(pid)?.pid_ || ""
+    }
+  }
+  return urls.length ? urls : null
+}
+
 export const openUrlReq = (request: FgReq[kFgReq.openUrl], port?: Port | null): void => {
   BgUtils_.safer_(request)
   let isWeb = port != null && isNotVomnibarPage(port, true)
@@ -793,6 +819,16 @@ export const openUrlReq = (request: FgReq[kFgReq.openUrl], port?: Port | null): 
         + (request.t === "last-window" ? ReuseType.OFFSET_LAST_WINDOW : 0)
   opts.reuse = reuse
   opts.window = o2.w
+  if (!isWeb && url && url[0] === "/" && reuse != null && (reuse < 0 || reuse === ReuseType.newWnd)) {
+    const folderUrls = bookmarkFolderUrls_(url)
+    if (folderUrls) {
+      opts.urls = folderUrls
+      set_cRepeat(1)
+      replaceCmdOptions(opts)
+      openUrl()
+      return
+    }
+  }
   if (url || !isWeb) {
     if (url[0] === ":" && !isWeb && (<RegExpOne> /^:[bhtwWBHdso]\s/).test(url)) {
       url = request.u = url.slice(2).trim()
@@ -813,21 +849,21 @@ export const openUrlReq = (request: FgReq[kFgReq.openUrl], port?: Port | null): 
       url = createSearchUrl_(beforeConversion.split(BgUtils_.spacesRe_), keyword
           , keyword && keyword !== "~" ? Urls.WorkType.ConvertKnown : Urls.WorkType.Default)
       url = !hasUsedKeyword_ ? url : convertToUrl_(beforeConversion = url as string, keyword = ""
-          , (url as string).startsWith("vimium:") ? Urls.WorkType.EvenAffectStatus : Urls.WorkType.Default)
+          , (url as string).startsWith("surfcast:") ? Urls.WorkType.EvenAffectStatus : Urls.WorkType.Default)
     }
     if (lastUrlType_ === Urls.Type.Search && !keyword && settingsCache_.preferBrowserSearch
         && (OnChrome ? Build.MinCVer >= BrowserVer.Min$search$$query || CurCVer_ > BrowserVer.Min$search$$query - 1
             : OnFirefox ? (Build.MinFFVer >= FirefoxBrowserVer.Min$search$$search
                 || CurFFVer_ > FirefoxBrowserVer.Min$search$$search - 1)
             : !OnEdge && browser_.search)) {
-      url = `vimium://b-search-at/${reuse}/${beforeConversion}`
+      url = `surfcast://b-search-at/${reuse}/${beforeConversion}`
       url = convertToUrl_(url, null, Urls.WorkType.ActAnyway)
     }
     if ((lastUrlType_ === Urls.Type.NoScheme || lastUrlType_ === Urls.Type.NoProtocolName) && request.h != null) {
       url = (request.h ? "https" : "http") + (url as string).slice((url as string)[4] === "s" ? 5 : 4)
-    } else if (lastUrlType_ === Urls.Type.PlainVimium && (url as string).startsWith("vimium:")
-        && !originalUrl.startsWith("vimium://")) {
-      url = convertToUrl_(url as string, null, hasUsedKeyword_ || (url as string).startsWith("vimium://run")
+    } else if (lastUrlType_ === Urls.Type.PlainSurfcast && (url as string).startsWith("surfcast:")
+        && !originalUrl.startsWith("surfcast://")) {
+      url = convertToUrl_(url as string, null, hasUsedKeyword_ || (url as string).startsWith("surfcast://run")
           ? Urls.WorkType.EvenAffectStatus : Urls.WorkType.Default)
     }
     opts.opener = isWeb ? o2.o !== false : vomnibarBgOptions_.actions.includes("opener")

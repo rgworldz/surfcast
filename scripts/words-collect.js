@@ -22,7 +22,7 @@ if (/\b(words-collect|gulp)(\.\b|$)/i.test(argv[argi])) {
   argi++;
 }
 
-const targetFile = argv[argi] && fs.existsSync(argv[argi]) ? argv[argi++] : "dist/content/vimium-c.js";
+const targetFile = argv[argi] && fs.existsSync(argv[argi]) ? argv[argi++] : "dist/content/surfcast.js";
 const contentText = lib.readFile(targetFile);
 const minWordLen = argv[argi] && !isNaN(+argv[argi]) ? +argv[argi++] : 8;
 const order = argv[argi] && "occurrence".includes(argv[argi]) ? (argi++, "occ") : "gain";

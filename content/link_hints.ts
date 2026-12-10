@@ -372,7 +372,7 @@ export const tryNestedFrame = (
       childApi.f(cmd, options, count)
       if (readyState_ > "i") { set_frameNested_(false) }
     } else {
-      // It's cross-site, or Vimium C on the child is wholly disabled
+      // It's cross-site, or Surfcast on the child is wholly disabled
       // * Cross-site: it's in an abnormal situation, so we needn't focus the child;
       set_frameNested_(null)
     }

@@ -36,7 +36,7 @@
     "unused": true,
     "warnings": true
     // `true` will remove `/a?/.test("")`
-    // so "unsafe" is not what Vimium C needs
+    // so "unsafe" is not what Surfcast needs
   },
   "ecma": 2017,
   "mangle": false //*/

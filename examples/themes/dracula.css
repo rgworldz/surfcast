@@ -1,0 +1,20 @@
+/* Surfcast - Dracula in-page theme (link hints, HUD, which-key).
+   Reference only: the background injects these palettes via theme CSS
+   variables. The matching Vomnibar token is "theme-dracula" (Appearance pane). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(40,42,54,.88),rgba(33,34,44,.90));border-color:rgba(248,248,242,.32);color:#f8f8f2}
+.D>.LH{background:linear-gradient(rgba(40,42,54,.92),rgba(28,29,38,.92));color:#f8f8f2}
+.MC{color:#f1fa8c}
+.MH{background:linear-gradient(rgba(255,121,198,.96),rgba(255,85,150,.96));border-color:rgba(255,121,198,.9);color:#282a36}
+.MH .MC{color:#f1fa8c}
+.IH{background:rgba(255,121,198,.16);border-color:rgba(255,121,198,.75)}
+.IHS{background:rgba(255,121,198,.36);border-color:#ff79c6}
+.HUD{color:#f8f8f2}
+.HUD:after{background:rgba(33,34,44,.87);border-color:rgba(248,248,242,.18)}
+.HUD.D{color:#f8f8f2}
+.HUD.D:after{background:rgba(28,29,38,.90);border-color:rgba(248,248,242,.18)}
+.WK{background:rgba(33,34,44,.90);border-color:rgba(248,248,242,.18);color:#f8f8f2}
+.WKT{color:#ff79c6}
+.WKK{background:rgba(248,248,242,.12);border-color:rgba(248,248,242,.22);color:#ffb86c}
+.WKL{color:#f8f8f2}
+.WKF{color:rgba(248,248,242,.55)}

@@ -4,7 +4,7 @@ import {
 } from "./store"
 import * as BgUtils_ from "./utils"
 import { browserWebNav_ } from "./browser"
-import { formatVimiumUrl_ } from "./normalize_urls"
+import { formatSurfcastUrl_ } from "./normalize_urls"
 import * as settings from "./settings"
 import { asyncIterFrames_, resetInnerKeepAliveTick_ } from "./ports"
 
@@ -27,8 +27,8 @@ export const createRule_ = (pattern: string, keys: string): ExclusionsNS.Tester 
         : newPattern ? { t: kMatchUrl.Pattern, v: { p: newPattern, s: pattern.slice(1) }, k: keys }
         : {
       t: kMatchUrl.StringPrefix,
-      v: pattern.startsWith(":vimium://")
-          ? formatVimiumUrl_(pattern.slice(10), false, Urls.WorkType.ConvertKnown) : pattern.slice(1),
+      v: pattern.startsWith(":surfcast://") || pattern.startsWith(":vimium://")
+          ? formatSurfcastUrl_(pattern.slice(pattern[1] === "s" ? 12 : 10), false, Urls.WorkType.ConvertKnown) : pattern.slice(1),
       k: keys
     }
     return rule
@@ -60,7 +60,8 @@ export const createSimpleUrlMatcher_ = (host: string): ValidUrlMatchers | null =
           : { t: kMatchUrl.StringPrefix, v: "https://" + (host.startsWith(".") ? host.slice(1) : host) + "/" }
     } else {
       host = (host[0] === ":" ? host.slice(1) : host).replace(<RegExpOne> /([\/?#])\*$/, "$1")
-      host = host.startsWith("vimium://") ? formatVimiumUrl_(host.slice(9), false, Urls.WorkType.ConvertKnown)
+      host = host.startsWith("surfcast://") ? formatSurfcastUrl_(host.slice(11), false, Urls.WorkType.ConvertKnown)
+          : host.startsWith("vimium://") ? formatSurfcastUrl_(host.slice(9), false, Urls.WorkType.ConvertKnown)
           : host.startsWith("extension:") ? OnChrome ? "chrome-" + host : OnFirefox ? "moz-" + host
             : location.protocol + host.slice(10)
           : host

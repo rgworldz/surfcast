@@ -93,7 +93,7 @@ const accessElAttr = (isUrlOrText: 0 | 1 | 2): [string: string, isUserCustomized
   let el: SafeElement | null | undefined
   const cb = (_: string, i: string): string => i.split("||").reduce((v, j) => v || extractField(el!, j), "")
   if (dataset && isUrlOrText && (dataset.vimText != null || dataset.vimUrl != null)) {
-    dispatchEvent_(clickEl, newEvent_("vimiumData"))
+    dispatchEvent_(clickEl, newEvent_("surfcastData"))
   }
   for (let accessor of format ? splitEntries_<string, true>(format, ",") : []) {
     accessor = accessor.trim()
@@ -611,7 +611,7 @@ const doPostAction = (): Rect | null => {
     if (hint.m && keyStatus.t && !keyStatus.k && !keyStatus.n) {
       if ((!OnChrome || Build.MinCVer < BrowserVer.MinUserActivationV2 && chromeVer_ < BrowserVer.MinUserActivationV2)
           && !fgCache.w) {
-        // e.g.: https://github.com/philc/vimium/issues/3103#issuecomment-552653871
+        // e.g.: the original project/issues/3103#issuecomment-552653871
         suppressTail_(GlobalConsts.TimeOfSuppressingTailKeydownEvents)
       } else {
         removeFlash = rect && flash_(null, rect, -1)

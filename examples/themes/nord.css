@@ -1,0 +1,20 @@
+/* Surfcast - Nord in-page theme (link hints, HUD, which-key).
+   Reference only: Surfcast Options has no Custom CSS field.
+   The matching Vomnibar token is "theme-nord" (theme picker in Options). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(46,52,64,.88),rgba(38,44,54,.90));border-color:rgba(216,222,233,.35);color:#d8dee9}
+.D>.LH{background:linear-gradient(rgba(46,52,64,.92),rgba(38,44,54,.92));color:#d8dee9}
+.MC{color:#ebcb8b}
+.MH{background:linear-gradient(rgba(129,161,193,.96),rgba(129,161,193,.88));border-color:rgba(129,161,193,.9);color:#2e3440}
+.MH .MC{color:#4c566a}
+.IH{background:rgba(129,161,193,.16);border-color:rgba(129,161,193,.75)}
+.IHS{background:rgba(129,161,193,.38);border-color:#81a1c1}
+.HUD{color:#d8dee9}
+.HUD:after{background:rgba(38,44,54,.87);border-color:rgba(216,222,233,.20)}
+.HUD.D{color:#d8dee9}
+.HUD.D:after{background:rgba(38,44,54,.90);border-color:rgba(216,222,233,.20)}
+.WK{background:rgba(38,44,54,.90);border-color:rgba(216,222,233,.18);color:#d8dee9}
+.WKT{color:#81a1c1}
+.WKK{background:rgba(216,222,233,.12);border-color:rgba(216,222,233,.22);color:#ebcb8b}
+.WKL{color:#d8dee9}
+.WKF{color:rgba(216,222,233,.55)}

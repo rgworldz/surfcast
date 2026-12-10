@@ -224,7 +224,7 @@ Build.BTypes & BrowserType.Chrome && Build.MinCVer < BrowserVer.MinEnsuredES2017
           , Build.NDEBUG ? resolveVoid : logDebugAndResolve)
     }
     function logDebugAndResolve(err: any): void {
-      console.log("Vimium C: an async function fails:", err)
+      console.log("Surfcast: an async function fails:", err)
       resolveVoid()
     }
   })
@@ -245,7 +245,7 @@ Build.BTypes & BrowserType.Chrome && Build.MinCVer < BrowserVer.MinEnsuredES2017
     }
     resume_()
     function logDebugAndResolve(err: any): void {
-      if (!Build.NDEBUG) { console.log("Vimium C: an async function fails:", err) }
+      if (!Build.NDEBUG) { console.log("Surfcast: an async function fails:", err) }
       resolveVoid()
     }
   })

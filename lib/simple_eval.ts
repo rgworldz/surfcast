@@ -198,7 +198,7 @@ const DefaultIsolate = (Build.MV3 || typeof globalThis !== "undefined" ? globalT
 const DefaultObject = Object
 const DefaultFunction = (DefaultIsolate as Dict<unknown>)["Function"] as FunctionConstructor
 let NativeFunctionCtor: FunctionConstructor | false | null =
-    Build.MV3 || !Build.NDEBUG && typeof VimiumInjector === "undefined" ? null
+    Build.MV3 || !Build.NDEBUG && typeof SurfcastInjector === "undefined" ? null
     : JSON.stringify((typeof browser === "object" && browser as never || chrome
       ).runtime.getManifest().content_security_policy).includes("'unsafe-eval'") ? null : false
 let isolate_: Isolate = DefaultIsolate, locals_: StackFrame[] = [], stackDepth_ = 0
@@ -1490,7 +1490,7 @@ const FunctionFromOp = (fn: BaseOp<O.fn>, globals: Isolate, closures: StackFrame
       done ? g_exc && g_exc.d > 0 && (g_exc = null) : g_exc && g_exc.d >= stackDepth_ || newException(1)
       stackDepth_--
       !Build.NDEBUG && done && (locals_[locals_.length - 1] !== frame)
-          && console.log("Vimium C found a bug of stack error when calling `" + (stdName || "anonymous") + "(...)`")
+          && console.log("Surfcast found a bug of stack error when calling `" + (stdName || "anonymous") + "(...)`")
       exitFrame(locals_.length - oldLocalsPos)
       isolate_ = oldIsolate, locals_ = oldLocals
     }
@@ -1673,7 +1673,7 @@ const baseFunctionCtor = ({ body, globals, args }: ReturnType<typeof parseArgsAn
   const statsNum = tree.o === O.block ? tree.q.length : 1
   if (!Build.NDEBUG && (statsNum > 0)) {
     const serialized = ToString(tree, 0), multipleLines = statsNum > 1 || serialized.includes("\n")
-    console.log("Vimium C: parsed a function:" + (!multipleLines && serialized.length > 50 ? "\n " : "")
+    console.log("Surfcast: parsed a function:" + (!multipleLines && serialized.length > 50 ? "\n " : "")
         , replaceAll(statsNum > 1 ? serialized.slice(1, -1).trimRight()
           : multipleLines ? "\n  " + replaceAll(serialized, "\n", "\n  ") : serialized, "\r", "\n"))
   }
@@ -1752,8 +1752,8 @@ if (Build.MV3) {
   }
 } else {
   typeof VApi === "object" && VApi ? VApi!.v = outerEval_
-      : (DefaultIsolate as Partial<VApiTy["v"]>).vimiumEval = outerEval_
-  outerEval_.vimiumEval = outerEval_
+      : (DefaultIsolate as Partial<VApiTy["v"]>).surfcastEval = outerEval_
+  outerEval_.surfcastEval = outerEval_
   outerEval_.doubleEval = doubleEval_mv2
   outerEval_["noNative"] = (): void => { NativeFunctionCtor = false }
 }
@@ -1769,7 +1769,7 @@ outerEval_.tryEval = function (_functionBody: string): ReturnType<VApiTy["v"]["t
     return { ok: !Build.MV3 && NativeFunctionCtor && !hasEnv ? 1 : 2, result }
   } catch (error) {
     const native = !Build.MV3 && NativeFunctionCtor && !hasEnv
-    Build.NDEBUG || console.log("Vimium C: catch an eval error:", error)
+    Build.NDEBUG || console.log("Surfcast: catch an eval error:", error)
     return { ok: 0, result: error, stack: native ? null : exposeStack(g_exc ? g_exc!.l : []),
       type: native ? "native": "eval", globals: native ? null : g_exc ? g_exc!.g : isolate_
     } as ReturnType<VApiTy["v"]["tryEval"]>

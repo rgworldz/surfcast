@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html spellcheck="false" data-vimium-hints="ordinal" class="loading">
+<html spellcheck="false" data-surfcast-hints="ordinal" class="loading">
   <head>
     <meta charset="utf-8">
-    <title>Vimium C Options</title>
+    <title>Surfcast Options</title>
     <meta name="color-scheme" content="light dark">
     <script defer src="define.js" blocking="render"></script>
     <script type="module" src="async_bg.js" blocking="render"></script>
@@ -14,17 +14,45 @@
   </head>
 
   <body>
+    <aside id="sidebar">
+      <div class="sidebar-brand">
+        <img class="sidebar-icon" alt="" src="../icons/icon48.png" />
+        <span class="sidebar-name"><span class="Vim">Surf</span><span class="C">cast</span></span>
+      </div>
+      <div class="sidebar-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16.7 16.7"/></svg>
+        <input id="settingsSearch" type="search" placeholder="Search settings" autocomplete="off" spellcheck="false" />
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-group">Keys</div>
+        <a class="nav-item" href="#keyMappings" data-pane="keymappings"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11h.01M10 11h.01M14 11h.01M18 11h.01M7 14.5h10"/></svg></span><span>Key mappings</span></a>
+        <a class="nav-item" href="#linkHintCharacters" data-pane="linkhints"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l6.5 17 2.3-7.3L21 10.5z"/></svg></span><span>Link hints</span></a>
+        <a class="nav-item" href="#keyLayout" data-pane="keyboard"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6.5 10h.01M10.5 10h.01M14.5 10h.01M18 10h.01M8.5 14.5h7"/></svg></span><span>Keyboard</span></a>
+        <div class="nav-group">Find</div>
+        <a class="nav-item" href="#searchUrl" data-pane="search"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16.7 16.7"/></svg></span><span>Search</span></a>
+        <a class="nav-item" href="#vomnibarOptions" data-pane="vomnibar"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M6.5 9.5L9 12l-2.5 2.5M11.5 15H17"/></svg></span><span>Vomnibar</span></a>
+        <div class="nav-group">Interface</div>
+        <a class="nav-item" href="#themePicker" data-pane="appearance"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18z" fill="currentColor" stroke="none"/></svg></span><span>Appearance</span></a>
+        <a class="nav-item" href="#smoothScroll" data-pane="behavior"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="16.5" cy="12" r="2.4"/></svg></span><span>Behavior</span></a>
+        <div class="nav-group">System</div>
+        <a class="nav-item" href="#exclusionRules" data-pane="exclusions"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span><span>Exclusions</span></a>
+        <a class="nav-item" href="#advanced" data-pane="advanced"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.2"/><circle cx="8" cy="16" r="2.2"/></svg></span><span>Advanced</span></a>
+        <a class="nav-item" href="#aboutPane" data-pane="about"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span>About</span></a>
+      </nav>
+    </aside>
     <table id="wrapper">
+      <colgroup><col class="col-caption" /><col class="col-control" /><col class="col-help" /></colgroup>
       <thead><tr><td colspan="2">
         <header id="mainHeader">
           <img class="icon" alt="Icon" src="../icons/icon48.png"
               srcset="../icons/icon48.png 1x, ../icons/icon128.png 3x" />
-          <span class="Vim">Vim</span>ium <span class="C">C</span>
-          <span data-i="Name2Options">- All by Keyboard&nbsp;&nbsp;&nbsp;Options</span>
+          <span class="Vim">Surf</span><span class="C">cast</span>
+          <span data-i="Name2Options">- Options</span>
         </header>
       </td><td></td></tr></thead>
       <tbody>
-      <tr>
+      <tr class="pane-head" data-pane="exclusions"><td colspan="3"><h2>Exclusions</h2><p class="pane-desc">Sites where Surfcast is disabled, or only selected keys work.</p></td></tr>
+      <tr data-pane="exclusions">
         <td class="caption" data-i="1">Excluded URLs and keys</td>
         <td>
           <div id="exclusionRules" data-model="ExclusionRules">
@@ -70,8 +98,8 @@
           </div>
         </td>
         <td class="help"><div class="help-inner">
-          <span data-i="6"></span><a href="#" data-vim-url="vimium://wiki/Enable-or-Disable-all-frames-by-a-shortcut"
-              data-i="6_2">Wholly or partially disable</a><span data-i="6_3"> Vimium C.
+          <span data-i="6"></span><a href="#" data-vim-url="surfcast://wiki/Enable-or-Disable-all-frames-by-a-shortcut"
+              data-i="6_2">Wholly or partially disable</a><span data-i="6_3"> Surfcast.
             A "</span><var data-i="Pattern">Pattern</var><span data-i="7">" is a JS regular expression
               if it starts with "</span><kbd class="wrap-space">^</kbd><span data-i="8">",
             or "</span><kbd class="wrap-space">:</kbd><span data-i="9">" + the header of a URL</span><span
@@ -85,7 +113,7 @@
           <br>
           <div style="padding-top: 12px">
           <span data-i="10">If "</span><var data-i="Keys">Keys</var><span data-i="11">" is empty,
-            Vimium C gets wholly disabled;</span><br>
+            Surfcast gets wholly disabled;</span><br>
           <span data-i="12">if "</span><var data-i="Keys">Keys</var><span data-i="13">"
               starts with "</span><kbd class="wrap-space">^</kbd><span data-i="14">",
             only listed keys are enabled,<br>
@@ -93,7 +121,8 @@
               data-i="15">otherwise, just the listed keys are passed through.</span></div>
         </div></td>
       </tr>
-      <tr>
+      <tr class="pane-head" data-pane="keymappings"><td colspan="3"><h2>Key mappings</h2><p class="pane-desc">Remap keys and commands; the editor is saved with the rest of Options.</p></td></tr>
+      <tr data-pane="keymappings">
         <td class="caption" data-i="16">Custom key mappings</td>
         <td>
           <textarea id="keyMappings" class="code" inputmode="text" data-model="Text" data-check=""
@@ -108,13 +137,13 @@
         <td id="mappingsHelp" class="help"><div class="help-inner">
           <div>
             <span data-i="17"></span><a href="#" title="Key Mapping Rule Help"
-                data-vim-url="vimium://home#custom-key-mappings" data-i="17_2-t"
+                data-vim-url="surfcast://home#custom-key-mappings" data-i="17_2-t"
               ><span data-i="17_3">Remap keys and commands</span></a><span data-i="17_4">. Some examples:</span>
           </div>
           <code>
-          <pre title="Please note this group of settings and mapKey directives can only take effect inside Vimium C"
+          <pre title="Please note this group of settings and mapKey directives can only take effect inside Surfcast"
               data-i="47_3-t">
-map f <a href="#" title="LinkHints Configuration" data-i="17_5-t" data-vim-url="vimium://wiki/Add-or-remove-hints"
+map f <a href="#" title="LinkHints Configuration" data-i="17_5-t" data-vim-url="surfcast://wiki/Add-or-remove-hints"
     >LinkHints.activate</a>
 unmap &lt;a-f1&gt;
 mapKey &lt;c-s-e&gt; &lt;esc&gt;
@@ -127,13 +156,13 @@ shortcut userCustomized1 command="goBack"
           </span><a
               class="wrap-left-space" data-auto-resize="keyMappings" role="button" tabindex="0" data-i="autoResize">
             Auto resize</a><span data-i="period">.</span>
-          <br><a href="#" data-vim-url="vimium://wiki/Use-in-another-keyboard-layout" data-i="20">
+          <br><a href="#" data-vim-url="surfcast://wiki/Use-in-another-keyboard-layout" data-i="20">
             How to map keys in another keyboard layout?
           </a>
           <br><a href="#"
-              data-vim-url="vimium://wiki/Map-a-key-to-different-commands-on-different-websites" data-i="20_2">
+              data-vim-url="surfcast://wiki/Map-a-key-to-different-commands-on-different-websites" data-i="20_2">
             How to map differently on websites?</a> <a href="#"
-              data-vim-url="vimium://wiki" data-i="20_3">How to &#8230;?
+              data-vim-url="surfcast://wiki" data-i="20_3">How to &#8230;?
           </a>
           <br><span data-i="21">Global shortcuts</span><span data-i="22"> are
             on </span><a id="openExtensionsPage" href="chrome://extensions/shortcuts" target="_blank"
@@ -144,7 +173,8 @@ shortcut userCustomized1 command="goBack"
               ><span data-i="24">More?</span></a>
         </div></td>
       </tr>
-      <tr>
+      <tr class="pane-head" data-pane="linkhints"><td colspan="3"><h2>Link hints</h2><p class="pane-desc">Characters placed next to each link after typing f, and hint filtering.</p></td></tr>
+      <tr data-pane="linkhints">
         <td class="caption caption-2x"><span data-i="37" class="caption-t">Characters used for link hints</span></td>
         <td>
           <input id="linkHintCharacters" type="text" data-model="NonEmptyText"
@@ -163,7 +193,8 @@ shortcut userCustomized1 command="goBack"
           The characters placed next to each link after typing "f" to enter link-hint mode.
         </div></td>
       </tr>
-      <tr>
+      <tr class="pane-head" data-pane="search"><td colspan="3"><h2>Search</h2><p class="pane-desc">Default engine, custom engines, new-tab page, and previous/next patterns.</p></td></tr>
+      <tr data-pane="search">
         <td class="caption" data-i="29">Default search engine</td>
         <td>
           <input id="searchUrl" type="text" inputmode="url" data-model="NonEmptyText" data-check="" autocomplete="off"/>
@@ -180,7 +211,7 @@ shortcut userCustomized1 command="goBack"
           <span data-i="30">Used when no search engine (or "</span><kbd>~</kbd><span data-i="31">") matched.</span>
         </div></td>
       </tr>
-      <tr>
+      <tr data-pane="search">
         <td class="caption" data-i="32">Custom search engines</td>
         <td>
           <textarea id="searchEngines" data-model="NonEmptyText" autocomplete="off"></textarea>
@@ -200,13 +231,13 @@ key: https://c.com/$s/space=\s\ space_end
               data-i="NS"></span><a
               data-auto-resize="searchEngines" role="button" tabindex="0" data-i="autoResize">Auto resize
             </a><span data-i="period">.</span><br>
-          <a href="#" data-vim-url="vimium://wiki/Search-engine-rules" data-i="36">
+          <a href="#" data-vim-url="surfcast://wiki/Search-engine-rules" data-i="36">
             How to write advanced search engine rules?
           </a>
         </div></td>
       </tr>
-        <tr><td colspan="2"><header id="advanced" data-i="39">Advanced Options</header></td><td></td></tr>
-        <tr id="optionalPermissionsBox">
+        <tr class="pane-head" data-pane="advanced"><td colspan="3"><header id="advanced" data-i="39">Advanced Options</header></td></tr>
+        <tr id="optionalPermissionsBox" data-pane="advanced">
           <td class="caption" data-i="103_2">Optional permissions</td>
           <td id="optionalPermissions" data-model="">
             <label class="optional-permission" tabindex="-1" aria-hidden="true">
@@ -238,8 +269,9 @@ key: https://c.com/$s/space=\s\ space_end
           </div></td>
         </tr>
       </tbody>
-      <tbody id="keyLayout" data-model="Number">
-        <tr>
+      <tr class="pane-head" data-pane="keyboard"><td colspan="3"><h2>Keyboard</h2><p class="pane-desc">Keyboard layout rules, modifier mapping, and key testing.</p></td></tr>
+      <tbody data-pane="keyboard" id="keyLayout" data-model="Number">
+        <tr data-pane="keyboard">
           <td class="caption" rowspan="4" data-i="47">Keyboard layout rules</td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -250,12 +282,12 @@ key: https://c.com/$s/space=\s\ space_end
           </td>
           <td class="help" rowspan="2"><div class="help-inner line-help">
             <div data-i="47_3">Please note this group of settings and <kbd>mapKey</kbd> directives
-              can only take effect inside Vimium C.</div>
+              can only take effect inside Surfcast.</div>
             <div data-i="47_4">
               "Ignoring" means to use the en-US QWERTY layout and ignore CapsLock status during recognizing keys.</div>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="keyboard">
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
               <input id="ignoreIfAlt" type="checkbox" tabindex="-1" aria-hidden="true" />
@@ -264,7 +296,7 @@ key: https://c.com/$s/space=\s\ space_end
             </label>
           </td>
         </tr>
-        <tr>
+        <tr data-pane="keyboard">
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
               <input id="ignoreIfNotASCII" type="checkbox" tabindex="-1" aria-hidden="true" />
@@ -277,7 +309,7 @@ key: https://c.com/$s/space=\s\ space_end
             but not in default normal or insert modes.
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="keyboard">
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
               <input id="ignoreCaps" type="checkbox" tabindex="-1" aria-hidden="true" />
@@ -289,7 +321,7 @@ key: https://c.com/$s/space=\s\ space_end
             If partially selected, only ignore CapsLock on macOS.
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="keyboard">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -304,7 +336,7 @@ key: https://c.com/$s/space=\s\ space_end
               Right-Shift (left if partially selected) is "</span>&lt;s-modifier&gt;<span data-i="53_4">".</span>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="keyboard">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -318,7 +350,7 @@ key: https://c.com/$s/space=\s\ space_end
             On macOS, This helps a little when CapsLock is on.
           </div></td>
         </tr>
-        <tr id="testKeyInputBox">
+        <tr id="testKeyInputBox" data-pane="keyboard">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -331,13 +363,14 @@ key: https://c.com/$s/space=\s\ space_end
           <td class="help"><div class="help-inner line-help">
             <span data-i="53_6">
               Here're raw keys received from the browser, so nothing to do with exclusion rules or "mapKey"s.
-            </span><a href="https://gdh1995.cn/vimium-c/keyboard-test.html" target="_blank" rel="noopener noreferrer"
+            </span><a href="https://gdh1995.cn/surfcast/keyboard-test.html" target="_blank" rel="noopener noreferrer"
                 data-i="53_7">Online tests</a><span data-i="period">.</span>
           </div></td>
         </tr>
       </tbody>
       <tbody>
-        <tr>
+        <tr class="pane-head" data-pane="behavior"><td colspan="3"><h2>Behavior</h2><p class="pane-desc">Scrolling, focus, HUD, and miscellaneous runtime behavior.</p></td></tr>
+        <tr data-pane="behavior">
           <td class="caption" data-i="40">Scroll step size</td>
           <td>
             <label><input id="scrollStepSize" type="number" min="30" max="300" step="10" lang="en"
@@ -352,17 +385,17 @@ key: https://c.com/$s/space=\s\ space_end
             The size for basic long movements (short = * 0.6).
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption" rowspan="2" data-i="43">Miscellaneous options</td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
               <input id="smoothScroll" type="checkbox" tabindex="-1" aria-hidden="true" data-model="Boolean" />
               <span data-i="44" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
-                >Use Vimium C's smooth scrolling</span>
+                >Use Surfcast's smooth scrolling</span>
             </label>
           </td>
         </tr>
-        <tr>
+        <tr data-pane="linkhints">
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
               <input id="filterLinkHints" type="checkbox" tabindex="-1" aria-hidden="true" data-model="Boolean" />
@@ -373,11 +406,11 @@ key: https://c.com/$s/space=\s\ space_end
           <td class="help"><div class="help-inner line-help">
             <span data-i="44_3">
             In link-hint mode, this option lets you select a link by typing its text.
-            </span><a href="#" data-vim-url="vimium://wiki/Using-Link-Hints" data-i="help"
+            </span><a href="#" data-vim-url="surfcast://wiki/Using-Link-Hints" data-i="help"
                 >Online help</a><span data-i="period">.</span>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -387,10 +420,10 @@ key: https://c.com/$s/space=\s\ space_end
             </label>
           </td>
           <td class="help"><div class="help-inner line-help" data-i="44_5">
-            You activate the link with "Enter", always; so you never accidentally type Vimium C commands.
+            You activate the link with "Enter", always; so you never accidentally type Surfcast commands.
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -400,7 +433,7 @@ key: https://c.com/$s/space=\s\ space_end
             </label>
           </td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -413,7 +446,7 @@ key: https://c.com/$s/space=\s\ space_end
             Prevent pages from focusing an input in loading (e.g. Google, Bing, etc.).
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -427,7 +460,7 @@ key: https://c.com/$s/space=\s\ space_end
               escape sequence. There're also <kbd>\r, \i, \w</kbd> and so on.</span>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -441,7 +474,7 @@ key: https://c.com/$s/space=\s\ space_end
                 "</span><kbd>enterInsertMode hideHUD=true</kbd><span data-i="58_1">" is also quiet.</span>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -457,7 +490,7 @@ key: https://c.com/$s/space=\s\ space_end
                 >chrome://settings/search</a><span data-i="period">.</span>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -471,7 +504,7 @@ key: https://c.com/$s/space=\s\ space_end
             Make UI follow your system's dark mode. If partially selected, UI will always be dark.
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -485,7 +518,7 @@ key: https://c.com/$s/space=\s\ space_end
             Affect some animation of HUD and Vomnibar. If partially selected, it will always reduce motion.
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -497,10 +530,10 @@ key: https://c.com/$s/space=\s\ space_end
           </td>
           <td class="help"><div id="showActionIconHelp" class="help-inner line-help" data-i="64">
             Make it reflect working states on a current page.<br>
-            If this is unchecked, Vimium C will be a little faster.
+            If this is unchecked, Surfcast will be a little faster.
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -511,7 +544,7 @@ key: https://c.com/$s/space=\s\ space_end
             </label>
           </td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -521,7 +554,7 @@ key: https://c.com/$s/space=\s\ space_end
             </label>
           </td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
@@ -532,10 +565,10 @@ key: https://c.com/$s/space=\s\ space_end
             </label>
           </td>
           <td class="help"><div class="help-inner line-2x" data-i="66">
-            Need to reload Vimium C manually.
+            Need to reload Surfcast manually.
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="search">
           <td class="caption" data-i="25">New tab URL</td>
           <td>
             <input id="newTabUrl" type="text" inputmode="url" data-model="NonEmptyText" data-check autocomplete="off" />
@@ -548,12 +581,12 @@ key: https://c.com/$s/space=\s\ space_end
                 id="newTabAdapter" title="NewTab Adapter:&#10;Take over browser's new tab settings"
                 href="https://chrome.google.com/webstore/detail/newtab-adapter/cglpcedifkgalfdklahhcchnjepcckfn"
             ><span data-i="27">Like to focus web page on </span><span id="Ctrl">Ctrl</span>+T<span
-                data-i="27_2">?</span></a> <a href="#" data-vim-url="vimium://wiki/Use-another-extension-as-the-New-Tab"
+                data-i="27_2">?</span></a> <a href="#" data-vim-url="surfcast://wiki/Use-another-extension-as-the-New-Tab"
                 data-i="28">How to open another newtab?
             </a>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="search">
           <td class="caption" data-i="68">Previous patterns</td>
           <td>
             <input id="previousPatterns" type="text" data-model="NonEmptyText" autocomplete="off" />
@@ -563,7 +596,7 @@ key: https://c.com/$s/space=\s\ space_end
             The "navigate to previous page" command uses these patterns to find the link to follow (ignore case).
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="search">
           <td class="caption" data-i="70">Next patterns</td>
           <td>
             <input id="nextPatterns" type="text" data-model="NonEmptyText" autocomplete="off" />
@@ -573,7 +606,7 @@ key: https://c.com/$s/space=\s\ space_end
             The "navigate to next page" command uses these patterns to find the link to follow (ignore case).
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption" data-i="95_4">Ignore list of readonly textbox</td>
           <td>
             <textarea id="ignoreReadonly" class="code" data-model="CssSelector" data-check=""></textarea>
@@ -589,7 +622,7 @@ host.com##.class,#id-selector
             </a><span data-i="period">.</span>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="behavior">
           <td class="caption" data-i="95_2">Compatibility of Escape</td>
           <td>
             <textarea id="passEsc" class="code min-height-4" data-model="CssSelector" data-check=""></textarea>
@@ -602,60 +635,72 @@ host.com##.class,#id-selector
             </a><span data-i="period">.</span>
           </div></td>
         </tr>
-        <tr>
-          <td class="caption" data-i="72">Custom CSS for Vimium C UI</td>
-          <td>
-            <textarea id="userDefinedCss" class="code min-height-4" inputmode="text" data-model="Text" lang="en"
-              placeholder="/* example: */ .LH { color: red; }
-/* #find */ * { color: green; }
-/* #omni */
-* { color: blue; } .inactive { opacity: 1; }"
-              ></textarea>
-          </td>
-          <td class="help"><div class="help-inner">
-            <span data-i="73">To style Vimium C nodes, use selectors such as "</span><kbd>.S</kbd><span
-                data-i="74">" and "</span><kbd>.LH &gt; .MC</kbd><span
-                data-i="75">"</span><span id="tipForNoShadow"></span><span data-i="period">.</span><br>
-            <span data-i="76">These styles work in addition to and take precedence over Vimium C's
-              default styles.
-            </span><a class="wrap-left-space" data-auto-resize="userDefinedCss" role="button" tabindex="0"
-                data-i="autoResize">Auto resize</a><span data-i="period">.</span><br>
-            <a href="#" data-vim-url="vimium://wiki/Style-the-UI-of-Vimium-C-using-Custom-CSS" data-i="76_2">
-              How to style UI components in different DOM scopes?</a>
-          </div></td>
-        </tr>
-        <tr>
+      <tr class="pane-head" data-pane="appearance"><td colspan="3"><h2>Appearance</h2><p class="pane-desc">Theme for the Vomnibar launcher. In-page surfaces use Surfcast’s glass theme.</p></td></tr>
+      <tr data-pane="appearance">
+        <td class="caption">Theme</td>
+        <td>
+          <div class="theme-picker" id="themePicker" role="group" aria-label="Vomnibar theme">
+            <button type="button" class="theme-tile" data-theme="" style="--tile-a:#dcdce2;--tile-b:#f5f5f8;--tile-accent:#5e5ce6"><span class="theme-swatch"></span><span class="theme-name">Default</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-mocha" style="--tile-a:#1e1e2e;--tile-b:#181825;--tile-accent:#cba6f7"><span class="theme-swatch"></span><span class="theme-name">Mocha</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-latte" style="--tile-a:#eff1f5;--tile-b:#e6e9ef;--tile-accent:#8839ef"><span class="theme-swatch"></span><span class="theme-name">Latte</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-onedark" style="--tile-a:#282c34;--tile-b:#21252b;--tile-accent:#61afef"><span class="theme-swatch"></span><span class="theme-name">One Dark</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-tokyonight" style="--tile-a:#1a1b26;--tile-b:#16161e;--tile-accent:#7aa2f7"><span class="theme-swatch"></span><span class="theme-name">Tokyo Night</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-osaka-jade" style="--tile-a:#111c18;--tile-b:#0c1512;--tile-accent:#509475"><span class="theme-swatch"></span><span class="theme-name">Osaka Jade</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-nord" style="--tile-a:#2e3440;--tile-b:#262c36;--tile-accent:#81a1c1"><span class="theme-swatch"></span><span class="theme-name">Nord</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-gruvbox" style="--tile-a:#282828;--tile-b:#1f1f1f;--tile-accent:#7daea3"><span class="theme-swatch"></span><span class="theme-name">Gruvbox</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-rose-pine" style="--tile-a:#faf4ed;--tile-b:#f2e9e1;--tile-accent:#56949f"><span class="theme-swatch"></span><span class="theme-name">Rosé Pine</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-kanagawa" style="--tile-a:#1f1f28;--tile-b:#181820;--tile-accent:#7e9cd8"><span class="theme-swatch"></span><span class="theme-name">Kanagawa</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-everforest" style="--tile-a:#2d353b;--tile-b:#252d33;--tile-accent:#7fbbb3"><span class="theme-swatch"></span><span class="theme-name">Everforest</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-solarized" style="--tile-a:#002b36;--tile-b:#073642;--tile-accent:#b58900"><span class="theme-swatch"></span><span class="theme-name">Solarized</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-ayu" style="--tile-a:#0b0e14;--tile-b:#11151c;--tile-accent:#ffb454"><span class="theme-swatch"></span><span class="theme-name">Ayu</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-dracula" style="--tile-a:#282a36;--tile-b:#21222c;--tile-accent:#ff79c6"><span class="theme-swatch"></span><span class="theme-name">Dracula</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-vaporwave" style="--tile-a:#1a0b2e;--tile-b:#100426;--tile-accent:#ff71ce"><span class="theme-swatch"></span><span class="theme-name">Vaporwave</span></button>
+          </div>
+        </td>
+        <td class="help"><div class="help-inner line-help">Pick a palette for the Vomnibar. The matching <var>theme-*</var> token is written into Vomnibar settings (<var>styles</var>); other style tokens are preserved.</div></td>
+      </tr>
+      <tr class="pane-head" data-pane="vomnibar"><td colspan="3"><h2>Vomnibar</h2><p class="pane-desc">Launcher behavior, filters, and page settings.</p></td></tr>
+        <tr data-pane="vomnibar">
           <td class="caption" data-i="77">Vomnibar settings</td>
           <td>
-            <textarea id="vomnibarOptions" class="code" data-model="JSON" lang="en"></textarea>
-            <div class="info" data-i="nonEmpty">Delete all to reset this option.</div>
-          </td>
-          <td class="help"><div class="help-inner">
-            <div data-i="78">Adjust some inner behaviors of Vomnibar:</div>
-            <div class="help-block">
-              <div><span data-i="lquote">"</span><var>maxMatches</var><span data-i="rquote">"</span> <span
-                  data-i="79">should be in</span> <kbd>3 ~ 25</kbd>
-                <span data-i="79_2"></span><span data-i="semicolon">;</span></div>
-              <div><span data-i="lquote">"</span><var>queryInterval</var><span data-i="rquote">"</span> <span
-                  data-i="79">should be in</span> <kbd>0 ~ 1200</kbd><span data-i="81">
-                (unit: ms)</span><span data-i="80"> ;</span></div>
-              <div><span data-i="lquote">"</span><var>size</var><span data-i="rquote">"</span> <span
-                  data-i="82">is to calculate Vomnibar's height;</span></div>
-              <div class="indent"><span data-i="lquote">"</span><var>styles</var><span data-i="rquote">"</span> <span
-                  data-i="83">may be "</span><kbd class="sel-all">dark</kbd><span
-                  data-i="83_2">" &amp; "</span><kbd class="sel-all">mono-url</kbd><span
-                  data-i="83_2">" &amp; "</span><kbd class="sel-all">time</kbd><span
-                  data-i="83_2">" &amp; "</span><kbd class="sel-all">absolute-time</kbd><span
-                  data-i="84">".</span></div>
-              <div><span data-i="lquote">"</span><var>actions</var><span data-i="rquote">"</span> <span
-                  data-i="83">may be "</span><kbd class="sel-all">opener</kbd><span
-                  data-i="83_2">" &amp; "</span><kbd class="sel-all">icase</kbd><span data-i="84">".</span></div>
+            <div class="vomni-gui" id="vomniGui">
+              <div class="gui-row">
+                <label class="gui-switch"><input type="checkbox" id="vgDark" /> Dark mode</label>
+                <label class="gui-switch"><input type="checkbox" id="vgMonoUrl" /> Monospace URLs</label>
+              </div>
+              <div class="gui-row">
+                <span class="gui-label">Show time</span>
+                <span class="gui-segmented" id="vgTime">
+                  <button type="button" data-time="">Off</button><button type="button" data-time="time">Relative</button><button type="button" data-time="absolute-time">Absolute</button><button type="button" data-time="absolute-num-time">Absolute (no.)</button>
+                </span>
+              </div>
+              <div class="gui-row gui-numbers">
+                <label>Max matches <input type="number" id="vgMaxMatches" min="3" max="25" step="1" lang="en" /></label>
+                <label>Query interval <input type="number" id="vgQueryInterval" min="0" max="1200" step="50" lang="en" /> ms</label>
+              </div>
+              <div class="gui-row">
+                <label class="gui-switch"><input type="checkbox" id="vgOpener" /> Open new tabs as child tabs</label>
+                <label class="gui-switch"><input type="checkbox" id="vgIcase" /> Case-insensitive search</label>
+              </div>
+              <details class="gui-advanced">
+                <summary>Advanced sizes</summary>
+                <div class="gui-row gui-numbers">
+                  <label>Empty height <input type="number" id="vgSize0" min="24" max="320" step="1" lang="en" /></label>
+                  <label>List extra <input type="number" id="vgSize1" min="0" max="320" step="1" lang="en" /></label>
+                  <label>Row height <input type="number" id="vgSize2" min="14" max="120" step="1" lang="en" /></label>
+                  <label>Width ratio <input type="number" id="vgSize3" min="0.3" max="0.95" step="0.05" lang="en" /></label>
+                  <label>Max width <input type="number" id="vgSize4" min="200" max="8192" step="16" lang="en" /></label>
+                </div>
+                <p class="gui-note">Must stay in sync with the Vomnibar CSS geometry; use Reset if the launcher clips.</p>
+              </details>
+              <div class="gui-row"><button type="button" class="gui-reset" id="vgReset">Reset to defaults</button></div>
             </div>
-            <span data-i="85">A low</span> <var>queryInterval</var>
-              <span data-i="86">will cause CPU cost a bit higher.</span>
-          </div></td>
+            <textarea id="vomnibarOptions" class="code" data-model="JSON" lang="en" hidden></textarea>
+            
+          </td>
+          <td class="help"><div class="help-inner line-help">Max matches and query interval control result count and search debounce. Dark mode is overridden by a theme token when one is selected in Appearance. Sizes are advanced geometry and must match the Vomnibar CSS; use Reset if the launcher clips.</div></td>
         </tr>
-        <tr>
+        <tr data-pane="vomnibar">
           <td class="caption" data-i="86_2">Auto substitution of various text</td>
           <td>
             <textarea id="clipSub" class="code min-height-5" data-model="Text"
@@ -665,17 +710,17 @@ p:regexp-to-replace:target-string:i"
               ></textarea>
           </td>
           <td class="help"><div class="help-inner"><div><span data-i="86_3">
-            Substitute text before doing real actions, when copying / pasting through Vimium C's commands.<br>
+            Substitute text before doing real actions, when copying / pasting through Surfcast's commands.<br>
             Support a simpler version of syntax of the "sed" tool.</span><br>
             <span data-i="86_32">The prefix character may be</span> <kbd>c|p|s|i|g</kbd><span data-i="86_4"> &#8230;;
             "c" means copying, "p" for pasting and "s" for both</span><span data-i="period">.</span><span data-i="NS">
             </span><a class="wrap-left-space" data-auto-resize="clipSub" role="button" tabindex="0"
                 data-i="autoResize">Auto resize</a><span data-i="period">.</span></div>
-            <div><a href="#" data-vim-url="vimium://wiki/Substitute-URLs-and-text-during-commands" data-i="86_5"
+            <div><a href="#" data-vim-url="surfcast://wiki/Substitute-URLs-and-text-during-commands" data-i="86_5"
                 >How to substitute text during other commands?</a></div>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="vomnibar">
           <td class="caption" data-i="87">Ignore list of history titles</td>
           <td>
             <textarea id="titleIgnoreList" class="code min-height-4" data-model="Text"></textarea>
@@ -691,7 +736,7 @@ p:regexp-to-replace:target-string:i"
                 data-i="autoResize">Auto resize</a><span data-i="period">.</span>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="vomnibar">
           <td class="caption" data-i="87_4">Block list of words for Vomnibar</td>
           <td>
             <textarea id="omniBlockList" class="code min-height-4 masked" data-model="MaskedText"></textarea>
@@ -707,7 +752,7 @@ p:regexp-to-replace:target-string:i"
                 data-i="autoResize">Auto resize</a><span data-i="period">.</span>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="advanced">
           <td class="caption" data-i="91">Allow list of other extension IDs</td>
           <td>
             <textarea id="extAllowList" class="code min-height-4" data-model="NonEmptyText"
@@ -715,18 +760,18 @@ p:regexp-to-replace:target-string:i"
             <div class="info" data-i="nonEmpty">Delete all to reset this option.</div>
           </td>
           <td class="help"><div class="help-inner">
-            <div data-i="92">Only extensions in this list are allowed to request Vimium C's support.
+            <div data-i="92">Only extensions in this list are allowed to request Surfcast's support.
             One extension ID per line.</div>
             <span data-i="93">Any line the first char of which is neither a letter nor a number or
               "</span><kbd>_</kbd> / <kbd>{</kbd><span data-i="94">" will be ignored</span><span
                 data-i="period">.</span><span data-i="NS">
             </span><a class="wrap-left-space" data-auto-resize="extAllowList" role="button" tabindex="0"
                 data-i="autoResize">Auto resize</a><span data-i="period">.</span><br>
-            <a href="#" data-vim-url="vimium://wiki/Inject-into-other-extensions" data-i="95">
-              How to inject Vimium C into other extensions?</a>
+            <a href="#" data-vim-url="surfcast://wiki/Inject-into-other-extensions" data-i="95">
+              How to inject Surfcast into other extensions?</a>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="vomnibar">
           <td class="caption" data-i="96">Preferred Vomnibar page</td>
           <td>
             <input id="vomnibarPage" type="text" inputmode="url" lang="en"
@@ -744,10 +789,10 @@ title="Note: Need to install and enable the extension first" data-i="needToInsta
             <kbd class="sel-all" role="link" data-i="webPageLimits-t" tabindex="0"
 title="Note: Web pages are no usable on extension pages,
 so only the default inner version will be used on them"
-            >https://gdh1995.cn/vomnibar.html</kbd> <span data-i="period">.</span>
+            >https://example.com/vomnibar.html</kbd> <span data-i="period">.</span>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="advanced">
           <td class="caption" data-i="99">Local encoding fallback</td>
           <td>
             <input id="localeEncoding" type="text" inputmode="text" lang="en"
@@ -759,7 +804,7 @@ so only the default inner version will be used on them"
             <span data-i="102">The default "gbk" is for Chinese, Japanese and Korean.</span>
           </div></td>
         </tr>
-        <tr>
+        <tr data-pane="keyboard">
           <td class="caption" data-i="104">Keyboard settings</td>
           <td>
             <input id="keyboard" type="text" inputmode="numeric"
@@ -776,6 +821,22 @@ so only the default inner version will be used on them"
             <span data-i="109">Note: this option will never be synchronized.</span>
           </div></td>
         </tr>
+      <tr id="searchEmpty" style="display:none"><td colspan="3"><p class="search-empty">No settings match your search.</p></td></tr>
+      <tr data-pane="about"><td colspan="3">
+        <div id="aboutPane">
+          <div class="about-hero">
+            <img class="about-icon" alt="" src="../icons/icon128.png" />
+            <h2>Surfcast</h2>
+            <p class="about-version-line"><span class="about-version"></span></p>
+          </div>
+          <div class="about-card">
+            <div class="about-row"><span>Version</span><span class="about-version"></span></div>
+            <div class="about-row"><span>Browser</span><span class="about-browser"></span></div>
+            <div class="about-row"><span>Documentation</span><a href="the upstream repository/wiki" target="_blank" rel="noopener">Wiki</a></div>
+            <div class="about-row"><span>Shortcuts</span><a href="#keyMappings">Key mappings</a></div>
+          </div>
+        </div>
+      </td></tr>
       </tbody>
     </table>
 
@@ -783,11 +844,11 @@ so only the default inner version will be used on them"
       <div id="footerWrapper">
         <span id="helpText">
           <a id="openInTab" href="" target="_blank" style="display: none;">Open this options page in a new tab.</a>
-          <span><span class="Vim">Vim</span>ium <span class="C">C</span>
-          <a href="#" data-vim-url="vimium://release"><span id="version"></span></a><span></span><span
+          <span><span class="Vim">Surf</span><span class="C">cast</span>
+          <span id="version"></span><span></span><span
               data-i="comma">,</span><span data-i="NS">
             </span><span id="browserName"></span><span data-i="period">.</span></span><br>
-          <strong><kbd>&lt;c-enter&gt;</kbd></strong> <span data-i="112">to save <i>all</i> options,
+          <strong><kbd id="saveShortcutKbd">&lt;c-enter&gt;</kbd></strong> <span data-i="112">to save <i>all</i> options,
           </span><strong id="questionShortcut">?</strong> <span data-i="113">to show help.</span>
         </span>
         <span id="footerButtons">

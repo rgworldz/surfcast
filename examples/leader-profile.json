@@ -1,0 +1,31 @@
+{
+	"name": "Surfcast",
+	"time": 1796883416501,
+	"environment": {
+		"extension": "0.1.0",
+		"platform": "mac",
+		"chromium": 158
+	},
+	"description": "Leader-key profile: <space> prefix, <space>t all tabs, <space>o Vomnibar, <space>b bookmarks, <space>s Surfcast settings, <space>g<xyit>um site tabs, <space>gg toggle tab group. Import via Options -> Import settings (resets other non-default settings; export a backup first).",
+	"keyMappings": [
+		"#!no-check",
+		"map <space>t Vomnibar.activateTabSelection",
+		"map <space>o Vomnibar.activate",
+		"map <space>b Vomnibar.activateBookmarks",
+		"map <space>s focusOrLaunch url=\"surfcast://options\" reuse=\"reuse-in-cur-wnd\"",
+		"map <space>gg toggleTabGroup",
+		"map <space>gx Vomnibar.activateTabSelection keyword=\"x.com\"",
+		"map <space>gy Vomnibar.activateTabSelection keyword=\"youtube.com\"",
+		"map <space>gi Vomnibar.activateTabSelection keyword=\"https://gemini.google.com/\"",
+		"map <space>gt Vomnibar.activateTabSelection keyword=\"https://legend.coinglass.com/chart/Rb0dv8nT\"",
+		"map <space>gu Vomnibar.activateTabSelection keyword=\"https://gum.ag/perps/BTC\"",
+		"map <space>gm Vomnibar.activateTabSelection keyword=\"https://mindpillar.com/footprint/\"",
+		"map gox Vomnibar.activateTabSelection keyword=\"x.com\"",
+		"map goy Vomnibar.activateTabSelection keyword=\"youtube.com\"",
+		"map gogi Vomnibar.activateTabSelection keyword=\"https://gemini.google.com/\"",
+		"map got Vomnibar.activateTabSelection keyword=\"https://legend.coinglass.com/chart/Rb0dv8nT\"",
+		"map gogu Vomnibar.activateTabSelection keyword=\"https://gum.ag/perps/BTC\"",
+		"map gomi Vomnibar.activateTabSelection keyword=\"https://mindpillar.com/footprint/\"",
+		""
+	]
+}

@@ -59,7 +59,7 @@ export const main_ff = (OnFirefox ? (ecOut_oldHasVC: number): void => {
       insertInit()
       timeout_(onReadyState_, 18)
       Build.NDEBUG || reHookTimes++ ||
-      console.log("Vimium C: auto re-init after `document.%s()` on %o at %o."
+      console.log("Surfcast: auto re-init after `document.%s()` on %o at %o."
           , isWrite ? "write" : "open"
           , oriHref.replace(<RegExpOne> /^.*(\/[^\/]+\/?)$/, "$1"), getTime())
     }
@@ -79,7 +79,7 @@ export const main_ff = (OnFirefox ? (ecOut_oldHasVC: number): void => {
     if (!Build.NDEBUG) {
       (++counterResolvePath <= 32 || Math.floor(Math.log(counterResolvePath) / Math.log(1.414)) !==
            Math.floor(Math.log(counterResolvePath - 1) / Math.log(1.414))) &&
-      console.log("Vimium C: extend click: resolve %o in %o @t=%o .", resolved
+      console.log("Surfcast: extend click: resolve %o in %o @t=%o .", resolved
           , loc_.pathname.replace(<RegExpOne> /^.*(\/[^\/]+\/?)$/, "$1"), getTime() % 3600000)
     }
     clearTimeout_(timer)
@@ -98,7 +98,7 @@ export const main_ff = (OnFirefox ? (ecOut_oldHasVC: number): void => {
     _listen = wrappedET && wrappedET.addEventListener
     if (alive = isTY(_listen, kTY.func)) {
       if (grabBackFocus) {
-        // here allow `doc.write(obj)` to call `obj.toString()` - https://github.com/gdh1995/vimium-c/issues/1043
+        // here allow `doc.write(obj)` to call `obj.toString()` - upstream issue #1043
         _docOpen = wrappedDocCls!.open, _docWrite = wrappedDocCls!.write
       } else {
         if (oldHasVC & 1 && newListen.toString.call(_listen) === ETCls!.addEventListener + "") {
@@ -131,7 +131,7 @@ export const main_ff = (OnFirefox ? (ecOut_oldHasVC: number): void => {
         }, GlobalConsts.ExtendClick_EndTimeOfAutoReloadLinkHints)
     }, 1)
   } catch (e) {
-    Build.NDEBUG || (recordLog("Vimium C: extending click crashed in %o @t=%o .")(), console.log(e))
+    Build.NDEBUG || (recordLog("Surfcast: extending click crashed in %o @t=%o .")(), console.log(e))
   }
 })(ecOut_oldHasVC)
 } : 0 as never) as (ecOut_oldHasVC: number) => void
@@ -159,7 +159,7 @@ export const unblockClick_old_ff = (): void => {
       } else { // MUST NOT clear `clickEventToPrevent_` here
         callPreviousPreventSafely(event)
         if (!Build.NDEBUG) {
-          console.log("Vimium C: event#click calls .prevetDefault at %o on %o"
+          console.log("Surfcast: event#click calls .prevetDefault at %o on %o"
               , event.eventPhase > 2 ? "bubble" : event.eventPhase > 1 ? "target" : "capture"
               , event.currentTarget === window ? "#window" : event.currentTarget)
         }
@@ -200,7 +200,7 @@ export const unblockClick_old_ff = (): void => {
     }
     clickEventToPrevent_ = 0
   } catch (e) {
-    Build.NDEBUG || (recordLog("Vimium C: hooking Event::preventDefault crashed in %o @t=%o .")(), console.log(e))
+    Build.NDEBUG || (recordLog("Surfcast: hooking Event::preventDefault crashed in %o @t=%o .")(), console.log(e))
   }
 }
 
@@ -227,7 +227,7 @@ export const dispatchAndBlockClickOnce_old_ff = async (targetElement: SafeElemen
   wrappedRetVal = rawDispatchRetVal || doesBlock && !(isClickEventPreventedByPage & 1)
   toRemove && setupEventListener(view, CLK, toRemove, 1, 3)
   if (!Build.NDEBUG) {
-    console.log("Vimium C: try blocking a click event, and the returned is %o when %s %o, so return %o"
+    console.log("Surfcast: try blocking a click event, and the returned is %o when %s %o, so return %o"
         , rawDispatchRetVal, "clickEventToPrevent_ is"
         , clickEventToPrevent_ && isTY(clickEventToPrevent_, kTY.obj) ? "<Event>" : clickEventToPrevent_
         , wrappedRetVal)

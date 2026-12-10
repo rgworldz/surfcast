@@ -21,6 +21,7 @@ import {
   onToggle,
 } from "./dom_ui"
 import { hudTip, hud_box } from "./hud"
+import { updateKeyHintLabels } from "./which_key"
 import {
   currentKeys, mappedKeys, set_keyFSM, anyClickHandler, onKeydown, onKeyup,
   set_isPassKeysReversed, isPassKeysReversed, set_passKeys, set_mappedKeys, set_mapKeyTypes, keyFSM,
@@ -42,8 +43,10 @@ export function set_needToRetryParentClickable (_newNeeded: 1): void { needToRet
 
 set_requestHandlers([
   /* kBgReq.init: */ function (request: BgReq[kBgReq.init]): void {
-    set_fgCache(vApi.z = request.c || vApi.z)
-    OnChrome && set_chromeVer_(fgCache.v as BrowserVer)
+    /* request.c can be missing if the background sent init before its payload was
+       ready; never let a null fgCache kill the rest of init (FSM, reset). */
+    set_fgCache(vApi.z = request.c || vApi.z || ({} as typeof fgCache))
+    OnChrome && set_chromeVer_(fgCache.v as BrowserVer);
     OnFirefox && set_firefoxVer_(fgCache.v as FirefoxBrowserVer)
     Build.OS & (Build.OS - 1) && set_os_(fgCache.o)
     if (OnChrome && Build.MinCVer < BrowserVer.MinEnsured$KeyboardEvent$$Key) {
@@ -111,7 +114,7 @@ set_requestHandlers([
           let count = 0;
           set_clickable_(parApi.y().c)
           oldSet.forEach(el => { clickable_.has(el) || (clickable_.add(el), count++) })
-          console.log(`Vimium C: extend click: ${count ? "add " + count : "no"} local items sent to the parent's set.`)
+          console.log(`Surfcast: extend click: ${count ? "add " + count : "no"} local items sent to the parent's set.`)
         } else if (OnChrome && Build.MinCVer < BrowserVer.MinNewWeakSetWithSetOrArray) {
           set_clickable_(parApi ? parApi.y().c : new WeakSet!<Element>())
           oldSet.forEach(clickable_.add, clickable_)
@@ -209,6 +212,7 @@ set_requestHandlers([
     safer(set_keyFSM(request.k || keyFSM))
     set_mapKeyTypes(request.t)
     set_mappedKeys(request.m)
+    request.h && updateKeyHintLabels(request.h)
     mappedKeys && safer(mappedKeys)
     set_confVersion(request.v)
     esc!(HandlerResult.Nothing) // so that passNextKey#normal refreshes nextKeys to the new keyFSM
@@ -330,7 +334,7 @@ export const focusAndRun = (cmd?: FgCmdAcrossFrames, options?: FgOptions, count?
    * https://cs.chromium.org/chromium/src/third_party/blink/renderer/core/dom/doc.cc?q=Document::open&l=3107
    */
   (failed || !isEnabled_) && hookOnWnd(HookAction.Install)
-  // the line below is always necessary: see https://github.com/philc/vimium/issues/2551#issuecomment-316113725
+  // the line below is always necessary: see the original project/issues/2551#issuecomment-316113725
   set_onWndFocus(oldOnWndFocus)
   oldOnWndFocus()
   if (isAlive_) {

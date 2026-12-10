@@ -1,0 +1,20 @@
+/* Surfcast - Kanagawa in-page theme (link hints, HUD, which-key).
+   Reference only: Surfcast Options has no Custom CSS field.
+   The matching Vomnibar token is "theme-kanagawa" (theme picker in Options). */
+/*!ui*/
+.LH{background:linear-gradient(rgba(31,31,40,.88),rgba(24,24,32,.90));border-color:rgba(220,215,186,.35);color:#dcd7ba}
+.D>.LH{background:linear-gradient(rgba(31,31,40,.92),rgba(24,24,32,.92));color:#dcd7ba}
+.MC{color:#e6c384}
+.MH{background:linear-gradient(rgba(126,156,216,.96),rgba(126,156,216,.88));border-color:rgba(126,156,216,.9);color:#1f1f28}
+.MH .MC{color:#3d4a6b}
+.IH{background:rgba(126,156,216,.16);border-color:rgba(126,156,216,.75)}
+.IHS{background:rgba(126,156,216,.38);border-color:#7e9cd8}
+.HUD{color:#dcd7ba}
+.HUD:after{background:rgba(24,24,32,.87);border-color:rgba(220,215,186,.20)}
+.HUD.D{color:#dcd7ba}
+.HUD.D:after{background:rgba(24,24,32,.90);border-color:rgba(220,215,186,.20)}
+.WK{background:rgba(24,24,32,.90);border-color:rgba(220,215,186,.18);color:#dcd7ba}
+.WKT{color:#7e9cd8}
+.WKK{background:rgba(220,215,186,.12);border-color:rgba(220,215,186,.22);color:#e6c384}
+.WKL{color:#dcd7ba}
+.WKF{color:rgba(220,215,186,.55)}

@@ -33,7 +33,7 @@ import {
 } from "./filter_tabs"
 import {
   copyWindowInfo, joinTabs, moveTabToNewWindow, moveTabToNextWindow, reloadTab, removeTab, toggleMuteTab,
-  togglePinTab, toggleTabUrl, reopenTab_, onSessionRestored_, toggleWindow
+  togglePinTab, toggleTabUrl, reopenTab_, onSessionRestored_, toggleWindow, toggleTabGroup
 } from "./tab_commands"
 import { ContentSettings_, FindModeHistory_, Marks_, TabRecency_ } from "./tools"
 import C = kBgCmd
@@ -51,7 +51,7 @@ set_cmdInfo_([
   /* kBgCmd.restoreTab      */ Info.NoTab, Info.ActiveTab, Info.NoTab, Info.NoTab, Info.ActiveTab,
   /* kBgCmd.togglePinTab    */ Info.NoTab, Info.CurShownTabsIfRepeat, Info.ActiveTab, Info.ActiveTab, Info.NoTab,
       Info.NoTab,
-  /* kBgCmd.closeDownloadBar*/ Info.NoTab, Info.NoTab, Info.NoTab, Info.NoTab
+  /* kBgCmd.closeDownloadBar*/ Info.NoTab, Info.NoTab, Info.NoTab, Info.NoTab, Info.ActiveTab
 ] satisfies {
   [K in keyof BgCmdOptions]: K extends keyof BgCmdInfoMap ? BgCmdInfoMap[K] : Info.NoTab
 })
@@ -770,7 +770,7 @@ set_bgC_([
     }
     try {
       browser_.runtime.sendMessage(targetID, get_cOptions<C.sendToExtension>().raw ? data : {
-        handler: "message", from: "Vimium C", count: cRepeat, keyCode: cKey, data
+        handler: "message", from: "Surfcast", count: cRepeat, keyCode: cKey, data
       }, (cb): void => {
         let err: any = runtimeError_()
         if (err) {
@@ -966,7 +966,8 @@ set_bgC_([
       }
     })
   },
-  _AsBgC<BgCmdNoTab<kBgCmd.toggleWindow>>(toggleWindow)
+  _AsBgC<BgCmdNoTab<kBgCmd.toggleWindow>>(toggleWindow),
+  /* kBgCmd.toggleTabGroup: */ _AsBgC<BgCmdActiveTab<kBgCmd.toggleTabGroup>>(toggleTabGroup)
 ])
 
 const complainNoBookmark = (text: string | false) => {

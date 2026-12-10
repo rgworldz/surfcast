@@ -32,7 +32,7 @@ export function set_contentCommands_ (_newCmds: typeof contentCommands_): void {
 export function set_hookOnWnd (_newHookOnWnd: typeof hookOnWnd): void { hookOnWnd = _newHookOnWnd }
 
 export const post_ = <k extends keyof FgReq>(request: FgReq[k] & Req.baseFg<k>): 1 | void => {
-  port_!.postMessage(request);
+  port_ && port_.postMessage(request);
 }
 
 export const send_  = <k extends keyof FgRes> (cmd: k, args: Req.fgWithRes<k>["a"]
@@ -60,7 +60,7 @@ export const safePost = <k extends keyof FgReq> (request: FgReq[k] & Req.baseFg<
     safeCall(runtimeConnect)
     injector ? timeout_((): void => { port_ || safeDestroy() }, 50) : port_ || safeDestroy()
   } else if (OnFirefox && injector) {
-    (requestHandlers[kBgReq.injectorRun] as VimiumInjectorTy["$m"])(InjectorTask.recheckLiving)
+    (requestHandlers[kBgReq.injectorRun] as SurfcastInjectorTy["$m"])(InjectorTask.recheckLiving)
   }
   try {
     port_ && post_(request)
@@ -75,6 +75,20 @@ export const safePost = <k extends keyof FgReq> (request: FgReq[k] & Req.baseFg<
   }
 }
 
+/* When this tab was opened before the extension was reloaded/updated, its content
+ * script is orphaned and chrome.* calls throw "Extension context invalidated".
+ * Reload the page once so a fresh content script injects, instead of leaving
+ * Surfcast silently broken in stale tabs until the user notices. The session flag
+ * (cleared on every successful connect) prevents a reload loop. */
+const reloadPageForInvalidContext_ = (): void => {
+  try {
+    if (sessionStorage.getItem("surfcast:ctx-invalidated")) { safeDestroy(); return }
+    sessionStorage.setItem("surfcast:ctx-invalidated", "1")
+  } catch { /* storage unavailable: fall through and still try reloading */ }
+  safeCall((): void => { location.reload() })
+  safeDestroy()
+}
+
 export const runtimeConnect = (function (this: void, extraFlags?: number): void {
   const api = OnChrome ? chrome : OnFirefox ? null as never : browser as typeof chrome,
   status = !fgCache ? PortType.initing + inherited_
@@ -85,7 +99,13 @@ export const runtimeConnect = (function (this: void, extraFlags?: number): void 
       | (confVersion << PortType.OFFSET_SETTINGS),
   data = { name: injector ? injector.$h(name) : OnEdge ? name + PortNameEnum.Delimiter + locHref() : "" + name },
   connect = (OnFirefox ? runtime_ff! : api.runtime).connect
-  port_ = (injector ? connect(injector.id, data) : connect(data)) as ContentNS.Port
+  try {
+    port_ = (injector ? connect(injector.id, data) : connect(data)) as ContentNS.Port
+  } catch { // "Extension context invalidated": this script predates an extension reload
+    reloadPageForInvalidContext_()
+    return
+  }
+  try { sessionStorage.removeItem("surfcast:ctx-invalidated") } catch { /* empty */ }
   port_.onDisconnect.addListener((): void => {
     port_ = null
     fgCache ? 0 : OnChrome && timeout_ === interval_ ? safeDestroy() : timeout_((): void => {
@@ -112,7 +132,7 @@ export const runFallbackKey = ((options: Req.FallbackOptions
   const fallback = !anotherTip ? options.$then : options.$else, context = options.$f
   if (fallback && isTY(fallback)) {
     if (!Build.NDEBUG) {
-      console.log("Vimium C: run another command %o for type & tip = %o", fallback, anotherTip)
+      console.log("Surfcast: run another command %o for type & tip = %o", fallback, anotherTip)
     }
     suppressTail_(wait || 60, 0)
     post_({

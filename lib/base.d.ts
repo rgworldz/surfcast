@@ -258,7 +258,7 @@ interface VApiTy extends Frames.BaseVApi {
       , options?: CmdOptions[kFgCmd.scroll]) => void | boolean | number | Promise<boolean | number> | null
 }
 
-declare var VimiumInjector: VimiumInjectorTy | undefined | null // eslint-disable-line no-var
+declare var SurfcastInjector: SurfcastInjectorTy | undefined | null // eslint-disable-line no-var
 
 declare const enum kContentCmd {
   _fake = 0,
@@ -284,8 +284,8 @@ type ValidIntervalID = 0 | 42 | "44"
 declare const enum kTY { str = 0, obj = 1, func = 2, num = 3 }
 
 interface KnownDataset {
-  vimium: string // secret of extend click; or prefix and suffix in the Find HUD
-  vimiumHints: "ordinal" | string // order of link hints in filter-hint mode
+  surfcast: string // secret of extend click; or prefix and suffix in the Find HUD
+  surfcastHints: "ordinal" | string // order of link hints in filter-hint mode
   local: string // on the signal element of Marks
   jsarwt?: "1" // google search results (2021-12-24)
   s: string // used by help dialog

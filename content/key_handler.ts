@@ -49,11 +49,24 @@ set_esc(function<T extends Exclude<HandlerResult, HandlerResult.ExitNormalMode>>
  * background (which validates/conflicts/saves it). Also armed synchronously from the FSM when
  * `<space>gA` completes, so a fast next keypress cannot race the background round-trip.
  */
-export function armKeyCapture_ (): void {
+let captureBox_: HTMLDivElement | null = null
+let captureOldEsc_: typeof esc | null = null
+export function armKeyCapture_ (options?: { cancel?: boolean }): void {
+  if (captureBox_) {
+    if (!options?.cancel) { return }
+    set_esc(captureOldEsc_!)
+    removeHandler_(kHandler.passNextKey)
+    removeEl_s(captureBox_)
+    captureBox_ = captureOldEsc_ = null
+    hudHide()
+    return
+  }
+  if (options?.cancel) { return }
   removeHandler_(kHandler.passNextKey)
   onPassKey ? onPassKey() : esc!(HandlerResult.ExitNormalMode)
   const oldEsc = esc!
-  const box = createElement_("div")
+  captureOldEsc_ = oldEsc
+  const box = captureBox_ = createElement_("div")
   setClassName_s(box, "R WK" + fgCache.d)
   const title = createElement_("div")
   setClassName_s(title, "WKT")
@@ -79,7 +92,10 @@ export function armKeyCapture_ (): void {
     const isToken = key.length === 1 && key !== " " || key.startsWith("<") && key.endsWith(">") && !key.slice(1, -1).includes("<")
     if (key !== "<esc>" && !isToken) { return HandlerResult.Prevent }
     post_({ H: kFgReq.key, k: key === "<esc>" ? "" : key, l: event.i, e: getElDesc_(raw_insert_lock) })
-    esc!(HandlerResult.ExitNormalMode)
+    // Stay armed (box stays up) after posting a candidate key: the background either disarms us
+    // (saved / no site) via a captureKey {cancel:true} fg command, or leaves us armed on conflict
+    // so the user can simply press another key. Only Esc (posted as "") disarms locally here.
+    if (key === "<esc>") { esc!(HandlerResult.ExitNormalMode) }
     return HandlerResult.Prevent
   })
   set_esc((i: HandlerResult): HandlerResult => {
@@ -87,6 +103,7 @@ export function armKeyCapture_ (): void {
       removeHandler_(kHandler.passNextKey)
       set_esc(oldEsc)
       removeEl_s(box)
+      captureBox_ = captureOldEsc_ = null
       hudHide()
       return oldEsc(HandlerResult.Prevent)
     }

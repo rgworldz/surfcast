@@ -440,24 +440,35 @@ set_reqH_([
           return
         }
         const origin = await pendingShortcut.originPromise
+        // Content stays armed after posting a candidate key; only disarm it when capture is over
+        // (saved / no site). On conflict/invalid it remains armed so another key can be pressed.
+        const disarm = (): void => { port && portSendFgCmd(port, kFgCmd.captureKey, true, { cancel: true }, 1) }
         if (!origin) {
           showHUDEx(port, "noSiteForShortcut", 1, [])
+          disarm()
         } else if (key.includes(" ") && key !== "<space>" || key.includes('"') || key.includes("\n")
             || !(key.length === 1 || key.startsWith("<") && key.endsWith(">"))) {
           showHUDEx(port, "shortcutInvalid", 1, [key])
+          set_pendingSiteShortcut_(pendingShortcut)
         } else {
+          // Reject only conflicts with the user's own mappings (from keyMappings text); a key that is
+          // merely a built-in default (e.g. `x` = close tab) is overwritten by the saved line, since
+          // user mappings take precedence over built-ins when the registry is populated.
           let conflict: string | null = null
-          keyToCommandMap_.forEach((_item, seq): void => {
-            if (!conflict && (seq === key || seq.startsWith(key) || key.startsWith(seq))) { conflict = seq }
-          })
+          for (const line of (settingsCache_.keyMappings || "").split("\n")) {
+            const m = (<RegExpOne> /^map!?\s+(\S+)\s/).exec(line)
+            if (m && (m[1] === key || m[1].startsWith(key) || key.startsWith(m[1]))) { conflict = m[1]; break }
+          }
           if (conflict) {
             showHUDEx(port, "shortcutConflict", 1, [key, conflict])
+            set_pendingSiteShortcut_(pendingShortcut)
           } else {
             const cur = settingsCache_.keyMappings || ""
             const line = `map ${key} Vomnibar.activateTabSelection keyword="${origin}"`
             try {
               settings_.set_("keyMappings", !cur || cur.endsWith("\n") ? cur + line + "\n" : cur + "\n" + line + "\n")
               showHUDEx(port, "shortcutSaved", 0, [key, origin])
+              disarm()
             } catch {
               showHUD("Failed to save shortcut")
             }

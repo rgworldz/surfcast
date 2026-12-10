@@ -667,5 +667,5 @@ set_contentCommands_([
     }
   },
   /* kFgCmd.goToMark: */ goToMark_,
-  /* kFgCmd.captureKey: */ (): void => { armKeyCapture_() }
+  /* kFgCmd.captureKey: */ (options: CmdOptions[kFgCmd.captureKey]): void => { armKeyCapture_(options) }
 ])

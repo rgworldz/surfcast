@@ -7,11 +7,12 @@ import {
   replaceOrSuppressMost_, removeHandler_, isRepeated_, consumeKey_mac, MODIFIER
 } from "../lib/keyboard_utils"
 import {
-  deepActiveEl_unsafe_, getSelection_, ElementProto_not_ff, getElDesc_, blur_unsafe, getEventPath
+  deepActiveEl_unsafe_, getSelection_, ElementProto_not_ff, getElDesc_, blur_unsafe, getEventPath,
+  createElement_, setClassName_s, appendNode_s, removeEl_s
 } from "../lib/dom_utils"
 import { wndSize_ } from "../lib/rect"
 import { post_, runtimeConnect, runtime_port } from "./port"
-import { doExitOnClick_, removeSelection, toExitOnClick_ } from "./dom_ui"
+import { doExitOnClick_, removeSelection, toExitOnClick_, addUIElement } from "./dom_ui"
 import {
   exitInsertMode, focusUpper, insert_global_, insert_Lock_, findNewEditable, passAsNormal, raw_insert_lock,
   setupSuppress, suppressType, readonlyFocused_,
@@ -42,6 +43,57 @@ let onPassKey: ((this: void, event?: KeyboardEvent | 0) => void) | null | undefi
 set_esc(function<T extends Exclude<HandlerResult, HandlerResult.ExitNormalMode>> (i: T): T {
   currentKeys = ""; nextKeys = null; curKeyTimestamp = 0; hideWhichKey?.(); return i
 })
+
+/**
+ * Arm single-key capture for addSiteTabShortcut: show a prompt box and post the next keypress to the
+ * background (which validates/conflicts/saves it). Also armed synchronously from the FSM when
+ * `<space>gA` completes, so a fast next keypress cannot race the background round-trip.
+ */
+export function armKeyCapture_ (): void {
+  removeHandler_(kHandler.passNextKey)
+  onPassKey ? onPassKey() : esc!(HandlerResult.ExitNormalMode)
+  const oldEsc = esc!
+  const box = createElement_("div")
+  setClassName_s(box, "R WK" + fgCache.d)
+  const title = createElement_("div")
+  setClassName_s(title, "WKT")
+  appendNode_s(title, new Text("Add shortcut"))
+  appendNode_s(box, title)
+  const row = createElement_("div")
+  setClassName_s(row, "WKR")
+  const chip = createElement_("span")
+  setClassName_s(chip, "WKK")
+  appendNode_s(chip, new Text("?"))
+  appendNode_s(row, chip)
+  const text = createElement_("span")
+  setClassName_s(text, "WKL")
+  appendNode_s(text, new Text("Press a key for this site's tabs · Esc cancels"))
+  appendNode_s(row, text)
+  appendNode_s(box, row)
+  addUIElement(box, AdjustType.DEFAULT)
+  replaceOrSuppressMost_(kHandler.passNextKey, (event): HandlerResult => {
+    const rawKey = getMappedKey(event, kModeId.Plain)
+    const key = rawKey.length > 1 ? `<${rawKey}>` : rawKey
+    // esc_() replays the triggering event (e.g. the final `A` of `<space>gA`) to this handler with the
+    // FSM's accumulated sequence as the token; only accept a clean single-key token, stay armed otherwise.
+    const isToken = key.length === 1 && key !== " " || key.startsWith("<") && key.endsWith(">") && !key.slice(1, -1).includes("<")
+    if (key !== "<esc>" && !isToken) { return HandlerResult.Prevent }
+    post_({ H: kFgReq.key, k: key === "<esc>" ? "" : key, l: event.i, e: getElDesc_(raw_insert_lock) })
+    esc!(HandlerResult.ExitNormalMode)
+    return HandlerResult.Prevent
+  })
+  set_esc((i: HandlerResult): HandlerResult => {
+    if (i === HandlerResult.ExitNormalMode) {
+      removeHandler_(kHandler.passNextKey)
+      set_esc(oldEsc)
+      removeEl_s(box)
+      hudHide()
+      return oldEsc(HandlerResult.Prevent)
+    }
+    return i
+  })
+  esc!(HandlerResult.Nothing)
+}
 
 export {
   passKeys, keyFSM, mappedKeys, mapKeyTypes, currentKeys, isWaitingAccessKey, isCmdTriggered, anyClickHandler,
@@ -133,6 +185,9 @@ export const checkKey = ((event: HandlerNS.Event, key: string
   currentKeys += key2.length > 1 ? key2 = `<${key2}>` : key2
   let result = HandlerResult.Prevent
   if (j === KeyAction.cmd) {
+    // Arm addSiteTabShortcut capture synchronously (microtask: still before any next keydown dispatches),
+    // instead of waiting for the background round-trip through the bg command + captureKey fg command.
+    if (currentKeys === "<space>gA") { queueMicrotask(armKeyCapture_) }
     if (Build.NDEBUG && Build.Mangle || Build.MV3) {
       prevent_(event.e)
       runtime_port || runtimeConnect()

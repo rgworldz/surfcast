@@ -9,7 +9,7 @@ import {
   querySelector_unsafe_, DAC, removeEl_s, appendNode_s, setClassName_s, INP, contains_s, toggleClass_s, modifySel,
   focus_, testMatch, docHasFocus_, deepActiveEl_unsafe_, getEditableType_, textOffset_, fullscreenEl_unsafe_, IsAInB_,
   inputSelRange, dispatchAsync_, isSafeEl_, activeEl_unsafe_, isIFrameElement, elFromPoint_, isStyleVisible_, kDispatch,
-  MayWoPopover, withoutPopover_, getElDesc_,
+  MayWoPopover, withoutPopover_,
 } from "../lib/dom_utils"
 import {
   replaceOrSuppressMost_, removeHandler_, getMappedKey, prevent_, isEscape_, keybody_, DEL, BSP, ENTER, handler_stack,
@@ -28,7 +28,7 @@ import {
   adjustUI, focusIframeContentWnd_, usePopover_
 } from "./dom_ui"
 import { hudHide, hudShow, hudTip, hud_text } from "./hud"
-import { onPassKey, set_onPassKey, passKeys, set_nextKeys, keyFSM, onEscDown } from "./key_handler"
+import { onPassKey, set_onPassKey, passKeys, set_nextKeys, keyFSM, onEscDown, armKeyCapture_ } from "./key_handler"
 import {
   InputHintItem, activate as linkActivate, clear as linkClear, kSafeAllSelector, findAnElement_
 } from "./link_hints"
@@ -667,49 +667,5 @@ set_contentCommands_([
     }
   },
   /* kFgCmd.goToMark: */ goToMark_,
-  /* kFgCmd.captureKey: */ (): void => {
-    removeHandler_(kHandler.passNextKey)
-    onPassKey ? onPassKey() : esc!(HandlerResult.ExitNormalMode)
-    const oldEsc = esc!
-    const box = createElement_("div")
-    setClassName_s(box, "R WK" + fgCache.d)
-    const title = createElement_("div")
-    setClassName_s(title, "WKT")
-    appendNode_s(title, new Text("Add shortcut"))
-    appendNode_s(box, title)
-    const row = createElement_("div")
-    setClassName_s(row, "WKR")
-    const chip = createElement_("span")
-    setClassName_s(chip, "WKK")
-    appendNode_s(chip, new Text("?"))
-    appendNode_s(row, chip)
-    const text = createElement_("span")
-    setClassName_s(text, "WKL")
-    appendNode_s(text, new Text("Press a key for this site's tabs · Esc cancels"))
-    appendNode_s(row, text)
-    appendNode_s(box, row)
-    addUIElement(box, AdjustType.DEFAULT)
-    replaceOrSuppressMost_(kHandler.passNextKey, (event): HandlerResult => {
-      const rawKey = getMappedKey(event, kModeId.Plain)
-      const key = rawKey.length > 1 ? `<${rawKey}>` : rawKey
-      // esc_() replays the triggering event (e.g. the final `A` of `<space>gA`) to this handler with the
-      // FSM's accumulated sequence as the token; only accept a clean single-key token, stay armed otherwise.
-      const isToken = key.length === 1 && key !== " " || key.startsWith("<") && key.endsWith(">") && !key.slice(1, -1).includes("<")
-      if (key !== "<esc>" && !isToken) { return HandlerResult.Prevent }
-      post_({ H: kFgReq.key, k: key === "<esc>" ? "" : key, l: event.i, e: getElDesc_(raw_insert_lock) })
-      esc!(HandlerResult.ExitNormalMode)
-      return HandlerResult.Prevent
-    })
-    set_esc((i: HandlerResult): HandlerResult => {
-      if (i === HandlerResult.Prevent || i === HandlerResult.ExitNormalMode) {
-        removeHandler_(kHandler.passNextKey)
-        set_esc(oldEsc)
-        removeEl_s(box)
-        hudHide()
-        return oldEsc(HandlerResult.Prevent)
-      }
-      return i
-    })
-    esc!(HandlerResult.Nothing)
-  }
+  /* kFgCmd.captureKey: */ (): void => { armKeyCapture_() }
 ])

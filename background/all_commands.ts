@@ -9,6 +9,7 @@ import {
   selectTab, getCurWnd, getCurTab, getCurShownTabs_, browserSessions_, browser_, selectWndIfNeed, removeTabsOrFailSoon_,
   getGroupId, isRefusingIncognito_, Q_, Qs_, isNotHidden_, selectIndexFrom
 } from "./browser"
+import { MatchCacheManager_, MatchCacheType } from "./completion_utils"
 import { createSearchUrl_ } from "./normalize_urls"
 import { parseSearchUrl_ } from "./parse_urls"
 import * as settings_ from "./settings"
@@ -970,32 +971,26 @@ set_bgC_([
   _AsBgC<BgCmdNoTab<kBgCmd.toggleWindow>>(toggleWindow),
   /* kBgCmd.toggleTabGroup: */ _AsBgC<BgCmdActiveTab<kBgCmd.toggleTabGroup>>(toggleTabGroup),
   /* kBgCmd.clearHistory: */ (resolve): void | kBgCmd.clearHistory => {
-    const done = (): void => {
-      showHUDEx(cPort, "historyCleared", 0, [])
-      resolve(1)
-    }
-    // Chromium MV3 has no history.removeAll (verified on Chromium 159: only legacy deleteAll/deleteRange),
-    // and Firefox has neither: prefer removeAll, then deleteAll, then deleteRange, then per-url deletion.
-    // (The per-url loop over a large history is what wedged the browser before: never iterate the live cache.)
-    const hist = browser_.history as typeof chrome.history & {
-      removeAll?: (callback?: () => void) => unknown
-      deleteAll?: (callback?: () => void) => unknown
-      deleteRange?: (range: { startTime: number, endTime: number }, callback?: () => void) => unknown
-    }
-    if (typeof hist.removeAll === "function") {
-      hist.removeAll(done)
-    } else if (typeof hist.deleteAll === "function") {
-      hist.deleteAll(done)
-    } else if (typeof hist.deleteRange === "function") {
-      hist.deleteRange({ startTime: 0, endTime: Date.now() }, done)
-    } else {
-      const items = historyCache_.history_ ? [...historyCache_.history_] : []
-      if (!items.length) { done(); return }
-      let pending = items.length
-      for (const i of items) {
-        browser_.history.deleteUrl({ url: i.u }, (): void => { --pending || done() })
+    // Bulk deletion (history.removeAll/deleteAll/deleteRange) wedges Helium's modified history backend,
+    // and an unbatched per-url loop over the live cache freezes the browser too. So: snapshot the cached
+    // urls, clear Surfcast's own history caches immediately, then delete in small yielded batches via
+    // deleteUrl (the same API per-item removal from the Vomnibar already uses).
+    const cached = historyCache_.history_
+    const urls = cached ? cached.map(i => i.u) : []
+    historyCache_.history_ = []
+    historyCache_.domains_ = new Map()
+    MatchCacheManager_.clear_(MatchCacheType.kHistory)
+    showHUDEx(cPort, "historyCleared", 0, [])
+    resolve(1)
+    let ind = 0
+    const batch = (): void => {
+      const end = Math.min(ind + 25, urls.length)
+      for (; ind < end; ind++) {
+        try { browser_.history.deleteUrl({ url: urls[ind] }) } catch { /* best-effort background deletion */ }
       }
+      if (ind < urls.length) { setTimeout(batch, 0) }
     }
+    if (urls.length) { setTimeout(batch, 0) }
   }
 ])
 

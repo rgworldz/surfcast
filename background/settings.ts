@@ -8,7 +8,7 @@ import { asyncIter_, nextTick_, safeObj_, nextConfUpdate } from "./utils"
 import { browser_, normalizeExtOrigin_, Qs_ } from "./browser"
 import { convertToUrl_, reformatURL_ } from "./normalize_urls"
 import { parseSearchEngines_ } from "./parse_urls"
-import { asyncIterFrames_ } from "./ports"
+import { asyncIterFrames_, postSafe_ } from "./ports"
 import SettingsWithDefaults = SettingsNS.SettingsWithDefaults
 
 type SettingsUpdateMsg = {
@@ -178,7 +178,7 @@ const _BroadcastSettingsUpdates = <K extends keyof BgReq> (
         , (frames: Frames.Frames): void => {
       needConfVer && ((request as Req.bg<kBgReq.keyFSM | kBgReq.settingsUpdate>).v = contentConfVer_)
       for (const port of frames.ports_) {
-        port.postMessage(request as Req.baseBg<K> as Req.bg<K>)
+        postSafe_(port, request as Req.baseBg<K> as Req.bg<K>)
       }
     })
 }

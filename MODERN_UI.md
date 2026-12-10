@@ -196,9 +196,9 @@ python3 -m http.server 8000
 #(i) the page has Light/Dark toggle buttons for the Vomnibar mock.
 ```
 
-## Tested in Helium
+## Tested in Chromium browsers
 
-Surfcast was deployed and tested in Helium (Chromium 158, headless, fresh
+Surfcast was deployed and tested in Chromium-based browsers (headless, fresh
 profiles) via `--load-extension`: the service worker + offscreen page start,
 Options opens as “Surfcast”, pressing `f` shows link hints,
 and pressing `o` opens the glass Vomnibar.
@@ -207,27 +207,33 @@ One deployment gotcha: `manifest.json` contains the upstream `key`, which
 pins the extension ID to the official Surfcast Web Store ID
 (`hfjbmagddngcpeloejdejnfgbamkjaeg`). If official Surfcast is already
 installed in the target profile, that ID collides. For a personal build that
-should coexist as its own extension, use the prepared `dist-helium/` copy
-(same build with `key`/`update_url` removed; it loads with its own ID,
-currently `bkpnohnlhbgankmpapennfigeomldddg` from that path):
+should coexist as its own extension, use the prepared `dist-chrome/` copy
+(production build with `key`/`update_url` removed; it loads with its own ID,
+currently `kmfdpkfblmciffgngodabbnffihimkcg` from that path — note the ID is
+derived from the absolute path, so moving the folder changes it and resets
+extension storage):
 
 ```sh
-npm run debug
-rm -rf dist-helium && cp -R dist dist-helium
+rm -rf dist .build && npm run rebuild   # production/minified (~1.0MB vs 2.3MB debug)
+rm -rf dist-chrome && cp -R dist dist-chrome
+rm -rf dist-chrome/.build dist-chrome/MODERN_UI.md dist-chrome/.snapshot.sh
 python3 - <<'PY'
 import json
-p = 'dist-helium/manifest.json'; m = json.load(open(p))
+p = 'dist-chrome/manifest.json'; m = json.load(open(p))
 for k in ('key', 'update_url'): m.pop(k, None)
-# Helium rejects chrome:// schemes in optional host permissions
+# Some Chromium browsers reject chrome:// schemes in optional host permissions
 for f in ('optional_host_permissions', 'optional_permissions'):
-    if m.get(f): m[f] = [x for x in m[f] if not x.startswith('chrome://')] or m.pop(f, None)
+    if m.get(f):
+        kept = [x for x in m[f] if not x.startswith('chrome://') and x != 'downloads.shelf']
+        if kept: m[f] = kept
+        else: del m[f]
 json.dump(m, open(p, 'w'), indent=2)
 PY
-# Helium/Chrome -> chrome://extensions (or helium://extensions) -> Developer mode
-# -> Load unpacked -> select dist-helium/   (disable official Surfcast first,
+# Browser -> chrome://extensions -> Developer mode
+# -> Load unpacked -> select dist-chrome/   (disable official Surfcast first,
 #    or both content scripts will fight on every page)
-# After replacing dist-helium/ files, click "Reload" on the Surfcast card in
-# helium://extensions and reload already-open tabs: unpacked extensions cache
+# After replacing dist-chrome/ files, click "Reload" on the Surfcast card in
+# chrome://extensions and reload already-open tabs: unpacked extensions cache
 # their manifest/content scripts, so stale tabs otherwise mix old and new files.
 ```
 

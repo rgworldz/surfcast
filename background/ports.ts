@@ -31,6 +31,13 @@ let innerKeepAliveTick_ = 0
 
 export const resetInnerKeepAliveTick_ = (): void => { innerKeepAliveTick_ = 0 }
 
+/** MV3 Port.postMessage returns a promise that rejects when the page is frozen in back/forward cache;
+ * swallow it so it does not surface as an unchecked runtime.lastError in the Errors page. */
+export const postSafe_ = (port: Port, req: unknown): void => {
+  const ret = (port.postMessage as (m: unknown) => unknown)(req) as Promise<void> | undefined
+  ret?.catch(() => {})
+}
+
 const onMessage = <K extends keyof FgReq, T extends keyof FgRes> (request: Req.fg<K> | Req.fgWithRes<T>
     , port: Frames.Port): void => {
   type ReqK = keyof FgReq
@@ -49,7 +56,7 @@ const onMessage = <K extends keyof FgReq, T extends keyof FgRes> (request: Req.f
         [T2 in ResK]: <T3 extends ResK>(req: Req.fgWithRes<T3>["a"], port: Port, msgId: number) => FgRes[T3] | Port
       })[(request as Req.fgWithRes<T>).c]((request as Req.fgWithRes<T>).a, port, (request as Req.fgWithRes<T>).i)
     ret !== port &&
-    port.postMessage<2>({ N: kBgReq.msg, m: (request as Req.fgWithRes<T>).i, r: ret as FgRes[T] })
+    postSafe_(port, { N: kBgReq.msg, m: (request as Req.fgWithRes<T>).i, r: ret as FgRes[T] })
   }
 }
 
@@ -57,12 +64,19 @@ export const sendResponse = <T extends keyof FgRes> (port: Port, msgId: number, 
   const frames = getFrames_(port)
   if (frames && frames.ports_.includes(port)) { // for less exceptions
     try {
-      port.postMessage<2>({ N: kBgReq.msg, m: msgId, r: response })
+      postSafe_(port, { N: kBgReq.msg, m: msgId, r: response })
     } catch {}
   }
 }
 
 export const OnConnect = (port: Frames.Port, type: PortType): void => {
+  // Catch MV3 Port.postMessage promise rejections (e.g. page frozen in back/forward cache) at every call site.
+  const _origPost = port.postMessage.bind(port) as (m: unknown) => unknown
+  port.postMessage = ((msg: unknown) => {
+    const ret = _origPost(msg) as Promise<void> | undefined
+    ret?.catch(() => {})
+    return ret
+  }) as never
   if (type & PortType.selfPages) {
     /*#__NOINLINE__*/ _onPageConnect(port, type)
     return
@@ -464,7 +478,7 @@ export const isNotVomnibarPage = (port: Frames.Port, noLog: boolean): boolean =>
 export const safePost = <K extends keyof FullBgReq>(port: Port, req: Req.bg<K>): BOOL => {
   try {
     const released = port.s.flags_ & Frames.Flags.ResReleased
-    !released ? port.postMessage(req) : Build.NDEBUG && Build.Mangle ? 0 : _debugReleasedPort.call(port, req)
+    !released ? postSafe_(port, req) : Build.NDEBUG && Build.Mangle ? 0 : _debugReleasedPort.call(port, req)
     return released ? 0 : 1
   } catch { return 0 }
 }
@@ -789,15 +803,15 @@ const _recoverStates = (frames: Frames.Frames | undefined, port: Port, type: Por
     if (flag & Frames.Flags.HadIFrames || port.s.frameId_) { refreshPorts_(frames, 0) }
   }
   if (flag & Frames.Flags.SettingsUpdated) {
-    port.postMessage({ N: kBgReq.settingsUpdate, d: contentPayload_, v: contentConfVer_ })
+    postSafe_(port, { N: kBgReq.settingsUpdate, d: contentPayload_, v: contentConfVer_ })
   }
   if (flag & Frames.Flags.KeyMappingsUpdated) {
-    port.postMessage({ N: kBgReq.keyFSM, m: mappedKeyRegistry_, t: mappedKeyTypes_
+    postSafe_(port, { N: kBgReq.keyFSM, m: mappedKeyRegistry_, t: mappedKeyTypes_
         , k: flag & Frames.Flags.KeyFSMUpdated ? keyFSM_ : null, h: keyHintLabels_, v: contentConfVer_ })
   }
   if (flag & Frames.Flags.CssUpdated && port.s.flags_ & Frames.Flags.hasCSS) {
     (port.s.flags_ satisfies Frames.Flags) |= Frames.Flags.hasFindCSS
-    port.postMessage({ N: kBgReq.showHUD, H: innerCSS_, f: OnChrome ? getFindCSS_cr_!(port.s) : findCSS_ })
+    postSafe_(port, { N: kBgReq.showHUD, H: innerCSS_, f: OnChrome ? getFindCSS_cr_!(port.s) : findCSS_ })
   }
 }
 

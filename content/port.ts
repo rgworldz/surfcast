@@ -32,7 +32,12 @@ export function set_contentCommands_ (_newCmds: typeof contentCommands_): void {
 export function set_hookOnWnd (_newHookOnWnd: typeof hookOnWnd): void { hookOnWnd = _newHookOnWnd }
 
 export const post_ = <k extends keyof FgReq>(request: FgReq[k] & Req.baseFg<k>): 1 | void => {
-  port_ && port_.postMessage(request);
+  if (port_) {
+    // MV3 Port.postMessage returns a promise that rejects when this page is frozen in
+    // back/forward cache; swallow it so it does not surface as an unchecked runtime.lastError.
+    const ret = port_.postMessage(request) as unknown as Promise<void> | undefined
+    ret?.catch(() => {})
+  }
 }
 
 export const send_  = <k extends keyof FgRes> (cmd: k, args: Req.fgWithRes<k>["a"]
@@ -106,6 +111,13 @@ export const runtimeConnect = (function (this: void, extraFlags?: number): void 
     return
   }
   try { sessionStorage.removeItem("surfcast:ctx-invalidated") } catch { /* empty */ }
+  // Catch MV3 Port.postMessage promise rejections (e.g. this page frozen in back/forward cache).
+  const _origPost = port_.postMessage.bind(port_) as (m: unknown) => unknown
+  port_.postMessage = ((msg: unknown) => {
+    const ret = _origPost(msg) as Promise<void> | undefined
+    ret?.catch(() => {})
+    return ret
+  }) as never
   port_.onDisconnect.addListener((): void => {
     port_ = null
     fgCache ? 0 : OnChrome && timeout_ === interval_ ? safeDestroy() : timeout_((): void => {

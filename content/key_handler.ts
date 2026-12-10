@@ -47,17 +47,27 @@ set_esc(function<T extends Exclude<HandlerResult, HandlerResult.ExitNormalMode>>
 /**
  * Arm single-key capture for addSiteTabShortcut: show a prompt box and post the next keypress to the
  * background (which validates/conflicts/saves it). Also armed synchronously from the FSM when
- * `<space>gA` completes, so a fast next keypress cannot race the background round-trip.
+ * `<space>vA` completes, so a fast next keypress cannot race the background round-trip.
  */
 let captureBox_: HTMLDivElement | null = null
+let captureErr_: HTMLDivElement | null = null
 let captureOldEsc_: typeof esc | null = null
-export function armKeyCapture_ (options?: { cancel?: boolean }): void {
+const setCaptureErr_ = (text: string): void => {
+  if (captureErr_) {
+    captureErr_.textContent = text
+    captureErr_.style.display = text ? "" : "none"
+  }
+}
+export function armKeyCapture_ (options?: { cancel?: boolean; t?: string }): void {
   if (captureBox_) {
-    if (!options?.cancel) { return }
+    if (!options?.cancel) {
+      options?.t && setCaptureErr_(options.t)
+      return
+    }
     set_esc(captureOldEsc_!)
     removeHandler_(kHandler.passNextKey)
     removeEl_s(captureBox_)
-    captureBox_ = captureOldEsc_ = null
+    captureBox_ = captureErr_ = captureOldEsc_ = null
     hudHide()
     return
   }
@@ -80,22 +90,54 @@ export function armKeyCapture_ (options?: { cancel?: boolean }): void {
   appendNode_s(row, chip)
   const text = createElement_("span")
   setClassName_s(text, "WKL")
-  appendNode_s(text, new Text("Press a key for this site's tabs · Esc cancels"))
+  appendNode_s(text, new Text("Type a name (e.g. gh) + Enter · Esc cancels"))
   appendNode_s(row, text)
   appendNode_s(box, row)
+  const err = captureErr_ = createElement_("div")
+  setClassName_s(err, "BH WKF")
+  err.style.display = "none"
+  appendNode_s(box, err)
   addUIElement(box, AdjustType.DEFAULT)
+  let buf = ""
   replaceOrSuppressMost_(kHandler.passNextKey, (event): HandlerResult => {
     const rawKey = getMappedKey(event, kModeId.Plain)
     const key = rawKey.length > 1 ? `<${rawKey}>` : rawKey
-    // esc_() replays the triggering event (e.g. the final `A` of `<space>gA`) to this handler with the
-    // FSM's accumulated sequence as the token; only accept a clean single-key token, stay armed otherwise.
-    const isToken = key.length === 1 && key !== " " || key.startsWith("<") && key.endsWith(">") && !key.slice(1, -1).includes("<")
-    if (key !== "<esc>" && !isToken) { return HandlerResult.Prevent }
-    post_({ H: kFgReq.key, k: key === "<esc>" ? "" : key, l: event.i, e: getElDesc_(raw_insert_lock) })
-    // Stay armed (box stays up) after posting a candidate key: the background either disarms us
+    // esc_() replays the triggering event (e.g. the final `A` of `<space>vA`) to this handler with the
+    // FSM's accumulated sequence as the token; ignore anything that is not a clean keypress.
+    if (key === "<esc>") {
+      post_({ H: kFgReq.key, k: "", l: event.i, e: getElDesc_(raw_insert_lock) })
+      esc!(HandlerResult.ExitNormalMode)
+      return HandlerResult.Prevent
+    }
+    if (key === "<enter>") {
+      setCaptureErr_("")
+      if (buf) {
+        post_({ H: kFgReq.key, k: buf, l: event.i, e: getElDesc_(raw_insert_lock) })
+        buf = ""
+        chip.textContent = "?"
+      }
+      return HandlerResult.Prevent
+    }
+    if (key === "<backspace>") {
+      setCaptureErr_("")
+      buf = buf.slice(0, -1)
+      chip.textContent = buf || "?"
+      return HandlerResult.Prevent
+    }
+    if (rawKey.length === 1 && rawKey !== " ") {
+      setCaptureErr_("")
+      buf += rawKey
+      chip.textContent = buf
+      return HandlerResult.Prevent
+    }
+    // Legacy: a single special-key token (e.g. <f1>) with an empty buffer posts immediately.
+    // Stay armed (box stays up) after posting: the background either disarms us
     // (saved / no site) via a captureKey {cancel:true} fg command, or leaves us armed on conflict
     // so the user can simply press another key. Only Esc (posted as "") disarms locally here.
-    if (key === "<esc>") { esc!(HandlerResult.ExitNormalMode) }
+    const isToken = key.startsWith("<") && key.endsWith(">") && !key.slice(1, -1).includes("<")
+    if (isToken && !buf) {
+      post_({ H: kFgReq.key, k: key, l: event.i, e: getElDesc_(raw_insert_lock) })
+    }
     return HandlerResult.Prevent
   })
   set_esc((i: HandlerResult): HandlerResult => {
@@ -103,7 +145,7 @@ export function armKeyCapture_ (options?: { cancel?: boolean }): void {
       removeHandler_(kHandler.passNextKey)
       set_esc(oldEsc)
       removeEl_s(box)
-      captureBox_ = captureOldEsc_ = null
+      captureBox_ = captureErr_ = captureOldEsc_ = null
       hudHide()
       return oldEsc(HandlerResult.Prevent)
     }
@@ -204,7 +246,7 @@ export const checkKey = ((event: HandlerNS.Event, key: string
   if (j === KeyAction.cmd) {
     // Arm addSiteTabShortcut capture synchronously (microtask: still before any next keydown dispatches),
     // instead of waiting for the background round-trip through the bg command + captureKey fg command.
-    if (currentKeys === "<space>gA") { queueMicrotask(armKeyCapture_) }
+    if (currentKeys === "<space>vA") { queueMicrotask(armKeyCapture_) }
     if (Build.NDEBUG && Build.Mangle || Build.MV3) {
       prevent_(event.e)
       runtime_port || runtimeConnect()
@@ -337,7 +379,7 @@ export const onKeydown = (event: KeyboardEventToPrevent): void => {
               || event.key) && event.key!.length === 1 ? kChar.INVALID : ""
     if (insert_global_ ? insert_global_.k ? keyStr === insert_global_.k : isEscape_(keyStr)
         : !keyStr ? HandlerResult.Nothing : keyStr.length < 2 ? esc!(HandlerResult.Nothing)
-        : (action = checkKey(eventWrapper, keyStr, 1)) > HandlerResult.MaxNotEsc
+        : (action = checkKey(eventWrapper, keyStr, 1)) > HandlerResult.MaxNotEsc && isEscape_(keyStr)
     ) {
       OnChrome && checkAccessKey_cr(eventWrapper) // even if nothing will be done or `passEsc` matches
       if (!insert_global_ && (raw_insert_lock && raw_insert_lock === doc.body || !isTop && wndSize_() < 5)) {

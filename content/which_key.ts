@@ -23,7 +23,7 @@ export function updateKeyHintLabels (_newLabels: SafeDict<string> | null): void 
 }
 
 const groupLabels_: { [key: string]: string } = {
-  "<space>g": "Go to tab",
+  "<space>v": "Go to tab",
   "<space>t": "Tabs",
   "g": "Go to…",
 }

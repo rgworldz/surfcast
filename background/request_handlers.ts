@@ -19,7 +19,7 @@ import {
 } from "./ports"
 import { exclusionListening_, getExcluded_ } from "./exclusions"
 import { setMediaState_ } from "./ui_css"
-import { contentI18n_, extTrans_, i18nReadyExt_, loadContentI18n_, transPart_, trans_ } from "./i18n"
+import { contentI18n_, extTrans_, i18nReadyExt_, loadContentI18n_, transEx_, transPart_, trans_ } from "./i18n"
 import { keyRe_, makeCommand_ } from "./key_mappings"
 import {
   sendFgCmd, replaceCmdOptions, onConfirmResponse, executeCommand, portSendFgCmd, executeExternalCmd, runNextCmdBy,
@@ -443,17 +443,24 @@ set_reqH_([
         // Content stays armed after posting a candidate key; only disarm it when capture is over
         // (saved / no site). On conflict/invalid it remains armed so another key can be pressed.
         const disarm = (): void => { port && portSendFgCmd(port, kFgCmd.captureKey, true, { cancel: true }, 1) }
+        // Mirror the message into the capture box itself: the HUD auto-hides after 1-2s and is easy to miss.
+        const showInBox = (name: Parameters<typeof transEx_>[0], args: Parameters<typeof transEx_>[1]): void => {
+          void Promise.resolve(transEx_(name, args)).then(t => {
+            typeof t === "string" && port && portSendFgCmd(port, kFgCmd.captureKey, true, { t }, 1)
+          })
+        }
         if (!origin) {
-          showHUDEx(port, "noSiteForShortcut", 1, [])
+          showHUDEx(port, "noSiteForShortcut", 2, [])
           disarm()
-        } else if (key.includes(" ") && key !== "<space>" || key.includes('"') || key.includes("\n")
-            || !(key.length === 1 || key.startsWith("<") && key.endsWith(">"))) {
-          showHUDEx(port, "shortcutInvalid", 1, [key])
+        } else if (!((<RegExpOne> /^[A-Za-z0-9_-]+$/).test(key) || key.length === 1 && key !== " "
+            || key.startsWith("<") && key.endsWith(">")) || key.includes('"') || key.includes("\n")) {
+          showHUDEx(port, "shortcutInvalid", 2, [key])
+          showInBox("shortcutInvalid", [key])
           set_pendingSiteShortcut_(pendingShortcut)
         } else {
-          // The captured key becomes the suffix under the <space>g group (like <space>gy, <space>gc, ...):
-          // `map <space>g<key> Vomnibar.activateTabSelection keyword="<origin>"`.
-          const seq = `<space>g${key}`
+          // The captured key becomes the suffix under the <space>v group (like <space>vy, <space>vc, ...):
+          // `map <space>v<key> Vomnibar.activateTabSelection keyword="<origin>"`.
+          const seq = `<space>v${key}`
           // Reject only conflicts with the user's own mappings (from keyMappings text); a sequence that
           // merely collides with a built-in default is overwritten by the saved line, since user mappings
           // take precedence over built-ins when the registry is populated.
@@ -463,7 +470,8 @@ set_reqH_([
             if (m && (m[1] === seq || m[1].startsWith(seq) || seq.startsWith(m[1]))) { conflict = m[1]; break }
           }
           if (conflict) {
-            showHUDEx(port, "shortcutConflict", 1, [seq, conflict])
+            showHUDEx(port, "shortcutConflict", 2, [seq, conflict])
+            showInBox("shortcutConflict", [seq, conflict])
             set_pendingSiteShortcut_(pendingShortcut)
           } else {
             const cur = settingsCache_.keyMappings || ""
@@ -496,11 +504,13 @@ set_reqH_([
       key = key[5] + key.slice(7)
     }
     let registryEntry = keyToCommandMap_.get(key)
-    if (!registryEntry) {
-      arr = key.match(keyRe_)!
-      key = arr[arr.length - 1]
-      count = 1
-      registryEntry = keyToCommandMap_.get(key)
+    if (!registryEntry && key) {
+      arr = key.match(keyRe_)
+      if (arr) {
+        key = arr[arr.length - 1]
+        count = 1
+        registryEntry = keyToCommandMap_.get(key)
+      }
     }
     BgUtils_.resetRe_()
     if (registryEntry) {

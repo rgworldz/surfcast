@@ -596,7 +596,7 @@ const populateKeyMap_ = (value: string | null): void => {
     for (let index = 0; index < orderedKeys.length; index++) {
       const key = orderedKeys[index], arr = key.match(keyRe_)!, last = arr.length - 1
       const key1 = stripKey_(arr[0]), val1 = ref.get(key1) as KeyAction.cmd | ChildKeyFSM | undefined
-      if (index >= builtinOffset_ && key !== "<space>gA" && val1 !== undefined // a built-in mapping can only use up to 2 keys
+      if (index >= builtinOffset_ && key !== "<space>vA" && val1 !== undefined // a built-in mapping can only use up to 2 keys
           && (val1 === KeyAction.cmd || last === 0 || typeof val1[arr[1]] === "object")) {
         keyToCommandMap_.delete(key)
         continue;
@@ -722,7 +722,7 @@ const defaultKeyMappings_: string =
   " O "    +AsC_("Vomnibar.activateInNewTab")              + " P "     + AsC_("openCopiedUrlInNewTab")                +
   " T "    +AsC_("Vomnibar.activateTabs")                  + " <a-f> " + AsC_("LinkHints.activateWithQueue")          +
   " yv "   +AsC_("LinkHints.activateSelect")               + " yi "    + AsC_("LinkHints.activateCopyImage")          +
-  " <space>gA " + AsC_("addSiteTabShortcut")               + " <space>S " + AsC_("focusOptions")                   +
+  " <space>vA " + AsC_("addSiteTabShortcut")               + " <space>S " + AsC_("focusOptions")                   +
   (Build.NDEBUG ? "" : ` <a-s-f12> ${AsC_("debugBackground")} <s-f12> ${CNameLiterals.focusOptions}`)
 
 export const availableCommands_: { readonly [key in kCName]: CommandsNS.Description } & SafeObject = {

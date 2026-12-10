@@ -152,7 +152,7 @@ export const reloadCSS_ = (action: MergeAction, knownCssStr?: string): SettingsN
         .replace(<RegExpG & RegExpSearchable<0>>/\bm(?:in|ax)\([^)]+\)/g, s => `calc${s.slice(3).split(",", 1)[0]})`)
     }
     setInLocal_("innerCSS", StyleCacheId_ + css)
-    let findCSS = cssFile.find!
+    let findCSS = cssFile.find! + themeVarsBlock_()
     setInLocal_("findCSS", findCSS.length + "\n" + findCSS)
     if (OnFirefox && hcChanged_ff && bgIniting_ === BackendHandlersNS.kInitStat.FINISHED) {
       postUpdate_("vomnibarOptions")

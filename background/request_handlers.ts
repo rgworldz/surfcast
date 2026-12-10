@@ -433,30 +433,37 @@ set_reqH_([
     const pendingShortcut = pendingSiteShortcut_
     if (pendingShortcut && port === pendingShortcut.port) {
       set_pendingSiteShortcut_(null)
-      const key = request.k || ""
-      if (!key) {
-        showHUDEx(port, "shortcutCancelled", 0, [])
-      } else if (key.includes(" ") && key !== "<space>" || key.includes('"') || key.includes("\n")
-          || !(key.length === 1 || key.startsWith("<") && key.endsWith(">"))) {
-        showHUDEx(port, "shortcutInvalid", 1, [key])
-      } else {
-        let conflict: string | null = null
-        keyToCommandMap_.forEach((_item, seq): void => {
-          if (!conflict && (seq === key || seq.startsWith(key) || key.startsWith(seq))) { conflict = seq }
-        })
-        if (conflict) {
-          showHUDEx(port, "shortcutConflict", 1, [key, conflict])
+      void (async (): Promise<void> => {
+        const key = request.k || ""
+        if (!key) {
+          showHUDEx(port, "shortcutCancelled", 0, [])
+          return
+        }
+        const origin = await pendingShortcut.originPromise
+        if (!origin) {
+          showHUDEx(port, "noSiteForShortcut", 1, [])
+        } else if (key.includes(" ") && key !== "<space>" || key.includes('"') || key.includes("\n")
+            || !(key.length === 1 || key.startsWith("<") && key.endsWith(">"))) {
+          showHUDEx(port, "shortcutInvalid", 1, [key])
         } else {
-          const cur = settingsCache_.keyMappings || ""
-          const line = `map ${key} Vomnibar.activateTabSelection keyword="${pendingShortcut.origin}"`
-          try {
-            settings_.set_("keyMappings", !cur || cur.endsWith("\n") ? cur + line + "\n" : cur + "\n" + line + "\n")
-            showHUDEx(port, "shortcutSaved", 0, [key, pendingShortcut.origin])
-          } catch {
-            showHUD("Failed to save shortcut")
+          let conflict: string | null = null
+          keyToCommandMap_.forEach((_item, seq): void => {
+            if (!conflict && (seq === key || seq.startsWith(key) || key.startsWith(seq))) { conflict = seq }
+          })
+          if (conflict) {
+            showHUDEx(port, "shortcutConflict", 1, [key, conflict])
+          } else {
+            const cur = settingsCache_.keyMappings || ""
+            const line = `map ${key} Vomnibar.activateTabSelection keyword="${origin}"`
+            try {
+              settings_.set_("keyMappings", !cur || cur.endsWith("\n") ? cur + line + "\n" : cur + "\n" + line + "\n")
+              showHUDEx(port, "shortcutSaved", 0, [key, origin])
+            } catch {
+              showHUD("Failed to save shortcut")
+            }
           }
         }
-      }
+      })()
       return
     }
     const sender = port != null ? (port as Frames.Port).s : null

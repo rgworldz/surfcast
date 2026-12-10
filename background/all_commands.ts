@@ -3,7 +3,7 @@ import {
   cPort, cRepeat, cKey, get_cOptions, set_cPort, set_cRepeat, contentPayload_, runOneMapping_,
   framesForOmni_, bgC_, set_bgC_, set_cmdInfo_, curIncognito_, curTabId_, recencyForTab_, settingsCache_, CurCVer_, os_,
   OnChrome, OnFirefox, OnEdge, substitute_, CONST_, curWndId_, findBookmark_, bookmarkCache_, historyCache_, omniPayload_,
-  set_pendingSiteShortcut_
+  pendingSiteShortcut_, set_pendingSiteShortcut_
 } from "./store"
 import {
   Tabs_, Windows_, InfoToCreateMultiTab, openMultiTabs, tabsGet, getTabUrl, selectFrom, runtimeError_, R_,
@@ -995,23 +995,33 @@ set_bgC_([
   },
   /* kBgCmd.addSiteTabShortcut: */ (resolve): void | kBgCmd.addSiteTabShortcut => {
     const port = cPort
-    getCurTab((tabs): void => {
-      const tab = tabs && tabs[0], url = tab && getTabUrl(tab)
-      let origin = ""
-      try {
-        const u = new URL(url || "")
-        if (u.protocol === "http:" || u.protocol === "https:") { origin = u.origin }
-      } catch { /* not a web page */ }
-      if (!origin || !port) {
-        showHUDEx(port, "noSiteForShortcut", 1, [])
-        resolve(0)
-        return
-      }
-      set_pendingSiteShortcut_({ port, origin })
-      showHUDEx(port, "captureKeyPrompt", 0, [origin])
-      portSendFgCmd(port, kFgCmd.captureKey, true, {}, 1)
-      resolve(1)
+    // Register the capture and tell the content script to capture NOW, before resolving the site origin
+    // asynchronously: waiting for getCurTab first loses the race against a fast next keypress, which then
+    // falls through to the normal key FSM (e.g. `g` opening the `G …` which-key popup instead of being captured).
+    const originPromise = new Promise<string>((resolveOrigin): void => {
+      getCurTab((tabs): void => {
+        const tab = tabs && tabs[0], url = tab && getTabUrl(tab)
+        let origin = ""
+        try {
+          const u = new URL(url || "")
+          if (u.protocol === "http:" || u.protocol === "https:") { origin = u.origin }
+        } catch { /* not a web page */ }
+        resolveOrigin(origin)
+      })
     })
+    const pending = { port, originPromise }
+    set_pendingSiteShortcut_(pending)
+    portSendFgCmd(port, kFgCmd.captureKey, true, {}, 1)
+    void originPromise.then((origin): void => {
+      if (pendingSiteShortcut_ !== pending) { return }
+      if (!origin) {
+        set_pendingSiteShortcut_(null)
+        showHUDEx(port, "noSiteForShortcut", 1, [])
+      } else {
+        showHUDEx(port, "captureKeyPrompt", 0, [origin])
+      }
+    })
+    resolve(1)
   }
 ])
 

@@ -671,9 +671,31 @@ set_contentCommands_([
     removeHandler_(kHandler.passNextKey)
     onPassKey ? onPassKey() : esc!(HandlerResult.ExitNormalMode)
     const oldEsc = esc!
+    const box = createElement_("div")
+    setClassName_s(box, "R WK" + fgCache.d)
+    const title = createElement_("div")
+    setClassName_s(title, "WKT")
+    appendNode_s(title, new Text("Add shortcut"))
+    appendNode_s(box, title)
+    const row = createElement_("div")
+    setClassName_s(row, "WKR")
+    const chip = createElement_("span")
+    setClassName_s(chip, "WKK")
+    appendNode_s(chip, new Text("?"))
+    appendNode_s(row, chip)
+    const text = createElement_("span")
+    setClassName_s(text, "WKL")
+    appendNode_s(text, new Text("Press a key for this site's tabs · Esc cancels"))
+    appendNode_s(row, text)
+    appendNode_s(box, row)
+    addUIElement(box, AdjustType.DEFAULT)
     replaceOrSuppressMost_(kHandler.passNextKey, (event): HandlerResult => {
       const rawKey = getMappedKey(event, kModeId.Plain)
       const key = rawKey.length > 1 ? `<${rawKey}>` : rawKey
+      // esc_() replays the triggering event (e.g. the final `A` of `<space>gA`) to this handler with the
+      // FSM's accumulated sequence as the token; only accept a clean single-key token, stay armed otherwise.
+      const isToken = key.length === 1 && key !== " " || key.startsWith("<") && key.endsWith(">") && !key.slice(1, -1).includes("<")
+      if (key !== "<esc>" && !isToken) { return HandlerResult.Prevent }
       post_({ H: kFgReq.key, k: key === "<esc>" ? "" : key, l: event.i, e: getElDesc_(raw_insert_lock) })
       esc!(HandlerResult.ExitNormalMode)
       return HandlerResult.Prevent
@@ -682,6 +704,7 @@ set_contentCommands_([
       if (i === HandlerResult.Prevent || i === HandlerResult.ExitNormalMode) {
         removeHandler_(kHandler.passNextKey)
         set_esc(oldEsc)
+        removeEl_s(box)
         hudHide()
         return oldEsc(HandlerResult.Prevent)
       }

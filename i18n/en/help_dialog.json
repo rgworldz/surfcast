@@ -74,6 +74,7 @@
   "addSiteTabShortcut": "Add a shortcut to this site's tabs (then press a key)",
   "clearHistory": "Clear all browsing history",
   "closeDownloadBar": "Close the bottom download bar elegantly",
+  "focusOptions": "Open Surfcast options",
   "closeOtherTabs": "Close all other tabs",
   "closeSomeOtherTabs": "Close other tabs",
   "closeTabsOnLeft": "Close all tabs on the left",

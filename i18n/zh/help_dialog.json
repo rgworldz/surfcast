@@ -81,6 +81,7 @@
   "clearHistory": "清空全部浏览历史",
   "addSiteTabShortcut": "为本站点添加标签页快捷键（随后按任意键）",
   "closeDownloadBar": "关闭窗口底部的下载进度栏",
+  "focusOptions": "打开 Surfcast 选项",
   "closeOtherTabs": "关闭当前窗口的其它所有标签页",
   "closeSomeOtherTabs": "关闭其它标签页",
   "closeTabsOnLeft": "关闭左侧所有标签页",

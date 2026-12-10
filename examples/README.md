@@ -29,7 +29,7 @@ Import via Options → Import settings. The `<space>` leader scheme:
 | `<space>o` | Vomnibar |
 | `<space>b` | Bookmarks: lists bookmark folders on open; typed queries also match folders by name or by containing a matching bookmark (shown above the bookmarks, `folder · N bookmarks`); Enter on a folder drills into it (`/path` search), ⌘↵ on macOS / ⌃↵ elsewhere opens all bookmarks in the folder in new tab(s) (the footer hint shows the OS-correct glyph for the selected row) |
 | `<space>gA` | Add a site-tabs shortcut: on the current site, press one more key to bind it to opening that site's tabs (saved to Key mappings; already-used keys are rejected with a warning) |
-| `<space>s` | Surfcast settings (Options page) |
+| `<space>S` | Surfcast settings (Options page; also a built-in default) |
 | `<space>gg` | Toggle tab group (`toggleTabGroup`, new in Surfcast) |
 | `<space>gx` / `gy` / `gi` / `gt` / `gu` / `gm` | Tabs matching X / YouTube / Gemini / Coinglass / Gum / Mindpillar |
 | `gox` `goy` `gogi` `got` `gogu` `gomi` | Same sites (original aliases) |

@@ -6,14 +6,14 @@
 		"platform": "mac",
 		"chromium": 158
 	},
-	"description": "Leader-key profile: <space> prefix, <space>t all tabs, <space>o Vomnibar, <space>b bookmarks, <space>s Surfcast settings, <space>g<xyit>um site tabs, <space>gg toggle tab group. Import via Options -> Import settings (resets other non-default settings; export a backup first).",
+	"description": "Leader-key profile: <space> prefix, <space>t all tabs, <space>o Vomnibar, <space>b bookmarks, <space>S Surfcast settings, <space>g<xyit>um site tabs, <space>gg toggle tab group. Import via Options -> Import settings (resets other non-default settings; export a backup first).",
 	"keyMappings": [
 		"#!no-check",
 		"map <space>t Vomnibar.activateTabSelection",
 		"map <space>o Vomnibar.activate",
 		"map <space>b Vomnibar.activateBookmarks",
 		"map <space>gA addSiteTabShortcut",
-		"map <space>s focusOrLaunch url=\"surfcast://options\" reuse=\"reuse-in-cur-wnd\"",
+		"map <space>S focusOrLaunch url=\"surfcast://options\" reuse=\"reuse-in-cur-wnd\"",
 		"map <space>gg toggleTabGroup",
 		"map <space>gx Vomnibar.activateTabSelection keyword=\"x.com\"",
 		"map <space>gy Vomnibar.activateTabSelection keyword=\"youtube.com\"",

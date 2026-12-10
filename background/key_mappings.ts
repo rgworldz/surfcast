@@ -526,11 +526,13 @@ const hintLabelsPretty_: { [cmd: string]: string } = {
   "copyCurrentUrl": "Copy URL",
   "togglePinTab": "Pin/unpin tab",
   "toggleTabGroup": "Group/ungroup tab",
+  "addSiteTabShortcut": "Add site shortcut",
   "LinkHints.activate": "Link hints",
   "LinkHints.activateOpenInNewTab": "Link hints (new tab)",
   "Marks.activate": "Marks",
   "Marks.activateCreate": "Create mark",
   "focusOrLaunch": "Settings",
+  "focusOptions": "Settings",
 }
 const hintLabel_ = (item: CommandsNS.Item): string => {
   const cmd = item.command_ as string
@@ -720,6 +722,7 @@ const defaultKeyMappings_: string =
   " O "    +AsC_("Vomnibar.activateInNewTab")              + " P "     + AsC_("openCopiedUrlInNewTab")                +
   " T "    +AsC_("Vomnibar.activateTabs")                  + " <a-f> " + AsC_("LinkHints.activateWithQueue")          +
   " yv "   +AsC_("LinkHints.activateSelect")               + " yi "    + AsC_("LinkHints.activateCopyImage")          +
+  " <space>gA " + AsC_("addSiteTabShortcut")               + " <space>S " + AsC_("focusOptions")                   +
   (Build.NDEBUG ? "" : ` <a-s-f12> ${AsC_("debugBackground")} <s-f12> ${CNameLiterals.focusOptions}`)
 
 export const availableCommands_: { readonly [key in kCName]: CommandsNS.Description } & SafeObject = {
@@ -834,6 +837,7 @@ export const availableCommands_: { readonly [key in kCName]: CommandsNS.Descript
   firstTab: [ kBgCmd.goToTab, kCxt.bg, 0, { absolute: true } ],
   focusInput: [ kFgCmd.focusInput, kCxt.fg, 0 ],
   focusOrLaunch: [ kBgCmd.openUrl, kCxt.bg, 1, { reuse: ReuseType.reuse } ],
+  focusOptions: [ kBgCmd.openUrl, kCxt.bg, 1, { reuse: ReuseType.reuse, url: "surfcast://options" } ],
   goBack: [ kFgCmd.framesGoBack, kCxt.fg, 0, { $count: -1 } ],
   goForward: [ kFgCmd.framesGoBack, kCxt.fg, 0 ],
   goNext: [ kBgCmd.goNext, kCxt.bg, 0, { sed: true } ],

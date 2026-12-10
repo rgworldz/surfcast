@@ -423,6 +423,7 @@ interface CmdNameIds {
   firstTab: kBgCmd.goToTab
   focusInput: kFgCmd.focusInput
   focusOrLaunch: kBgCmd.openUrl
+  focusOptions: kBgCmd.openUrl
   goBack: kFgCmd.framesGoBack
   goForward: kFgCmd.framesGoBack
   goNext: kBgCmd.goNext

@@ -470,10 +470,17 @@ nextTick_((el0): void => {
           ? data.brands || data.uaList : data.brands) || []
     ).filter(i => (OnChrome ? parseInt(i.version) === CurCVer_ && i.brand !== "Chromium" || i.brand.includes("Opera")
       : OnFirefox ? parseInt(i.version) === CurFFVer_ : true) && !(` ${i.brand} `.includes(" Not ")))
-  const brand = OnChrome && brands.find(i => (<RegExpOne> /\b(Edge|Opera)\b/).test(i.brand)) || brands[0]
+  const ua = navigator.userAgent || ""
+  const uaFork = ua.includes("Helium") ? "Helium" : ua.includes("Brave") ? "Brave"
+    : ua.includes("Vivaldi") ? "Vivaldi" : ua.includes("YaBrowser") ? "Yandex Browser"
+    : ua.includes("Whale") ? "Whale" : ""
+  const brand = uaFork ? null
+    : OnChrome && brands.find(i => (<RegExpOne> /\b(Edge|Opera|Helium|Brave|Vivaldi|Arc|YaBrowser|Whale)\b/i).test(i.brand)) || brands[0]
   const nameFallback = OnFirefox ? "Firefox" : IsEdg_ ? "MS Edge" : ""
-  name = brand ? brand.brand : data ? nameFallback || "Chromium"
-      : OnChrome && ((<RegExpOne> /\bChromium\b/).exec(navigator.userAgent!) || [""])[0] || nameFallback || "Chrome"
+  // Many Chromium forks (Helium, Brave, ...) send a "Google Chrome" brand indistinguishable from real Chrome;
+  // only claim it when a fork token/brand says otherwise above.
+  name = uaFork || (brand ? (brand.brand === "Google Chrome" ? "Chromium" : brand.brand) : data ? nameFallback || "Chromium"
+      : OnChrome && ((<RegExpOne> /\bChromium\b/).exec(navigator.userAgent!) || [""])[0] || nameFallback || "Chrome")
     if (brand) { version = parseInt(brand.version) }
   }
 el0.textContent = (OnEdge ? "MS Edge (EdgeHTML)"

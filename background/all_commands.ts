@@ -2,7 +2,8 @@ import * as BgUtils_ from "./utils"
 import {
   cPort, cRepeat, cKey, get_cOptions, set_cPort, set_cRepeat, contentPayload_, runOneMapping_,
   framesForOmni_, bgC_, set_bgC_, set_cmdInfo_, curIncognito_, curTabId_, recencyForTab_, settingsCache_, CurCVer_, os_,
-  OnChrome, OnFirefox, OnEdge, substitute_, CONST_, curWndId_, findBookmark_, bookmarkCache_, historyCache_, omniPayload_
+  OnChrome, OnFirefox, OnEdge, substitute_, CONST_, curWndId_, findBookmark_, bookmarkCache_, historyCache_, omniPayload_,
+  set_pendingSiteShortcut_
 } from "./store"
 import {
   Tabs_, Windows_, InfoToCreateMultiTab, openMultiTabs, tabsGet, getTabUrl, selectFrom, runtimeError_, R_,
@@ -53,7 +54,7 @@ set_cmdInfo_([
   /* kBgCmd.togglePinTab    */ Info.NoTab, Info.CurShownTabsIfRepeat, Info.ActiveTab, Info.ActiveTab, Info.NoTab,
       Info.NoTab,
   /* kBgCmd.closeDownloadBar*/ Info.NoTab, Info.NoTab, Info.NoTab, Info.NoTab, Info.ActiveTab,
-      /* kBgCmd.clearHistory  */ Info.NoTab
+      /* kBgCmd.clearHistory  */ Info.NoTab, Info.NoTab
 ] satisfies {
   [K in keyof BgCmdOptions]: K extends keyof BgCmdInfoMap ? BgCmdInfoMap[K] : Info.NoTab
 })
@@ -991,6 +992,26 @@ set_bgC_([
       if (ind < urls.length) { setTimeout(batch, 0) }
     }
     if (urls.length) { setTimeout(batch, 0) }
+  },
+  /* kBgCmd.addSiteTabShortcut: */ (resolve): void | kBgCmd.addSiteTabShortcut => {
+    const port = cPort
+    getCurTab((tabs): void => {
+      const tab = tabs && tabs[0], url = tab && getTabUrl(tab)
+      let origin = ""
+      try {
+        const u = new URL(url || "")
+        if (u.protocol === "http:" || u.protocol === "https:") { origin = u.origin }
+      } catch { /* not a web page */ }
+      if (!origin || !port) {
+        showHUDEx(port, "noSiteForShortcut", 1, [])
+        resolve(0)
+        return
+      }
+      set_pendingSiteShortcut_({ port, origin })
+      showHUDEx(port, "captureKeyPrompt", 0, [origin])
+      portSendFgCmd(port, kFgCmd.captureKey, true, {}, 1)
+      resolve(1)
+    })
   }
 ])
 

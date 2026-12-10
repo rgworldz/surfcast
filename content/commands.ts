@@ -9,7 +9,7 @@ import {
   querySelector_unsafe_, DAC, removeEl_s, appendNode_s, setClassName_s, INP, contains_s, toggleClass_s, modifySel,
   focus_, testMatch, docHasFocus_, deepActiveEl_unsafe_, getEditableType_, textOffset_, fullscreenEl_unsafe_, IsAInB_,
   inputSelRange, dispatchAsync_, isSafeEl_, activeEl_unsafe_, isIFrameElement, elFromPoint_, isStyleVisible_, kDispatch,
-  MayWoPopover, withoutPopover_,
+  MayWoPopover, withoutPopover_, getElDesc_,
 } from "../lib/dom_utils"
 import {
   replaceOrSuppressMost_, removeHandler_, getMappedKey, prevent_, isEscape_, keybody_, DEL, BSP, ENTER, handler_stack,
@@ -666,5 +666,27 @@ set_contentCommands_([
       runFallbackKey(options, maxStep ? !1 : 2)
     }
   },
-  /* kFgCmd.goToMark: */ goToMark_
+  /* kFgCmd.goToMark: */ goToMark_,
+  /* kFgCmd.captureKey: */ (): void => {
+    removeHandler_(kHandler.passNextKey)
+    onPassKey ? onPassKey() : esc!(HandlerResult.ExitNormalMode)
+    const oldEsc = esc!
+    replaceOrSuppressMost_(kHandler.passNextKey, (event): HandlerResult => {
+      const rawKey = getMappedKey(event, kModeId.Plain)
+      const key = rawKey.length > 1 ? `<${rawKey}>` : rawKey
+      post_({ H: kFgReq.key, k: key === "<esc>" ? "" : key, l: event.i, e: getElDesc_(raw_insert_lock) })
+      esc!(HandlerResult.ExitNormalMode)
+      return HandlerResult.Prevent
+    })
+    set_esc((i: HandlerResult): HandlerResult => {
+      if (i === HandlerResult.Prevent || i === HandlerResult.ExitNormalMode) {
+        removeHandler_(kHandler.passNextKey)
+        set_esc(oldEsc)
+        hudHide()
+        return oldEsc(HandlerResult.Prevent)
+      }
+      return i
+    })
+    esc!(HandlerResult.Nothing)
+  }
 ])

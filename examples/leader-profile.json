@@ -12,6 +12,7 @@
 		"map <space>t Vomnibar.activateTabSelection",
 		"map <space>o Vomnibar.activate",
 		"map <space>b Vomnibar.activateBookmarks",
+		"map <space>gA addSiteTabShortcut",
 		"map <space>s focusOrLaunch url=\"surfcast://options\" reuse=\"reuse-in-cur-wnd\"",
 		"map <space>gg toggleTabGroup",
 		"map <space>gx Vomnibar.activateTabSelection keyword=\"x.com\"",

@@ -249,13 +249,14 @@ declare const enum kBgCmd {
   searchInAnother, sendToExtension, showHUD,
   toggleCS, toggleMuteTab, togglePinTab, toggleTabUrl, toggleVomnibarStyle, toggleZoom,
   visitPreviousTab, closeDownloadBar, reset, openBookmark, toggleWindow, toggleTabGroup, clearHistory,
+  addSiteTabShortcut,
   END, ENDS = "END",
 }
 
 declare const enum kFgCmd {
   callTee, findMode, linkHints, marks, scroll, visualMode, vomnibar, insertMode, toggle,
   passNextKey, goNext, autoOpen, focusInput, editText, scrollSelect, toggleStyle, dispatchEventCmd, showHelpDialog,
-  framesGoBack, goToMark,
+  framesGoBack, goToMark, captureKey,
   END, ENDS = "END",
 }
 
@@ -396,6 +397,7 @@ interface CmdOptions {
   [kFgCmd.passNextKey]: {
     normal?: boolean | "force"; expect: "<any-key>"; consume?: boolean; ignoreCase?: boolean
   } & Req.FallbackOptions
+  [kFgCmd.captureKey]: {}
   [kFgCmd.framesGoBack]: (Pick<OpenUrlOptions, "reuse" | "position"> & { r?: null }
       | { r: 1 } & ({ u: string; hard?: undefined } | { u?: undefined; hard?: boolean })) & Req.FallbackOptions
   [kFgCmd.goToMark]: {

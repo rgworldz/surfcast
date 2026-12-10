@@ -311,6 +311,7 @@ const commandGroups_: {
     , "Vomnibar.activateHistory"
     , "Vomnibar.activateHistoryInNewTab"
     , "clearHistory", 1
+    , "addSiteTabShortcut", 1
     , "Vomnibar.activateTabs"
     , "Vomnibar.activateEditUrl", 1
     , "Vomnibar.activateEditUrlInNewTab", 1

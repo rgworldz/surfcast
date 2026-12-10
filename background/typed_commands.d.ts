@@ -81,6 +81,7 @@ interface BgCmdOptions {
   } & Pick<OpenPageUrlOptions, "reuse" | "replace" | "position" | "window">
   [kBgCmd.clearCS]: { type: chrome.contentSettings.ValidTypes }
   [kBgCmd.clearFindHistory]: {}
+  [kBgCmd.addSiteTabShortcut]: {}
   [kBgCmd.clearHistory]: {}
   [kBgCmd.clearMarks]: Pick<BgCmdOptions[kBgCmd.marksActivate], "type"> & { local: boolean; all: boolean }
       & Req.FallbackOptions
@@ -395,6 +396,7 @@ interface CmdNameIds {
   clearCS: kBgCmd.clearCS
   clearFindHistory: kBgCmd.clearFindHistory
   clearHistory: kBgCmd.clearHistory
+  addSiteTabShortcut: kBgCmd.addSiteTabShortcut
   closeDownloadBar: kBgCmd.closeDownloadBar
   closeOtherTabs: kBgCmd.removeTabsR
   closeSomeOtherTabs: kBgCmd.removeTabsR
@@ -444,6 +446,7 @@ interface CmdNameIds {
   openUrl: kBgCmd.openUrl
   parentFrame: kBgCmd.parentFrame
   passNextKey: kFgCmd.passNextKey
+  captureKey: kFgCmd.captureKey
   performAnotherFind: kBgCmd.performFind
   performBackwardsFind: kBgCmd.performFind
   performFind: kBgCmd.performFind

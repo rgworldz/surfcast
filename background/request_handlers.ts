@@ -2,7 +2,8 @@ import {
   set_cPort, set_cRepeat, set_cOptions, needIcon_, set_cKey, cKey, get_cOptions, set_reqH_, reqH_, restoreSettings_,
   innerCSS_, framesForTab_, cRepeat, curTabId_, Completion_, CurCVer_, OnChrome, OnEdge, OnFirefox, setIcon_, blank_,
   substitute_, paste_, keyToCommandMap_, CONST_, copy_, set_cEnv, settingsCache_, vomnibarBgOptions_, replaceTeeTask_,
-  curIncognito_, inlineRunKey_, CurFFVer_, Origin2_, focusAndExecuteOn_, set_focusAndExecuteOn_, curWndId_, bgC_
+  curIncognito_, inlineRunKey_, CurFFVer_, Origin2_, focusAndExecuteOn_, set_focusAndExecuteOn_, curWndId_, bgC_,
+  pendingSiteShortcut_, set_pendingSiteShortcut_
 } from "./store"
 import * as BgUtils_ from "./utils"
 import {
@@ -429,6 +430,35 @@ set_reqH_([
     })
   },
   /** kFgReq.key: */ (request: FgReq[kFgReq.key], port: Port | null): void => {
+    const pendingShortcut = pendingSiteShortcut_
+    if (pendingShortcut && port === pendingShortcut.port) {
+      set_pendingSiteShortcut_(null)
+      const key = request.k || ""
+      if (!key) {
+        showHUDEx(port, "shortcutCancelled", 0, [])
+      } else if (key.includes(" ") && key !== "<space>" || key.includes('"') || key.includes("\n")
+          || !(key.length === 1 || key.startsWith("<") && key.endsWith(">"))) {
+        showHUDEx(port, "shortcutInvalid", 1, [key])
+      } else {
+        let conflict: string | null = null
+        keyToCommandMap_.forEach((_item, seq): void => {
+          if (!conflict && (seq === key || seq.startsWith(key) || key.startsWith(seq))) { conflict = seq }
+        })
+        if (conflict) {
+          showHUDEx(port, "shortcutConflict", 1, [key, conflict])
+        } else {
+          const cur = settingsCache_.keyMappings || ""
+          const line = `map ${key} Vomnibar.activateTabSelection keyword="${pendingShortcut.origin}"`
+          try {
+            settings_.set_("keyMappings", !cur || cur.endsWith("\n") ? cur + line + "\n" : cur + "\n" + line + "\n")
+            showHUDEx(port, "shortcutSaved", 0, [key, pendingShortcut.origin])
+          } catch {
+            showHUD("Failed to save shortcut")
+          }
+        }
+      }
+      return
+    }
     const sender = port != null ? (port as Frames.Port).s : null
     if (sender !== null && !(sender.flags_ & Frames.Flags.userActed)) {
       sender.flags_ |= Frames.Flags.userActed

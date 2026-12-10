@@ -21,17 +21,34 @@
 
 ## Screenshots
 
-![Vomnibar bookmark search](images/vomnibar-bookmarks.png)
+![Vomnibar launcher](images/vomnibar-launcher.jpg)
 
-*Bookmark search (`b`): matching bookmarks with highlighted terms.*
+*The Vomnibar launcher — fuzzy-find tabs, bookmarks, history and URLs from one glass palette (`o`); number badges jump straight to a result.*
 
-![Bookmark folders in the Vomnibar, Catppuccin Mocha theme](images/vomnibar-folders-mocha.png)
+**Themes** — a dozen palettes, picked in Settings → Appearance:
 
-*Bookmark folders listed on open in the Mocha theme — Enter drills in, ⌘↵ / Ctrl+↵ opens all bookmarks in the folder.*
+<table>
+  <tr>
+    <td><img src="images/theme-solarized.jpg" alt="Solarized theme"></td>
+    <td><img src="images/theme-nord.jpg" alt="Nord theme"></td>
+  </tr>
+  <tr>
+    <td>Solarized</td>
+    <td>Nord</td>
+  </tr>
+  <tr>
+    <td><img src="images/theme-gruvbox.jpg" alt="Gruvbox theme"></td>
+    <td><img src="images/theme-latte.jpg" alt="Latte theme"></td>
+  </tr>
+  <tr>
+    <td>Gruvbox</td>
+    <td>Latte</td>
+  </tr>
+</table>
 
-![Settings page, Appearance section](images/settings-appearance.png)
+![Leader key hints](images/leader-which-key.png)
 
-*Settings → Appearance: switch the launcher palette (Mocha selected here); in-page surfaces follow the glass theme.*
+*Leader keys with which-key hints — pausing on `<space>` lists the next key and its action.*
 
 ## Install (unpacked, for Chromium-based browsers)
 

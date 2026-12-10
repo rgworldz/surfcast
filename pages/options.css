@@ -1239,17 +1239,18 @@ body:not(.dialog-ui) #footer select:focus-visible {
 .sidebar-search {
   align-items: center;
   background: rgba(127,127,140,.14);
-  border-radius: 9px;
+  border-radius: 10px;
   color: var(--vc-item-caption-color);
   display: flex;
-  gap: 7px;
+  gap: 8px;
   margin: 2px 0 14px;
-  padding: 6px 10px;
+  min-height: 38px;
+  padding: 8px 12px;
 }
 .sidebar-search svg {
   flex: none;
-  height: 14px;
-  width: 14px;
+  height: 15px;
+  width: 15px;
 }
 #settingsSearch {
   background: none;
@@ -1258,12 +1259,14 @@ body:not(.dialog-ui) #footer select:focus-visible {
   color: var(--vc-heading-color);
   font-size: 13px;
   height: auto;
-  padding: 0;
+  line-height: 20px;
+  padding: 0 4px 0 2px;
   width: 100%;
 }
 #settingsSearch:focus {
-  border-color: transparent;
+  border: none;
   box-shadow: none;
+  outline: none;
 }
 .nav-group {
   color: var(--vc-item-caption-color);

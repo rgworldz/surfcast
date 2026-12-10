@@ -52,11 +52,35 @@
 
 ## Install (unpacked, for Chromium-based browsers)
 
-1. Build (see [Build](#build)) or use the prepared `dist/` copy.
-2. Open your browser's extensions page and enable **Developer mode**.
-3. **Load unpacked** → select the `dist/` folder.
-4. Make sure only **one** Surfcast install is enabled — two installs of the same code will fight over every keypress. If you load it again later, remove the old card first; each install has separate settings storage.
-5. After updating files in `dist/`, click **Reload** on the card and hard-refresh (Cmd+R) already-open tabs.
+### 1. Prerequisites
+
+You need **Node.js 18 or newer (LTS recommended)** — it includes `npm`, and that is the only tool required to build; all build dependencies are pure JavaScript, so no compiler or native toolchain is needed. **Git** is optional (only if you clone instead of downloading a ZIP).
+
+| OS | Install Node.js (+ Git) |
+|---|---|
+| macOS | [nodejs.org installer](https://nodejs.org/), or with Homebrew: `brew install node git` |
+| Windows | [nodejs.org installer](https://nodejs.org/) (LTS), or `winget install OpenJS.NodeJS.LTS Git.Git` — use PowerShell for the commands below |
+| Linux | Debian/Ubuntu: `sudo apt update && sudo apt install -y nodejs npm git` · Fedora: `sudo dnf install -y nodejs npm git` · Arch: `sudo pacman -S nodejs npm git` — if your distro's Node is older than 18, use the nodejs.org installer, NodeSource, or [nvm](https://github.com/nvm-sh/nvm) instead |
+
+Verify with `node --version` and `npm --version`.
+
+### 2. Get the code and build
+
+```sh
+git clone https://github.com/rgworldz/surfcast.git
+cd surfcast
+npm install
+npm run build
+```
+
+The same commands work on macOS/Linux terminals and in Windows PowerShell. This produces a standard MV3 unpacked build in `dist/`. (Maintainers: the release variant is `npx gulp dist` with the `BUILD_BTypes` / `BUILD_MinCVer` / `BUILD_NeedCommit` environment variables set — in PowerShell, `$env:BUILD_BTypes="1"` etc. See [MODERN_UI.md](MODERN_UI.md) for the redesign notes, design tokens and internal architecture.)
+
+### 3. Load unpacked in your browser
+
+1. Open your browser's extensions page and enable **Developer mode**.
+2. **Load unpacked** → select the `dist/` folder.
+3. Make sure only **one** Surfcast install is enabled — two installs of the same code will fight over every keypress. If you load it again later, remove the old card first; each install has separate settings storage.
+4. After updating files in `dist/`, click **Reload** on the card and hard-refresh already-open tabs.
 
 ## Usage basics
 
@@ -75,17 +99,6 @@ Key mappings are fully customizable in Options → Key mappings (multi-key seque
 ## Leader key profile
 
 [`examples/leader-profile.json`](examples/leader-profile.json) defines a `<space>` leader scheme: `<space>t` all tabs, `<space>o` launcher, `<space>g…` site-tab jumps, `<space>gg` toggle tab group. Import via Options → Import settings — **warning:** import resets every other non-default setting not in the file, so export a backup first. Details in [`examples/README.md`](examples/README.md).
-
-## Build
-
-Requires Node.js 17+ and npm.
-
-```sh
-npm ci
-BUILD_BTypes=1 BUILD_MinCVer=102 BUILD_NeedCommit=1 npx gulp dist   # MV3 Chromium build -> dist/
-```
-
-The resulting `dist/` is a standard MV3 unpacked build for Chromium-based browsers — load it as described under [Install](#install-unpacked-for-chromium-based-browsers). See [MODERN_UI.md](MODERN_UI.md) for the redesign notes, design tokens and internal architecture.
 
 ## Privacy
 

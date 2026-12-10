@@ -974,12 +974,23 @@ set_bgC_([
       showHUDEx(cPort, "historyCleared", 0, [])
       resolve(1)
     }
-    if (typeof browser_.history.removeAll === "function") {
-      browser_.history.removeAll(done)
+    // Chromium MV3 has no history.removeAll (verified on Chromium 159: only legacy deleteAll/deleteRange),
+    // and Firefox has neither: prefer removeAll, then deleteAll, then deleteRange, then per-url deletion.
+    // (The per-url loop over a large history is what wedged the browser before: never iterate the live cache.)
+    const hist = browser_.history as typeof chrome.history & {
+      removeAll?: (callback?: () => void) => unknown
+      deleteAll?: (callback?: () => void) => unknown
+      deleteRange?: (range: { startTime: number, endTime: number }, callback?: () => void) => unknown
+    }
+    if (typeof hist.removeAll === "function") {
+      hist.removeAll(done)
+    } else if (typeof hist.deleteAll === "function") {
+      hist.deleteAll(done)
+    } else if (typeof hist.deleteRange === "function") {
+      hist.deleteRange({ startTime: 0, endTime: Date.now() }, done)
     } else {
-      // Firefox has no history.removeAll: delete each cached url (onVisitRemoved keeps the cache in sync)
-      const items = historyCache_.history_
-      if (!items || !items.length) { done(); return }
+      const items = historyCache_.history_ ? [...historyCache_.history_] : []
+      if (!items.length) { done(); return }
       let pending = items.length
       for (const i of items) {
         browser_.history.deleteUrl({ url: i.u }, (): void => { --pending || done() })

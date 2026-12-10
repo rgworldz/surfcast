@@ -451,23 +451,26 @@ set_reqH_([
           showHUDEx(port, "shortcutInvalid", 1, [key])
           set_pendingSiteShortcut_(pendingShortcut)
         } else {
-          // Reject only conflicts with the user's own mappings (from keyMappings text); a key that is
-          // merely a built-in default (e.g. `x` = close tab) is overwritten by the saved line, since
-          // user mappings take precedence over built-ins when the registry is populated.
+          // The captured key becomes the suffix under the <space>g group (like <space>gy, <space>gc, ...):
+          // `map <space>g<key> Vomnibar.activateTabSelection keyword="<origin>"`.
+          const seq = `<space>g${key}`
+          // Reject only conflicts with the user's own mappings (from keyMappings text); a sequence that
+          // merely collides with a built-in default is overwritten by the saved line, since user mappings
+          // take precedence over built-ins when the registry is populated.
           let conflict: string | null = null
           for (const line of (settingsCache_.keyMappings || "").split("\n")) {
             const m = (<RegExpOne> /^map!?\s+(\S+)\s/).exec(line)
-            if (m && (m[1] === key || m[1].startsWith(key) || key.startsWith(m[1]))) { conflict = m[1]; break }
+            if (m && (m[1] === seq || m[1].startsWith(seq) || seq.startsWith(m[1]))) { conflict = m[1]; break }
           }
           if (conflict) {
-            showHUDEx(port, "shortcutConflict", 1, [key, conflict])
+            showHUDEx(port, "shortcutConflict", 1, [seq, conflict])
             set_pendingSiteShortcut_(pendingShortcut)
           } else {
             const cur = settingsCache_.keyMappings || ""
-            const line = `map ${key} Vomnibar.activateTabSelection keyword="${origin}"`
+            const line = `map ${seq} Vomnibar.activateTabSelection keyword="${origin}"`
             try {
               settings_.set_("keyMappings", !cur || cur.endsWith("\n") ? cur + line + "\n" : cur + "\n" + line + "\n")
-              showHUDEx(port, "shortcutSaved", 0, [key, origin])
+              showHUDEx(port, "shortcutSaved", 0, [seq, origin])
               disarm()
             } catch {
               showHUD("Failed to save shortcut")

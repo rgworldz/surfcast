@@ -70,6 +70,7 @@
   "captureTab": "Capture visible area of current tab",
   "clearContentSettings": "Clear extension's content settings",
   "clearFindHistory": "Clear find mode history",
+  "clearHistory": "Clear all browsing history",
   "closeDownloadBar": "Close the bottom download bar elegantly",
   "closeOtherTabs": "Close all other tabs",
   "closeSomeOtherTabs": "Close other tabs",

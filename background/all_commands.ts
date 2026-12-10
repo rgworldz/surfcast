@@ -2,7 +2,7 @@ import * as BgUtils_ from "./utils"
 import {
   cPort, cRepeat, cKey, get_cOptions, set_cPort, set_cRepeat, contentPayload_, runOneMapping_,
   framesForOmni_, bgC_, set_bgC_, set_cmdInfo_, curIncognito_, curTabId_, recencyForTab_, settingsCache_, CurCVer_, os_,
-  OnChrome, OnFirefox, OnEdge, substitute_, CONST_, curWndId_, findBookmark_, bookmarkCache_, omniPayload_
+  OnChrome, OnFirefox, OnEdge, substitute_, CONST_, curWndId_, findBookmark_, bookmarkCache_, historyCache_, omniPayload_
 } from "./store"
 import {
   Tabs_, Windows_, InfoToCreateMultiTab, openMultiTabs, tabsGet, getTabUrl, selectFrom, runtimeError_, R_,
@@ -51,7 +51,8 @@ set_cmdInfo_([
   /* kBgCmd.restoreTab      */ Info.NoTab, Info.ActiveTab, Info.NoTab, Info.NoTab, Info.ActiveTab,
   /* kBgCmd.togglePinTab    */ Info.NoTab, Info.CurShownTabsIfRepeat, Info.ActiveTab, Info.ActiveTab, Info.NoTab,
       Info.NoTab,
-  /* kBgCmd.closeDownloadBar*/ Info.NoTab, Info.NoTab, Info.NoTab, Info.NoTab, Info.ActiveTab
+  /* kBgCmd.closeDownloadBar*/ Info.NoTab, Info.NoTab, Info.NoTab, Info.NoTab, Info.ActiveTab,
+      /* kBgCmd.clearHistory  */ Info.NoTab
 ] satisfies {
   [K in keyof BgCmdOptions]: K extends keyof BgCmdInfoMap ? BgCmdInfoMap[K] : Info.NoTab
 })
@@ -967,7 +968,24 @@ set_bgC_([
     })
   },
   _AsBgC<BgCmdNoTab<kBgCmd.toggleWindow>>(toggleWindow),
-  /* kBgCmd.toggleTabGroup: */ _AsBgC<BgCmdActiveTab<kBgCmd.toggleTabGroup>>(toggleTabGroup)
+  /* kBgCmd.toggleTabGroup: */ _AsBgC<BgCmdActiveTab<kBgCmd.toggleTabGroup>>(toggleTabGroup),
+  /* kBgCmd.clearHistory: */ (resolve): void | kBgCmd.clearHistory => {
+    const done = (): void => {
+      showHUDEx(cPort, "historyCleared", 0, [])
+      resolve(1)
+    }
+    if (typeof browser_.history.removeAll === "function") {
+      browser_.history.removeAll(done)
+    } else {
+      // Firefox has no history.removeAll: delete each cached url (onVisitRemoved keeps the cache in sync)
+      const items = historyCache_.history_
+      if (!items || !items.length) { done(); return }
+      let pending = items.length
+      for (const i of items) {
+        browser_.history.deleteUrl({ url: i.u }, (): void => { --pending || done() })
+      }
+    }
+  }
 ])
 
 const complainNoBookmark = (text: string | false) => {

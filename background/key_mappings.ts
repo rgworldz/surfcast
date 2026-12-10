@@ -798,6 +798,7 @@ export const availableCommands_: { readonly [key in kCName]: CommandsNS.Descript
   clearContentSettings: [ kBgCmd.clearCS, kCxt.bg, 1 ],
   clearCS: [ kBgCmd.clearCS, kCxt.bg, 1 ],
   clearFindHistory: [ kBgCmd.clearFindHistory, kCxt.bg, 1 ],
+  clearHistory: [ kBgCmd.clearHistory, kCxt.bg, 1 ],
   closeDownloadBar: [ kBgCmd.closeDownloadBar, kCxt.bg, 1, { all: 1 } ],
   closeOtherTabs: [ kBgCmd.removeTabsR, kCxt.bg, 1, { other: true, mayConfirm: true } ],
   closeSomeOtherTabs: [ kBgCmd.removeTabsR, kCxt.bg, 0 ],

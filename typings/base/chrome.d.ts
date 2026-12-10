@@ -933,6 +933,10 @@ declare namespace chrome.history {
      * function() {...};
      */
     export function deleteUrl(details: Url, callback?: () => void): 1;
+    /**
+     * Deletes all items from the history. (Not available on Firefox.)
+     */
+    export function removeAll(callback?: () => void): 1;
 
     /** Fired when a URL is visited, providing the HistoryItem data for that URL. This event fires before the page has loaded. */
     var onVisited: HistoryVisitedEvent;

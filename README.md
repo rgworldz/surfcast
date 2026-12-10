@@ -19,6 +19,20 @@
 - **Tab groups** — `toggleTabGroup` command groups the current tab (title/color configurable), pinned tabs excluded.
 - **Find mode, visual mode, marks, exclusions, per-site key mappings, custom search engines** (`surfcast://` internal pages such as `surfcast://options` typed in the launcher).
 
+## Screenshots
+
+![Vomnibar bookmark search](images/vomnibar-bookmarks.png)
+
+*Bookmark search (`b`): matching bookmarks with highlighted terms.*
+
+![Bookmark folders in the Vomnibar, Catppuccin Mocha theme](images/vomnibar-folders-mocha.png)
+
+*Bookmark folders listed on open in the Mocha theme — Enter drills in, ⌘↵ / Ctrl+↵ opens all bookmarks in the folder.*
+
+![Settings page, Appearance section](images/settings-appearance.png)
+
+*Settings → Appearance: switch the launcher palette (Mocha selected here); in-page surfaces follow the glass theme.*
+
 ## Install (unpacked, for Chromium-based browsers)
 
 1. Build (see [Build](#build)) or use the prepared `dist/` copy.

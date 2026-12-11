@@ -71,6 +71,13 @@ const epoch = (uiCss.match(/";c(\d+)"/) || [])[1];
 check("StyleCacheId_ epoch >= c4 (no regression to a stale-cache era)",
     epoch !== undefined && +epoch >= 4, "found ;c" + epoch);
 
+const optionsCss = read("pages/options.css");
+check("options textareas cannot be drag-resized (resize:none on textarea)",
+    /textarea\s*\{[^}]*resize:\s*none/.test(optionsCss), "pages/options.css textarea rule");
+check("no data-auto-resize relic links/handlers in Options",
+    !read("pages/options.html").includes("data-auto-resize")
+    && !read("pages/options_wnd.ts").includes("data-auto-resize"),
+    "fixed-size boxes with internal scroll replace auto-resize");
 check("options.html has no td[rowspan] (init strips them; following rows need own caption cells)",
     !/<td[^>]*\browspan\b/.test(read("pages/options.html")),
     "a following row without its own caption cell lands its control in the caption column");

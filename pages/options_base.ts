@@ -33,7 +33,6 @@ export interface KnownOptionsDataset extends KnownDataset {
   allowNull: "true" | "1" // does allow null value, used in BooleanOption
   converter: "lower" | "upper" | "chars" | "lower chars" // converter names for string values
   model: string // enum of option types
-  autoResize: keyof AllowedOptions // enum of option names
   delay: "" | "continue" | "event" // work type when delaying click events
   permission: "webNavigation" | "C76" | string // required permissions
   vimUrl: `surfcast://${string}`

@@ -290,6 +290,10 @@ input[type=text], textarea {
   line-height: 17px;
   outline: none;
 }
+textarea {
+  overflow-y: auto;
+  resize: none; /* no native drag-resize: boxes are fixed-size with internal scroll */
+}
 input[type=number] {
   outline: none;
   text-align: center;
@@ -412,7 +416,11 @@ label:active {
   min-height: 124px;
 }
 #keyMappings {
-  min-height: 165px;
+  border-radius: 12px;
+  height: 192px;
+  line-height: 1.55;
+  overflow-y: auto;
+  padding: 10px 12px;
 }
 .ref-text {
   cursor: pointer;

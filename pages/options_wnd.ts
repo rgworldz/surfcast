@@ -94,22 +94,6 @@ let optionsInit1_ = function (): void {
     }
     void import2_("./options_checker.js")
   })
-  delayBinding_("[data-auto-resize]", "click", (event): void => {
-    const target = $("#" + ((event.target as HTMLElement).dataset as KnownOptionsDataset).autoResize)
-    let height = target.scrollHeight, width = target.scrollWidth, dw = width - target.clientWidth;
-    if (height <= target.clientHeight && dw <= 0) { return; }
-    const maxWidth = Math.max(Math.min(innerWidth, 1024) - 120, 550);
-    target.style.maxWidth = width > maxWidth ? maxWidth + "px" : "";
-    target.style.height = target.style.width = "";
-    dw = width - target.clientWidth;
-    let delta = target.offsetHeight - target.clientHeight;
-    delta = dw > 0 ? Math.max(26, delta) : delta + 18;
-    height += delta;
-    if (dw > 0) {
-      target.style.width = target.offsetWidth + dw + 4 + "px";
-    }
-    target.style.height = height + "px";
-  })
   delayBinding_("[data-delay]", "click", function (this: HTMLElement, event): void {
     let str = (this.dataset as KnownOptionsDataset).delay, e = null as MouseEventToPrevent | null
     if (str === "event") { e = event as MouseEventToPrevent || null }

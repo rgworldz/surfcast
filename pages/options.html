@@ -128,7 +128,22 @@
       <tr data-pane="keymappings">
         <td class="caption" data-i="16">Custom key mappings</td>
         <td>
-          <textarea id="keyMappings" class="code" inputmode="text" data-model="Text" data-check=""
+          <div class="km-gui" id="kmGui">
+            <div class="gui-row km-toolbar">
+              <span class="gui-segmented" id="kmMode">
+                <button type="button" data-km-mode="gui" class="active">Structured</button><button type="button" data-km-mode="raw">Raw text</button>
+              </span>
+              <span class="km-spacer"></span>
+              <button type="button" class="km-ghost" id="kmExpandAll">Expand all</button>
+              <button type="button" class="km-ghost" id="kmCollapseAll">Collapse all</button>
+            </div>
+            <div id="kmBody">
+              <div id="kmRows" class="km-rows"></div>
+              <div class="gui-row"><button type="button" class="km-add" id="kmAdd">+ Add mapping</button></div>
+            </div>
+            <datalist id="kmCommands"></datalist>
+          </div>
+          <textarea id="keyMappings" class="code" inputmode="text" data-model="Text" data-check="" hidden
             placeholder="# Insert your preferred key mappings here."></textarea>
           <div class="info">
             <span data-i="16_2">The related "</span><label data-for="#keyLayout:#alwaysIgnore,#ignoreIfNotASCII"

@@ -799,6 +799,240 @@ nextTick_((): void => {
   }, 200)
 })
 
+/* Key-mappings GUI (Tuna-style structured rows): the hidden textarea stays the source
+   of truth — parse -> mutate -> serialize -> dispatch input, same pattern as above.
+   Consecutive mappings sharing a 2-unit prefix render as a collapsible group. */
+nextTick_((): void => {
+  const ta = $("#keyMappings") as (HTMLTextAreaElement & { value: string }) | null
+  const rowsEl = $("#kmRows") as HTMLElement | null, bodyEl = $("#kmBody") as HTMLElement | null
+  if (!ta || !rowsEl || !bodyEl || !$("#kmGui")) { return }
+  type KmRow = { kind: "map", keys: string, cmd: string, args: string } | { kind: "raw", text: string }
+  let model: KmRow[] = [], trailingNL = false, guiEdited = false, suppressed = false
+  let mode: string = "gui"
+  const collapsed = new Set!<string>()
+  const unitsOf = (keys: string): string[] => keys.match(<RegExpG> /<[^>]+>|\S/g) || (keys ? [keys] : [])
+  const groupPrefix = (keys: string): string => {
+    const u = unitsOf(keys)
+    return u.length >= 3 ? u[0] + u[1] : ""
+  }
+  const splitArgs = (s: string): string[] => {
+    const out: string[] = []
+    let cur = "", q = false
+    for (const ch of s) {
+      if (ch === '"') { q = !q }
+      if (ch === " " && !q) {
+        if (cur) { out.push(cur); cur = "" }
+      } else { cur += ch }
+    }
+    cur && out.push(cur)
+    return out
+  }
+  const parse = (text: string): KmRow[] => {
+    trailingNL = text.endsWith("\n")
+    if (!text) { return [] }
+    const lines = text.split("\n")
+    trailingNL && lines.pop()
+    return lines.map((line): KmRow => {
+      const t = line.trim()
+      if (t && !t.startsWith("#")) {
+        const parts = splitArgs(t)
+        if (parts[0] === "map" && parts.length >= 3) {
+          return { kind: "map", keys: parts[1], cmd: parts[2], args: parts.slice(3).join(" ") }
+        }
+      }
+      return { kind: "raw", text: line }
+    })
+  }
+  const serialize = (): string =>
+    model.map(r => r.kind === "map"
+        ? `map ${r.keys} ${r.cmd}` + (r.args ? " " + r.args : "")
+        : r.text).join("\n") + (trailingNL && model.length ? "\n" : "")
+  const writeBack = (): void => {
+    const text = serialize()
+    if (ta.value !== text) {
+      ta.value = text
+      suppressed = true
+      ta.dispatchEvent(new Event("input", { bubbles: true }))
+      suppressed = false
+    }
+  }
+  const mkInput = (cls: string, field: string, value: string, ph: string): HTMLInputElement => {
+    const inp = document.createElement("input")
+    inp.className = cls; inp.value = value; inp.placeholder = ph; inp.setAttribute("data-field", field)
+    inp.setAttribute("autocomplete", "off"); inp.setAttribute("spellcheck", "false")
+    return inp
+  }
+  const mkBtn = (text: string, action: string, title: string): HTMLButtonElement => {
+    const b = document.createElement("button")
+    b.type = "button"; b.className = "km-icon"; b.textContent = text; b.title = title
+    b.setAttribute("data-action", action)
+    return b
+  }
+  const renderRow = (idx: number, prefix: string): HTMLDivElement => {
+    const row = document.createElement("div")
+    row.className = "km-row" + (prefix ? " km-row-child" : "")
+    row.setAttribute("data-idx", String(idx))
+    const r = model[idx]
+    if (r.kind === "raw") {
+      row.appendChild(mkInput("km-raw", "raw", r.text, "raw line — comment, unmap, run, shortcut…"))
+    } else {
+      if (prefix) {
+        const leaf = mkInput("km-leaf", "leaf", unitsOf(r.keys).slice(2).join(""), "key")
+        leaf.setAttribute("data-prefix", prefix)
+        leaf.title = "full keys: " + prefix + " + leaf"
+        row.appendChild(leaf)
+      } else {
+        row.appendChild(mkInput("km-keys", "keys", r.keys, "keys"))
+      }
+      const cmd = mkInput("km-cmd", "cmd", r.cmd, "command")
+      cmd.setAttribute("list", "kmCommands")
+      row.appendChild(cmd)
+      row.appendChild(mkInput("km-args", "args", r.args, 'args e.g. keyword="https://x.com"'))
+    }
+    row.appendChild(mkBtn("⧉", "dup", "Duplicate row"))
+    row.appendChild(mkBtn("×", "del", "Delete row"))
+    return row
+  }
+  const render = (): void => {
+    rowsEl.innerHTML = ""
+    let i = 0
+    while (i < model.length) {
+      const r = model[i]
+      const prefix = r.kind === "map" ? groupPrefix(r.keys) : ""
+      if (prefix) {
+        let j = i + 1
+        while (j < model.length && model[j].kind === "map"
+            && groupPrefix((model[j] as { keys: string }).keys) === prefix) { j++ }
+        if (j - i >= 2) {
+          const grp = document.createElement("div")
+          grp.className = "km-group" + (collapsed.has(prefix) ? " collapsed" : "")
+          const head = document.createElement("button")
+          head.type = "button"; head.className = "km-group-head"; head.setAttribute("data-action", "toggle-group")
+          head.setAttribute("data-group", prefix)
+          const chip = document.createElement("span")
+          chip.className = "km-chip"; chip.textContent = prefix
+          const cnt = document.createElement("span")
+          cnt.className = "km-group-count"; cnt.textContent = String(j - i)
+          const chev = document.createElement("span")
+          chev.className = "km-chev"; chev.textContent = collapsed.has(prefix) ? "▸" : "▾"
+          head.appendChild(chip); head.appendChild(cnt); head.appendChild(chev)
+          grp.appendChild(head)
+          const body = document.createElement("div")
+          body.className = "km-group-body"
+          for (let k = i; k < j; k++) { body.appendChild(renderRow(k, prefix)) }
+          grp.appendChild(body)
+          rowsEl.appendChild(grp)
+          i = j
+          continue
+        }
+      }
+      rowsEl.appendChild(renderRow(i, ""))
+      i++
+    }
+  }
+  const refresh = (): void => { model = parse(ta.value); render() }
+  const focusRow = (idx: number): void => {
+    const inp = rowsEl.querySelector(`[data-idx="${idx}"] input`) as HTMLInputElement | null
+    inp && inp.focus()
+  }
+  rowsEl.addEventListener("input", (e): void => {
+    const target = e.target as HTMLInputElement & { dataset: DOMStringMap }
+    const rowEl = target.closest!("[data-idx]") as HTMLElement | null
+    if (!rowEl) { return }
+    const idx = +rowEl.getAttribute("data-idx")!, r = model[idx]
+    if (!r) { return }
+    guiEdited = true
+    if (r.kind === "raw") {
+      if (target.dataset["field"] === "raw") { r.text = target.value }
+    } else if (target.dataset["field"] === "leaf") {
+      r.keys = (target.getAttribute("data-prefix") || "") + target.value
+    } else if (r.kind === "map") {
+      r[target.dataset["field"] as "keys" | "cmd" | "args"] = target.value
+    }
+    writeBack()
+  })
+  rowsEl.addEventListener("click", (e): void => {
+    const btn = (e.target as HTMLElement).closest!("[data-action]") as HTMLElement | null
+    if (!btn) { return }
+    const action = btn.getAttribute("data-action")!
+    if (action === "toggle-group") {
+      const g = btn.getAttribute("data-group")!, grp = btn.closest!(".km-group")
+      collapsed.has(g) ? collapsed.delete(g) : collapsed.add(g)
+      grp && grp.classList.toggle("collapsed", collapsed.has(g))
+      const chev = grp && grp.querySelector(".km-chev")
+      chev && (chev.textContent = collapsed.has(g) ? "▸" : "▾")
+      return
+    }
+    const rowEl = btn.closest!("[data-idx]") as HTMLElement | null
+    if (!rowEl) { return }
+    const idx = +rowEl.getAttribute("data-idx")!
+    guiEdited = true
+    if (action === "del") {
+      model.splice(idx, 1)
+    } else if (action === "dup") {
+      model.splice(idx + 1, 0, { ...model[idx] })
+    } else { return }
+    writeBack(); render(); focusRow(idx)
+  })
+  const addBtn = $("#kmAdd"), expandBtn = $("#kmExpandAll"), collapseBtn = $("#kmCollapseAll")
+  addBtn && addBtn.addEventListener("click", (): void => {
+    guiEdited = true
+    model.push({ kind: "map", keys: "", cmd: "", args: "" })
+    writeBack(); render()
+    focusRow(model.length - 1)
+  })
+  const setAllCollapsed = (on: boolean): void => {
+    collapsed.clear()
+    if (on) {
+      for (const r of model) {
+        if (r.kind === "map") { const p = groupPrefix(r.keys); p && collapsed.add(p) }
+      }
+    }
+    render()
+  }
+  expandBtn && expandBtn.addEventListener("click", (): void => setAllCollapsed(false))
+  collapseBtn && collapseBtn.addEventListener("click", (): void => setAllCollapsed(true))
+  const setMode = (m: string): void => {
+    mode = m
+    for (const b of $$("#kmMode button")) {
+      b.classList.toggle("active", b.getAttribute("data-km-mode") === m)
+    }
+    ta.hidden = m === "gui"
+    bodyEl.style.display = m === "gui" ? "" : "none"
+    if (m === "gui") { refresh() }
+  }
+  for (const b of $$("#kmMode button")) {
+    b.addEventListener("click", (): void => setMode(b.getAttribute("data-km-mode") || "gui"))
+  }
+  ta.addEventListener("input", (): void => {
+    if (!suppressed && mode === "gui" && !guiEdited) { refresh() }
+  })
+  /* command suggestions from the shipped help-dialog strings (free text still allowed) */
+  void fetch("/i18n/en/help_dialog.json").then(r => r.json())
+      .then((d: unknown): void => {
+        const dl = $("#kmCommands")
+        if (!dl || !d || typeof d !== "object") { return }
+        const obj = d as Dict<any>
+        for (const k of Object.keys(obj)) {
+          const v = obj[k]
+          if (typeof v === "string" && v.includes(" ") && (<RegExpI> /^[A-Za-z][\w.]*$/).test(k)) {
+            const o = document.createElement("option")
+            o.value = k; o.label = v
+            dl.appendChild(o)
+          }
+        }
+      }).catch((): void => { /* suggestions are optional */ })
+  setMode("gui")
+  refresh()
+  /* settings load async; re-render until the textarea is populated */
+  let tries = 0
+  const timer = setInterval((): void => {
+    if (guiEdited) { clearInterval(timer); return }
+    refresh()
+    if (ta.value.trim() || ++tries > 15) { clearInterval(timer) }
+  }, 200)
+})
+
 const scrollAndFocus_ = <T extends HTMLElement> (node: T, near?: boolean, callback?: (node: T) => void): void => {
   let last = -1
   OnChrome && Build.MinCVer < BrowserVer.MinScrollIntoViewOptions && CurCVer_ < BrowserVer.MinScrollIntoViewOptions

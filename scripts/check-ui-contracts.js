@@ -78,6 +78,10 @@ check("no data-auto-resize relic links/handlers in Options",
     !read("pages/options.html").includes("data-auto-resize")
     && !read("pages/options_wnd.ts").includes("data-auto-resize"),
     "fixed-size boxes with internal scroll replace auto-resize");
+check("key-mappings GUI present (structured rows over hidden textarea)",
+    read("pages/options.html").includes('id="kmGui"')
+    && read("pages/options_wnd.ts").includes("kmRows"),
+    "pages/options.html #kmGui + pages/options_wnd.ts structured editor");
 check("options.html has no td[rowspan] (init strips them; following rows need own caption cells)",
     !/<td[^>]*\browspan\b/.test(read("pages/options.html")),
     "a following row without its own caption cell lands its control in the caption column");

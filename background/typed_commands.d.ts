@@ -22,7 +22,6 @@ interface BgCmdOptions {
   [kBgCmd.insertMode]: {
     key: string
     hideHUD: boolean | "force" | "always" | "auto"
-    /** (deprecated) */ hideHud: boolean
     insert: boolean
     passExitKey: boolean
     reset: boolean
@@ -68,7 +67,7 @@ interface BgCmdOptions {
   } & OpenPageUrlOptions & Req.FallbackOptions
 //#endregion
   [kBgCmd.addBookmark]: {
-    folder: string; /** (deprecated) */ path: string; position: null | "before" | "after" | "begin" | "end"
+    folder: string; position: null | "before" | "after" | "begin" | "end"
     all: true | "window"; id: string
   } & LimitedRangeOptions & TabFilterOptions
   [kBgCmd.autoOpenFallback]: Extract<CmdOptions[kFgCmd.autoOpen], { o?: 1 }>
@@ -126,9 +125,7 @@ interface BgCmdOptions {
     highlighted: boolean | "no-current"
     goto: "left" | "right" | "previous" | "previous-only" | "previous,left"
         | "near" | "reverse" | "backward" | "forward"
-    /** (deprecated) */ left: boolean
     mayClose: boolean
-    /** (deprecated) */ allow_close: boolean
     keepWindow: "at-least-one" | "always"
     /** only work when close one tab */ filter: TabFilterOptions["filter"]
     noPinned: boolean | null
@@ -210,7 +207,6 @@ type UnknownOptions<K extends keyof BgCmdOptions> = {
 
 interface MasksForOpenUrl extends MaskOptions {
   url_mask: string | boolean
-  /** (deprecated) */ url_mark: string | boolean
   host_mask: string; host_mark: string
   tabid_mask: string; tabId_mask: string; tabid_mark: string; tabId_mark: string
   title_mask: string; title_mark: string

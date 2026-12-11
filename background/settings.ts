@@ -504,7 +504,6 @@ js\\:|Js: javascript:\\ $S; JavaScript`,
     showInIncognito: false,
     smoothScroll: true,
     titleIgnoreList: "",
-    userDefinedCss: "",
     vomnibarOptions: {
       actions: "" as never,
       maxMatches: 10,

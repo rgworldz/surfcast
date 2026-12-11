@@ -11,7 +11,6 @@ import { asyncIterFrames_, getFrames_ } from "./ports"
 
 export declare const enum MergeAction {
   virtual = -1, readFromCache = 0, rebuildWhenInit = 1, rebuildAndBroadcast = 2,
-  saveOption = "userDefinedCss",
 }
 
 interface ParsedSections {
@@ -160,7 +159,7 @@ export const reloadCSS_ = (action: MergeAction, knownCssStr?: string): SettingsN
     if (OnFirefox && hcChanged_ff && bgIniting_ === BackendHandlersNS.kInitStat.FINISHED) {
       postUpdate_("vomnibarOptions")
     }
-    mergeCSS(settingsCache_.userDefinedCss, action)
+    mergeCSS("", action) // no userDefinedCss anymore: built-in glass theme only
   })
 }
 
@@ -247,7 +246,7 @@ const themeVarsBlock_ = (): string => {
       : "\n:host{" + mode + "}"
 }
 
-export const mergeCSS = (css2Str: string, action: MergeAction | "userDefinedCss"
+export const mergeCSS = (css2Str: string, action: MergeAction
     ): SettingsNS.MergedCustomCSS | void => {
   let css = storageCache_.get("innerCSS")!, idx = css.indexOf("\n")
   css = idx > 0 ? css.slice(0, idx) : css
@@ -485,7 +484,7 @@ void ready_.then((): void => {
         : (!OnChrome || CurCVer_ > BrowserVer.MinUsableCSS$All - 1)
           && (!OnEdge || "all" in ((globalThis as MaybeWithWindow).document!.body as HTMLElement).style)
         ? "a" : "")
-      + ";c4"
+      + ";c5" // c5: userDefinedCss merged content dropped from cached innerCSS
   set_innerCSS_(storageCache_.get("innerCSS") || "")
   if (innerCSS_ && !innerCSS_.startsWith(StyleCacheId_)) {
     storageCache_.set("vomnibarPage_f", "")
@@ -494,7 +493,6 @@ void ready_.then((): void => {
     reloadCSS_(MergeAction.readFromCache, innerCSS_)
     installation_ && installation_.then(details => details && reloadCSS_(MergeAction.rebuildWhenInit))
   }
-  updateHooks_.userDefinedCss = mergeCSS
   /* Chain, don't overwrite: tools.ts registered updateOMNIConf_ on this key. */
   const prevVomnibarHook_ = updateHooks_.vomnibarOptions as
       ((options: SettingsNS.BackendSettings["vomnibarOptions"] | null) => void) | undefined

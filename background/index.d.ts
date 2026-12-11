@@ -321,7 +321,6 @@ declare namespace SettingsNS {
     showActionIcon: boolean;
     showInIncognito: boolean;
     titleIgnoreList: string
-    userDefinedCss: string;
     vimSync: boolean | null;
     vomnibarPage: string;
     omniBlockList: string;

@@ -559,14 +559,14 @@ export const openUrlWithActions = (url: Urls.Url, workType: Urls.WorkType, sed?:
   if (typeof url !== "string") { /* empty */ }
   else if (url || workType !== Urls.WorkType.FakeType) {
     const fill = fillOptionWithMask<C.openUrl>(url, get_cOptions<C.openUrl>().mask
-        , "value", ["url", "url_mask", "url_mark", "value"], cRepeat), exOut: InfoOnSed = {}
+        , "value", ["url", "url_mask", "value"], cRepeat), exOut: InfoOnSed = {}
     if (fill.ok) {
       url = fill.result
       if (fill.useCount) { set_cRepeat(1) }
     }
-    let url_mask = get_cOptions<C.openUrl>().url_mask, umark = get_cOptions<C.openUrl>().url_mark
-    if (url_mask != null || umark != null) {
-      url = /*#__NOINLINE__*/ fillUrlMasks(url, tabs, url_mask != null ? url_mask : umark!)
+    let url_mask = get_cOptions<C.openUrl>().url_mask
+    if (url_mask != null) {
+      url = /*#__NOINLINE__*/ fillUrlMasks(url, tabs, url_mask)
     }
     if (sed) {
       const postSed = parseSedOptions_(get_cOptions<C.openUrl, true>())
@@ -739,7 +739,7 @@ export const openUrl = (tabs?: [Tab] | []): void => {
     }
     return
   }
-  if ((get_cOptions<C.openUrl>().url_mask != null || get_cOptions<C.openUrl>().url_mark != null) && !tabs) {
+  if (get_cOptions<C.openUrl>().url_mask != null && !tabs) {
     return runtimeError_() || <any> void getCurTab(openUrl)
   }
   let rawUrl = get_cOptions<C.openUrl>().url

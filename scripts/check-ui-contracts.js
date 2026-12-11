@@ -68,8 +68,8 @@ for (const enumName of ["kBgCmd", "kFgCmd"]) {
 check("StyleCacheId_ carries a ;cN epoch", /";c\d+"/.test(uiCss) || /;c\d+"/.test(uiCss),
     "bump cN when surfcast.css changes or storage-cached innerCSS goes stale");
 const epoch = (uiCss.match(/";c(\d+)"/) || [])[1];
-check("StyleCacheId_ epoch >= c4 (no regression to a stale-cache era)",
-    epoch !== undefined && +epoch >= 4, "found ;c" + epoch);
+check("StyleCacheId_ epoch >= c5 (no regression to a stale-cache era)",
+    epoch !== undefined && +epoch >= 5, "found ;c" + epoch);
 
 const optionsCss = read("pages/options.css");
 check("options textareas cannot be drag-resized (resize:none on textarea)",

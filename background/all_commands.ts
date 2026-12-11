@@ -142,7 +142,7 @@ set_bgC_([
     key = _key && typeof _key === "string" ? stripKey_(_key).trim() : ""
     key = key.length > 1 || key.length === 1 && !(<RegExpI> /[0-9a-z]/i).test(key)
         && key === key.toUpperCase() && key === key.toLowerCase() ? key : "" // refuse letters in other languages
-    const rawHideHUD = get_cOptions<C.insertMode>().hideHUD ?? get_cOptions<C.insertMode>().hideHud
+    const rawHideHUD = get_cOptions<C.insertMode>().hideHUD
         ?? settingsCache_.hideHud, hideHUD = rawHideHUD === "auto" ? !key : rawHideHUD
     void Promise.resolve(trans_("globalInsertMode", [key && ": " + (key.length === 1 ? `" ${key} "` : `<${key}>`)]))
         .then((msg): void => {
@@ -309,7 +309,7 @@ set_bgC_([
   /* kBgCmd.addBookmark: */ (resolve): void | kBgCmd.addBookmark => {
     const id = get_cOptions<C.openBookmark>().id
     const path: string | UnknownValue = id != null && id + ""
-        || get_cOptions<C.addBookmark>().folder || get_cOptions<C.addBookmark>().path
+        || get_cOptions<C.addBookmark>().folder
     const position = ((get_cOptions<C.addBookmark>().position || "") + "").toLowerCase(
         ) as Extract<BgCmdOptions[C.addBookmark]["position"], string> | ""
     const wantAll = !!get_cOptions<C.addBookmark>().all

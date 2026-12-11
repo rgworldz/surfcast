@@ -546,7 +546,7 @@ export const reloadTab = (tabs: Tab[], [start, ind, end]: Range3, r: OnCmdResolv
 
 export const removeTab = (resolve: OnCmdResolved, phase?: 1 | 2 | 3, tabs?: readonly Tab[]): void => {
   const optHighlighted = get_cOptions<C.removeTab, true>().highlighted
-  const rawGoto = get_cOptions<C.removeTab, true>().goto || (get_cOptions<C.removeTab>().left ? "left" : ""),
+  const rawGoto = get_cOptions<C.removeTab, true>().goto || "",
   gotos = (rawGoto + "").split(/[\/,;\s]/),
   gotoVal = (gotos.length > 1 ? gotos[abs(cRepeat) > 1 ? 1 : 0] : rawGoto + "") as string & typeof rawGoto,
   isGotoReverse = gotoVal === "near" || gotoVal === "reverse" || gotoVal.startsWith("back"),
@@ -595,8 +595,7 @@ export const removeTab = (resolve: OnCmdResolved, phase?: 1 | 2 | 3, tabs?: read
     }
   }
   if (!start && count >= total
-      && (get_cOptions<C.removeTab>().mayClose != null ? get_cOptions<C.removeTab>().mayClose
-            : get_cOptions<C.removeTab>().allow_close) !== true) {
+      && get_cOptions<C.removeTab>().mayClose !== true) {
     if (phase < 2) { // from `getCurTab`
       getCurTabs(removeTab.bind(null, resolve, 3))
     } else {

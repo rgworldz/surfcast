@@ -81,6 +81,10 @@ check("no data-auto-resize relic links/handlers in Options",
 check("main Options page has no Save button (auto-save only)",
     !read("pages/options.html").includes('id="saveOptions"'),
     "post-save bookkeeping lives in markSaved_() in options_defs.ts");
+check("Options landing pane defaults to Search (not keymappings)",
+    read("pages/options_wnd.ts").includes('activatePane_("search")')
+    && !read("pages/options_wnd.ts").includes('activatePane_("keymappings")'),
+    "pages/options_wnd.ts no-hash fallback");
 check("sidebar groups are General/Keys/System (General first) with Launcher label (no Find/Interface/Vomnibar)",
     (() => { const h = read("pages/options.html");
       return h.indexOf(">General<") >= 0 && h.indexOf(">General<") < h.indexOf(">Keys<"); })()

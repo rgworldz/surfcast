@@ -597,7 +597,7 @@ nextTick_((): void => {
     const cells = row.children
     cells.length === 2 && !cells[1].getAttribute("colspan") && cells[1].setAttribute("colspan", "2")
   }
-  !curPane_ && activatePane_("keymappings")
+  !curPane_ && activatePane_("search") // land on Search (first General pane) when opened without a hash
   update()
 })
 

@@ -15,7 +15,7 @@
 - **Glass Vomnibar launcher** — fuzzy-find open tabs, bookmarks, history and URLs from one frosted-glass palette (`o`). Clicking outside dismisses it; `Esc` closes it too.
 - **Link hints** — press `f` and type the labels to follow links/buttons, or act on them (copy URL, open in new tab, hover, download…).
 - **Leader keys with which-key hints** — multi-key sequences such as a `<space>` leader (see [Leader profile](#leader-key-profile)). Pausing on a prefix shows a glass hint panel listing the next keys and actions.
-- **Themes** — a dozen launcher palettes (Catppuccin, One Dark, Tokyo Night, Nord, Dracula, Vaporwave…) picked in Options → Appearance; picking a tile saves instantly. In-page surfaces (link hints, HUD, find bar) follow the theme via CSS variables.
+- **Themes** — a dozen launcher palettes (Catppuccin, One Dark, Tokyo Night, Nord, Dracula…) picked in Options → Appearance; picking a tile saves instantly. In-page surfaces (link hints, HUD, find bar) follow the theme via CSS variables.
 - **Tab groups** — `toggleTabGroup` command groups the current tab (title/color configurable), pinned tabs excluded.
 - **Find mode, visual mode, marks, exclusions, per-site key mappings, custom search engines** (`surfcast://` internal pages such as `surfcast://options` typed in the launcher).
 

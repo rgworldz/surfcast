@@ -117,8 +117,7 @@ needs no changes:
   (Catppuccin Latte), `theme-onedark`, `theme-tokyonight`, `theme-osaka-jade`,
   `theme-nord`, `theme-gruvbox`, `theme-rose-pine` (Dawn/light),
   `theme-kanagawa`, `theme-everforest` (Omarchy palettes), `theme-solarized`
-  (yellow), `theme-ayu` (orange), `theme-dracula` (pink), `theme-vaporwave`
-  (retro pink/cyan/purple) select whole
+  (yellow), `theme-ayu` (orange), `theme-dracula` (pink) select whole
   `--vc-*` palettes in `front/vomnibar.html` (blocks after `#dark`, so they
   win over `dark` when both are present). Pick via the theme tiles in the
   Appearance pane (INTERFACE group; FIND is functional: Search + Vomnibar).

@@ -58,10 +58,13 @@ const setCaptureErr_ = (text: string): void => {
     captureErr_.style.display = text ? "" : "none"
   }
 }
-export function armKeyCapture_ (options?: { cancel?: boolean; t?: string }): void {
+export function armKeyCapture_ (options?: { cancel?: boolean; t?: string; ok?: boolean }): void {
   if (captureBox_) {
     if (!options?.cancel) {
-      options?.t && setCaptureErr_(options.t)
+      if (options?.t) {
+        captureErr_ && setClassName_s(captureErr_, options.ok ? "WKF" : "BH WKF")
+        setCaptureErr_(options.t)
+      }
       return
     }
     set_esc(captureOldEsc_!)
@@ -109,7 +112,7 @@ export function armKeyCapture_ (options?: { cancel?: boolean; t?: string }): voi
       esc!(HandlerResult.ExitNormalMode)
       return HandlerResult.Prevent
     }
-    if (key === "<enter>") {
+    if (key === "<enter>" || rawKey === "\r" || rawKey === "\n") {
       setCaptureErr_("")
       if (buf) {
         post_({ H: kFgReq.key, k: buf, l: event.i, e: getElDesc_(raw_insert_lock) })

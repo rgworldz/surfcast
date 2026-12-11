@@ -301,7 +301,8 @@ collision would silently drop one of them.
 ## Single-match tab jump
 
 `Vomnibar.activateTabSelection keyword="…"` (used by `<leader>v<key>`
-site-tab mappings) normally opens the tab list pre-filtered by the
+site-tab mappings; the `<leader>vA` recorder itself now saves the exact
+page URL via `focusOrLaunch url="…" reuse="reuse-in-cur-wnd"`) normally opens the tab list pre-filtered by the
 keyword. If **exactly one** tab matches (same escaped-regex matching
 against URL/title as the tab completer, incognito-filtered like it) and
 that tab is not the current one, `showVomnibar` now jumps straight to

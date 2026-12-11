@@ -998,27 +998,27 @@ set_bgC_([
     // Register the capture and tell the content script to capture NOW, before resolving the site origin
     // asynchronously: waiting for getCurTab first loses the race against a fast next keypress, which then
     // falls through to the normal key FSM (e.g. `g` opening the `G …` which-key popup instead of being captured).
-    const originPromise = new Promise<string>((resolveOrigin): void => {
+    const urlPromise = new Promise<string>((resolveUrl): void => {
       getCurTab((tabs): void => {
         const tab = tabs && tabs[0], url = tab && getTabUrl(tab)
-        let origin = ""
+        let href = ""
         try {
           const u = new URL(url || "")
-          if (u.protocol === "http:" || u.protocol === "https:") { origin = u.origin }
+          if (u.protocol === "http:" || u.protocol === "https:") { href = u.href }
         } catch { /* not a web page */ }
-        resolveOrigin(origin)
+        resolveUrl(href)
       })
     })
-    const pending = { port, originPromise }
+    const pending = { port, urlPromise }
     set_pendingSiteShortcut_(pending)
     portSendFgCmd(port, kFgCmd.captureKey, true, {}, 1)
-    void originPromise.then((origin): void => {
+    void urlPromise.then((url): void => {
       if (pendingSiteShortcut_ !== pending) { return }
-      if (!origin) {
+      if (!url) {
         set_pendingSiteShortcut_(null)
         showHUDEx(port, "noSiteForShortcut", 1, [])
       } else {
-        showHUDEx(port, "captureKeyPrompt", 0, [origin])
+        showHUDEx(port, "captureKeyPrompt", 0, [new URL(url).origin])
       }
     })
     resolve(1)

@@ -397,7 +397,7 @@ interface CmdOptions {
   [kFgCmd.passNextKey]: {
     normal?: boolean | "force"; expect: "<any-key>"; consume?: boolean; ignoreCase?: boolean
   } & Req.FallbackOptions
-  [kFgCmd.captureKey]: { cancel?: boolean; t?: string }
+  [kFgCmd.captureKey]: { cancel?: boolean; t?: string; ok?: boolean }
   [kFgCmd.framesGoBack]: (Pick<OpenUrlOptions, "reuse" | "position"> & { r?: null }
       | { r: 1 } & ({ u: string; hard?: undefined } | { u?: undefined; hard?: boolean })) & Req.FallbackOptions
   [kFgCmd.goToMark]: {

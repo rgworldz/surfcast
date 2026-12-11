@@ -1719,11 +1719,6 @@ html.dark .gui-segmented button.active {
   flex: 1;
   font-family: ui-monospace, Menlo, Consolas, monospace;
 }
-.km-leader {
-  background: rgba(94,92,230,.20);
-  border-color: rgba(94,92,230,.45);
-  font-weight: 600;
-}
 .km-leader-label {
   align-items: center;
   color: var(--vc-item-caption-color);

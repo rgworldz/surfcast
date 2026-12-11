@@ -842,10 +842,15 @@ nextTick_((): void => {
       return { kind: "raw", text: line }
     })
   }
-  const serialize = (): string =>
-    model.map(r => r.kind === "map"
-        ? `map ${r.keys} ${r.cmd}` + (r.args ? " " + r.args : "")
-        : r.text).join("\n") + (trailingNL && model.length ? "\n" : "")
+  const serialize = (): string => {
+    // Incomplete draft rows (just added, nothing typed yet) stay GUI-only: writing
+    // them would produce `map  ` lines the key checker rejects as empty sequences.
+    const lines = model.filter(r => r.kind === "raw" || (r.keys.trim() && r.cmd.trim()))
+        .map(r => r.kind === "map"
+            ? `map ${r.keys} ${r.cmd}` + (r.args ? " " + r.args : "")
+            : r.text)
+    return lines.join("\n") + (trailingNL && lines.length ? "\n" : "")
+  }
   const writeBack = (): void => {
     const text = serialize()
     if (ta.value !== text) {
@@ -867,8 +872,6 @@ nextTick_((): void => {
     b.setAttribute("data-action", action)
     return b
   }
-  const leaderVal = (): string =>
-    ((document.querySelector("#leaderKey") as HTMLInputElement | null)?.value || "").trim()
   const mkChip = (text: string, cls: string): HTMLSpanElement => {
     const chip = document.createElement("span")
     chip.className = cls; chip.textContent = text
@@ -878,29 +881,16 @@ nextTick_((): void => {
     const row = document.createElement("div")
     row.className = "km-row" + (prefix ? " km-row-child" : "")
     row.setAttribute("data-idx", String(idx))
-    const r = model[idx], leader = leaderVal()
+    const r = model[idx]
     if (r.kind === "raw") {
       row.appendChild(mkInput("km-raw", "raw", r.text, "raw line — comment, unmap, run, shortcut…"))
     } else {
       if (prefix) {
-        // grouped child: leader chip (when the prefix starts with it) + rest chip + leaf
-        if (leader && prefix.startsWith(leader)) {
-          row.appendChild(mkChip(leader, "km-chip km-leader"))
-          const rest = prefix.slice(leader.length)
-          rest && row.appendChild(mkChip(rest, "km-chip"))
-        } else {
-          row.appendChild(mkChip(prefix, "km-chip"))
-        }
+        // grouped child: leaf only (shared prefix, incl. leader, shown once on the group header)
         const leaf = mkInput("km-leaf", "leaf", unitsOf(r.keys).slice(2).join(""), "key")
         leaf.setAttribute("data-prefix", prefix)
         leaf.title = "full keys: " + r.keys
         row.appendChild(leaf)
-      } else if (leader && r.keys.startsWith(leader) && r.keys.length > leader.length) {
-        row.appendChild(mkChip(leader, "km-chip km-leader"))
-        const suffix = mkInput("km-keys", "suffix", r.keys.slice(leader.length), "keys after leader")
-        suffix.setAttribute("data-leader", leader)
-        suffix.title = "full keys: " + r.keys
-        row.appendChild(suffix)
       } else {
         row.appendChild(mkInput("km-keys", "keys", r.keys, "keys"))
       }
@@ -931,14 +921,7 @@ nextTick_((): void => {
           const head = document.createElement("button")
           head.type = "button"; head.className = "km-group-head"; head.setAttribute("data-action", "toggle-group")
           head.setAttribute("data-group", prefix)
-          const leader = leaderVal()
-          if (leader && prefix.startsWith(leader)) {
-            head.appendChild(mkChip(leader, "km-chip km-leader"))
-            const rest = prefix.slice(leader.length)
-            rest && head.appendChild(mkChip(rest, "km-chip"))
-          } else {
-            head.appendChild(mkChip(prefix, "km-chip"))
-          }
+          head.appendChild(mkChip(prefix, "km-chip"))
           const cnt = document.createElement("span")
           cnt.className = "km-group-count"; cnt.textContent = String(j - i)
           const chev = document.createElement("span")
@@ -974,8 +957,6 @@ nextTick_((): void => {
       if (target.dataset["field"] === "raw") { r.text = target.value }
     } else if (target.dataset["field"] === "leaf") {
       r.keys = (target.getAttribute("data-prefix") || "") + target.value
-    } else if (target.dataset["field"] === "suffix") {
-      r.keys = (target.getAttribute("data-leader") || "") + target.value
     } else if (r.kind === "map") {
       r[target.dataset["field"] as "keys" | "cmd" | "args"] = target.value
     }
@@ -1013,10 +994,7 @@ nextTick_((): void => {
   ta.addEventListener("input", (): void => {
     if (!suppressed && !guiEdited) { refresh() }
   })
-  const leaderInput = document.querySelector("#leaderKey") as HTMLInputElement | null
-  leaderInput && leaderInput.addEventListener("input", (): void => {
-    render() // re-chip rows with the new leader prefix
-  })
+
   /* command suggestions from the shipped help-dialog strings (free text still allowed) */
   void fetch("/i18n/en/help_dialog.json").then(r => r.json())
       .then((d: unknown): void => {

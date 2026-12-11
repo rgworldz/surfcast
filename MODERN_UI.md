@@ -186,6 +186,13 @@ npm run debug        # gulp local2 -> dist/ (unpacked extension)
 
 (Production builds: `npm run chrome` / `npm run mv3-firefox` as before.)
 
+Prebuilt build: [`releases/surfcast-0.1.1.crx`](releases/surfcast-0.1.1.crx)
+(CRX3, MV3, version `0.1.1`) is committed to the repo — drag it onto
+`chrome://extensions` with Developer mode on to install without building.
+It is packed with a local signing key (not in the repo), giving it the
+stable extension ID `glhpkbnmcmgbeehdhbcdbncnpicpeano`; rebuilds must reuse
+that key to keep the same ID. See "Option A" in [README.md](README.md).
+
 Visual preview without loading the extension (renders the real
 `front/vomnibar.html` CSS in an iframe with mock suggestions, plus HUD /
 find / link-hint samples using the real `front/surfcast.css`):

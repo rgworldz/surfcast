@@ -50,9 +50,21 @@
 
 *Leader keys with which-key hints — pausing on `<space>` lists the next key and its action.*
 
-## Install (unpacked, for Chromium-based browsers)
+## Install (for Chromium-based browsers)
 
-### 1. Prerequisites
+### Option A — Prebuilt `.crx` (no build needed)
+
+Download **[`releases/surfcast-0.1.1.crx`](releases/surfcast-0.1.1.crx)**, then:
+
+1. Open your browser's extensions page (`chrome://extensions`, `brave://extensions`, …) and enable **Developer mode**.
+2. **Drag the `.crx` file onto the extensions page** and confirm the install. (Browsers block installing a `.crx` by double-click/`file://` — drag-and-drop in Developer mode is the supported sideload path.)
+3. Make sure only **one** Surfcast install is enabled — remove any other Surfcast/Vimium-C card first; two installs fight over every keypress and keep separate settings storage.
+
+This build is signed with a local key, so its extension ID is `glhpkbnmcmgbeehdhbcdbncnpicpeano` (version `0.1.1`, MV3, CRX3) — it installs as its own extension alongside the Web Store one rather than updating it.
+
+### Option B — Build from source (unpacked)
+
+#### 1. Prerequisites
 
 You need **Node.js 18 or newer (LTS recommended)** — it includes `npm`, and that is the only tool required to build; all build dependencies are pure JavaScript, so no compiler or native toolchain is needed. **Git** is optional (only if you clone instead of downloading a ZIP).
 
@@ -64,7 +76,7 @@ You need **Node.js 18 or newer (LTS recommended)** — it includes `npm`, and th
 
 Verify with `node --version` and `npm --version`.
 
-### 2. Get the code and build
+#### 2. Get the code and build
 
 ```sh
 git clone https://github.com/rgworldz/surfcast.git
@@ -75,7 +87,7 @@ npm run build
 
 The same commands work on macOS/Linux terminals and in Windows PowerShell. This produces a standard MV3 unpacked build in `dist/`. (Maintainers: the release variant is `npx gulp dist` with the `BUILD_BTypes` / `BUILD_MinCVer` / `BUILD_NeedCommit` environment variables set — in PowerShell, `$env:BUILD_BTypes="1"` etc. See [MODERN_UI.md](MODERN_UI.md) for the redesign notes, design tokens and internal architecture.)
 
-### 3. Load unpacked in your browser
+#### 3. Load unpacked in your browser
 
 1. Open your browser's extensions page and enable **Developer mode**.
 2. **Load unpacked** → select the `dist/` folder.

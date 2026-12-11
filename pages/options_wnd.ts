@@ -902,6 +902,7 @@ nextTick_((): void => {
       args.title = r.args
       row.appendChild(args)
     }
+    row.appendChild(mkBtn("⧉", "dup", "Duplicate row"))
     row.appendChild(mkBtn("×", "del", "Delete row"))
     return row
   }
@@ -980,6 +981,8 @@ nextTick_((): void => {
     guiEdited = true
     if (action === "del") {
       model.splice(idx, 1)
+    } else if (action === "dup") {
+      model.splice(idx + 1, 0, { ...model[idx] })
     } else { return }
     writeBack(); render(); focusRow(idx)
   })

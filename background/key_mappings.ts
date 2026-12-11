@@ -542,6 +542,8 @@ const hintLabelsPretty_: { [cmd: string]: string } = {
   "copyCurrentUrl": "Copy URL",
   "togglePinTab": "Pin/unpin tab",
   "toggleTabGroup": "Group/ungroup tab",
+  "moveTabToFirst": "Move tab to first",
+  "moveTabToLast": "Move tab to last",
   "addSiteTabShortcut": "Add site shortcut",
   "LinkHints.activate": "Link hints",
   "LinkHints.activateOpenInNewTab": "Link hints (new tab)",
@@ -610,10 +612,13 @@ const populateKeyMap_ = (value: string | null): void => {
           | (orderedKeys.join().includes(":i>") ? kMapKey.directInsert : kMapKey.NONE))
     }
     let tmp: ChildKeyFSM | ValidChildKeyAction | undefined
+    const leader = leaderKey_()
     for (let index = 0; index < orderedKeys.length; index++) {
       const key = orderedKeys[index], arr = key.match(keyRe_)!, last = arr.length - 1
       const key1 = stripKey_(arr[0]), val1 = ref.get(key1) as KeyAction.cmd | ChildKeyFSM | undefined
-      if (index >= builtinOffset_ && key !== `${leaderKey_()}vA` && val1 !== undefined // a built-in mapping can only use up to 2 keys
+      // 3-stroke built-ins are exempt from the 2-key builtin cap below: the recorder (`<leader>vA`)
+      // and the whole `<leader>m…` tab-management group.
+      if (index >= builtinOffset_ && key !== `${leader}vA` && !key.startsWith(`${leader}m`) && val1 !== undefined // a built-in mapping can only use up to 2 keys
           && (val1 === KeyAction.cmd || last === 0 || typeof val1[arr[1]] === "object")) {
         keyToCommandMap_.delete(key)
         continue;
@@ -744,6 +749,9 @@ const defaultKeyMappings_ = (leader: string = leaderKey_()): string =>
   ` ${leader}vA ` + AsC_("addSiteTabShortcut")              + ` ${leader}S ` + AsC_("focusOptions")                  +
   ` ${leader}H `  + AsC_("clearHistory")                     + ` ${leader}b ` + AsC_("Vomnibar.activateBookmarks")    +
   ` ${leader}o `  + AsC_("Vomnibar.activate")                + ` ${leader}t ` + AsC_("Vomnibar.activateTabs")        +
+  ` ${leader}m< ` + AsC_("moveTabToFirst")                    + ` ${leader}m> ` + AsC_("moveTabToLast")                 +
+  ` ${leader}mx ` + AsC_("removeTab")                         + ` ${leader}mo ` + AsC_("closeOtherTabs")                +
+  ` ${leader}mL ` + AsC_("closeTabsOnLeft")                   + ` ${leader}mR ` + AsC_("closeTabsOnRight")              +
   (Build.NDEBUG ? "" : ` <a-s-f12> ${AsC_("debugBackground")} <s-f12> ${CNameLiterals.focusOptions}`)
 
 export const availableCommands_: { readonly [key in kCName]: CommandsNS.Description } & SafeObject = {
@@ -870,6 +878,8 @@ export const availableCommands_: { readonly [key in kCName]: CommandsNS.Descript
   mainFrame: [ kBgCmd.mainFrame, kCxt.bg, 1 ],
   moveTabLeft: [ kBgCmd.moveTab, kCxt.bg, 0, { $count: -1 } ],
   moveTabRight: [ kBgCmd.moveTab, kCxt.bg, 0 ],
+  moveTabToFirst: [ kBgCmd.moveTab, kCxt.bg, 0, { $count: -1e6 } ],
+  moveTabToLast: [ kBgCmd.moveTab, kCxt.bg, 0, { $count: 1e6 } ],
   moveTabToIncognito: [ kBgCmd.moveTabToNewWindow, kCxt.bg, 1, { incognito: true } ],
   moveTabToNewWindow: [ kBgCmd.moveTabToNewWindow, kCxt.bg, /** 30 in tab_commands.ts */ 0 ],
   moveTabToNextWindow: [ kBgCmd.moveTabToNextWindow, kCxt.bg, 0 ],

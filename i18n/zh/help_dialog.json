@@ -117,6 +117,8 @@
   "mainFrame": "移动键盘焦点到最外层页面",
   "moveTabLeft": "向左移动标签页",
   "moveTabRight": "向右移动标签页",
+  "moveTabToFirst": "将标签页移到最左侧",
+  "moveTabToLast": "将标签页移到最右侧",
   "moveTabToIncognito": "在无痕窗口中打开当前网页",
   "moveTabToNewWindow": "移动标签页到新窗口",
   "moveTabToNextWindow": "移动当前标签页到下一个窗口",

@@ -358,6 +358,8 @@ const commandGroups_: {
     , "closeOtherTabs", 1, "$filter=\"\"/url/url+hash/url+title"
     , "moveTabLeft", 1, "$group=true"
     , "moveTabRight", 1, "$group=true"
+    , "moveTabToFirst", 1, "$group=true"
+    , "moveTabToLast", 1, "$group=true"
     , "toggleContentSetting", 1, "$type=images"
     , "enableContentSettingTemp", 1
     , "clearContentSettings", 1

@@ -310,6 +310,16 @@ it (`selectTab` + window focus) without opening the omnibar. Zero
 matches, multiple matches, or only-the-current-tab matches fall through
 to the omnibar list unchanged.
 
+## Leader-m tab actions (built-in)
+
+The `<leader>m` group is baked into the defaults (leader = configured
+`leaderKey`): `m<` `moveTabToFirst`, `m>` `moveTabToLast` (new
+`moveTab` aliases with `$count: ±1e6`, clamped in the handler),
+`mx` `removeTab` (close current only), `mo` `closeOtherTabs`,
+`mL`/`mR` `closeTabsOnLeft/Right`. The 3-stroke builtin exemption in
+`populateKeyMap_` (previously only `<leader>vA`) also covers
+`<leader>m…`; user mappings still override built-ins.
+
 ## Roadmap
 
 - **which-key++**: icons in the hint-label table + a `whichKeyHint`

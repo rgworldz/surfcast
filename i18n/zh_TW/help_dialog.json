@@ -117,6 +117,8 @@
   "mainFrame": "移動鍵盤焦點到最外層頁面",
   "moveTabLeft": "向左移動分頁",
   "moveTabRight": "向右移動分頁",
+  "moveTabToFirst": "將分頁移到最左側",
+  "moveTabToLast": "將分頁移到最右側",
   "moveTabToIncognito": "在無痕視窗中打開當前網頁",
   "moveTabToNewWindow": "移動分頁到新視窗",
   "moveTabToNextWindow": "移動當前分頁到下一個視窗",

@@ -28,6 +28,7 @@ const groupLabels_ = (): { [key: string]: string } => {
     [`${leader}g`]: "Go to tab",
     [`${leader}v`]: "Go to tab",
     [`${leader}t`]: "Tabs",
+    [`${leader}m`]: "Tab actions",
     "g": "Go to…",
   }
 }
@@ -42,9 +43,14 @@ const entriesFor_ = (prefix: string): Array<[string, Entry]> => {
     let stroke: string, remainder: string
     if (rest.charAt(0) === "<") {
       const end = rest.indexOf(">")
-      if (end < 0) { continue }
-      stroke = rest.slice(0, end + 1)
-      remainder = rest.slice(end + 1)
+      if (end < 0) {
+        // No closing ">" ahead: a literal "<" stroke (e.g. <leader>m<), not an angled token.
+        stroke = "<"
+        remainder = rest.slice(1)
+      } else {
+        stroke = rest.slice(0, end + 1)
+        remainder = rest.slice(end + 1)
+      }
     } else {
       stroke = rest.charAt(0)
       remainder = rest.slice(1)

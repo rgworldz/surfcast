@@ -435,6 +435,8 @@ interface CmdNameIds {
   mainFrame: kBgCmd.mainFrame
   moveTabLeft: kBgCmd.moveTab
   moveTabRight: kBgCmd.moveTab
+  moveTabToFirst: kBgCmd.moveTab
+  moveTabToLast: kBgCmd.moveTab
   moveTabToIncognito: kBgCmd.moveTabToNewWindow
   moveTabToNewWindow: kBgCmd.moveTabToNewWindow
   moveTabToNextWindow: kBgCmd.moveTabToNextWindow

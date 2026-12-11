@@ -110,6 +110,8 @@
   "mainFrame": "Select the tab's main/top frame",
   "moveTabLeft": "Move tab to the left",
   "moveTabRight": "Move tab to the right",
+  "moveTabToFirst": "Move tab to the first position",
+  "moveTabToLast": "Move tab to the last position",
   "moveTabToIncognito": "Make tab in incognito window",
   "moveTabToNewWindow": "Move N tabs to new window",
   "moveTabToNextWindow": "Move tab to next window",

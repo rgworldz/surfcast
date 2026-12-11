@@ -58,7 +58,6 @@ Download **[`releases/surfcast-0.1.1.crx`](releases/surfcast-0.1.1.crx)**, then:
 
 1. Open your browser's extensions page (`chrome://extensions`, `brave://extensions`, …) and enable **Developer mode**.
 2. **Drag the `.crx` file onto the extensions page** and confirm the install. (Browsers block installing a `.crx` by double-click/`file://` — drag-and-drop in Developer mode is the supported sideload path.)
-3. Enable only **one** Surfcast install — remove any other Surfcast/Vimium-C card first (two installs fight over every keypress and keep separate settings).
 
 ### Option B — Build from source (unpacked)
 
@@ -89,8 +88,7 @@ The same commands work on macOS/Linux terminals and in Windows PowerShell. This 
 
 1. Open your browser's extensions page and enable **Developer mode**.
 2. **Load unpacked** → select the `dist/` folder.
-3. Make sure only **one** Surfcast install is enabled — two installs of the same code will fight over every keypress. If you load it again later, remove the old card first; each install has separate settings storage.
-4. After updating files in `dist/`, click **Reload** on the card and hard-refresh already-open tabs.
+3. After updating files in `dist/`, click **Reload** on the card and hard-refresh already-open tabs.
 
 ## Usage basics
 

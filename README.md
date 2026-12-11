@@ -21,9 +21,9 @@
 
 ## Screenshots
 
-![Vomnibar launcher](images/vomnibar-launcher.jpg)
+![Surfcast launcher](images/surfcast-launcher.jpg)
 
-*The Vomnibar launcher — fuzzy-find tabs, bookmarks, history and URLs from one glass palette (`o`); number badges jump straight to a result.*
+*The Surfcast launcher — fuzzy-find tabs, bookmarks, history and URLs in one place (`o`); number badges jump straight to a result.*
 
 **Themes** — a dozen palettes, picked in Settings → Appearance:
 

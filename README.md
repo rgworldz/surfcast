@@ -52,7 +52,7 @@
 
 ![Settings page](images/settings-search.jpg)
 
-*Settings — macOS-style sidebar (General / Keys / System) with solid grouped cards and auto-save; the default search engine is picked from a Chrome-style Change dialog instead of editing raw URL text.*
+*Settings — modern looks, auto-saves as you type (no Save button), follows your OS light/dark theme, with themes and a structured key-mapping editor.*
 
 ## Install (unpacked, for Chromium-based browsers)
 

@@ -337,7 +337,12 @@ s@^https://(?:www\\.)?google\\.com(?:\\.[^/]+)?/url\\?(?:[^&#]+&)*?url=([^&#]+)@
 p@^https://item\\.m\\.jd\\.com/product/(\\d+)\\.html\\b@https://item.jd.com/$1.html@`,
     exclusionListenHash: true,
     exclusionOnlyFirstMatch: false,
-    exclusionRules: [{ passKeys: "", pattern: ":https://mail.google.com/" }],
+    // No Gmail exclusion by default: upstream Vimium C wholly disables Surfcast on
+    // mail.google.com (empty passKeys), letting Gmail's own shortcuts take every key.
+    // Surfcast still yields in Gmail search/compose via insert mode on editable focus.
+    // Users who want Gmail shortcuts on specific keys can add a rule in
+    // Options → Exclusions with those keys in "Keys" (listed keys pass through).
+    exclusionRules: [],
     extAllowList: OnChrome
 ? `# modified versions of X New Tab and PDF Viewer,
 # NewTab Adapter, and Shortcuts Forwarding Tool

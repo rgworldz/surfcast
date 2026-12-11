@@ -18,7 +18,7 @@
  * Keep these numbers in sync, or the iframe computed by vomnibar.ts will clip/overflow.
  * Visual-only restyles must not change vertical metrics (heights, vertical padding).
  */
-html{overflow:hidden;padding:9px 12px 10px;}
+html{overflow:hidden;padding:9px 12px 10px;/* Alpha-0 image keeps the canvas transparent: with a transparent root, Blink propagates body's panel background to the whole iframe canvas, painting a square-cornered rectangle over the padding/shadow area. */background-image:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0));}
 body{
 	--vc-accent:#5e5ce6;
 	--vc-accent-soft:rgba(94,92,230,.14);

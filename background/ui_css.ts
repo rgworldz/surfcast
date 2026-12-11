@@ -202,7 +202,7 @@ const themeVarSets_: { [token: string]: string[] } = {
   "theme-dracula": ["#f1fa8c", "rgba(241,250,140,.55)", "rgba(255,121,198,.96)", "rgba(255,85,150,.96)", "#282a36", "#f1fa8c", "rgba(40,42,54,.88)", "rgba(33,34,44,.90)", "rgba(40,42,54,.92)", "rgba(28,29,38,.92)", "#f8f8f2", "rgba(248,248,242,.32)", "rgba(255,121,198,.16)", "rgba(255,121,198,.75)", "rgba(255,121,198,.36)", "#ff79c6", "rgba(33,34,44,.90)", "#f8f8f2", "rgba(248,248,242,.18)", "rgba(33,34,44,.87)", "rgba(28,29,38,.90)", "#ff79c6", "#ffb86c", "#f8f8f2", "rgba(248,248,242,.55)"],
 }
 const themeVarNames_ = ["--sc-match", "--sc-match-soft", "--sc-active-a", "--sc-active-b", "--sc-active-ink", "--sc-active-match", "--sc-hint-bg1", "--sc-hint-bg2", "--sc-hint-bg1d", "--sc-hint-bg2d", "--sc-hint-ink", "--sc-hint-border", "--sc-ih-bg", "--sc-ih-border", "--sc-ihs-bg", "--sc-ihs-border", "--sc-panel-bg", "--sc-panel-ink", "--sc-panel-border", "--sc-hud-bg", "--sc-hud-bg-d", "--sc-wk-title", "--sc-wk-key", "--sc-wk-label", "--sc-wk-foot"]
-/** Only indices 0 (match), 15 (ihsBorder) and 19 (hudBg) are read. */
+/** Only indices 15 (ihsBorder) and 19 (hudBg) are read. */
 const defaultThemeVals_: string[] = ["#ffb020", "", "", "", "", "", "", "", "", "", "#fff", "", "", "", "", "#a5a0ff", "", "", "", "rgba(28,28,34,.80)"]
 const parseColor_ = (s: string): [number, number, number] => {
   const hex = (<RegExpI> /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i).exec(s || "")
@@ -225,22 +225,18 @@ const hslToRgb_ = (h: number, s: number, l: number): [number, number, number] =>
   return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)]
 }
 const rgbaOf_ = (rgb: [number, number, number], a: number): string => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`
-/** Mode HUD tints derived from the active theme: insert = match hue rotated +150,
- * visual = ihsBorder accent, visual-line/caret = accent ∓45. Backgrounds are mixed
- * toward the theme HUD background; ink/border lightness flips for light themes. */
+/** The single HUD mode tint, derived from the active theme's main accent
+ * (`ihsBorder`): insert and every visual sub-mode share it — intentionally not
+ * differentiated. Background is mixed toward the theme HUD background; ink/border
+ * lightness flips for light themes. */
 const modeVarsFor_ = (vals: string[]): string => {
   const hud = parseColor_(vals[19])
   const light = (hud[0] * 299 + hud[1] * 587 + hud[2] * 114) / 255000 > .6
-  const accent = rgbToHsl_(...parseColor_(vals[15])), match = rgbToHsl_(...parseColor_(vals[0]))
-  const defs: ReadonlyArray<readonly [string, readonly [number, number], number]> = [
-    ["im", match, 150], ["vm", accent, 0], ["vml", accent, 45], ["vmc", accent, -45],
-  ]
-  return defs.map(([name, [h, s0], rot]): string => {
-    const hue = (h + rot + 360) % 360, sat = Math.min(Math.max(s0, .5), .85)
-    const c = hslToRgb_(hue, sat, light ? .62 : .3), t = light ? .45 : .35
-    const bg: [number, number, number] = [0, 1, 2].map(i => Math.round(c[i] * t + hud[i] * (1 - t))) as never
-    return `--sc-${name}-bg:${rgbaOf_(bg, .9)};--sc-${name}-border:${rgbaOf_(hslToRgb_(hue, sat, light ? .45 : .68), .85)};--sc-${name}-ink:${rgbaOf_(hslToRgb_(hue, Math.min(sat, .7), light ? .3 : .86), 1)}`
-  }).join(";")
+  const [hue, s0] = rgbToHsl_(...parseColor_(vals[15]))
+  const sat = Math.min(Math.max(s0, .5), .85)
+  const c = hslToRgb_(hue, sat, light ? .62 : .3), t = light ? .45 : .35
+  const bg: [number, number, number] = [0, 1, 2].map(i => Math.round(c[i] * t + hud[i] * (1 - t))) as never
+  return `--sc-mode-bg:${rgbaOf_(bg, .9)};--sc-mode-border:${rgbaOf_(hslToRgb_(hue, sat, light ? .45 : .68), .85)};--sc-mode-ink:${rgbaOf_(hslToRgb_(hue, Math.min(sat, .7), light ? .3 : .86), 1)}`
 }
 const themeVarsBlock_ = (): string => {
   const styles = (settingsCache_.vomnibarOptions && settingsCache_.vomnibarOptions.styles || "") + ""
@@ -489,7 +485,7 @@ void ready_.then((): void => {
         : (!OnChrome || CurCVer_ > BrowserVer.MinUsableCSS$All - 1)
           && (!OnEdge || "all" in ((globalThis as MaybeWithWindow).document!.body as HTMLElement).style)
         ? "a" : "")
-      + ";c3"
+      + ";c4"
   set_innerCSS_(storageCache_.get("innerCSS") || "")
   if (innerCSS_ && !innerCSS_.startsWith(StyleCacheId_)) {
     storageCache_.set("vomnibarPage_f", "")

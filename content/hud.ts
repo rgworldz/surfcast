@@ -19,18 +19,13 @@ let timer: ValidTimeoutID = TimerID.None
 
 export { box as hud_box, text as hud_text, opacity_ as hud_opacity, timer as hud_tipTimer }
 
-const modeClasses_ = ["IM", "VM", "VML", "VMC"]
-/** Subtle per-mode HUD tint (see `.HUD.IM`/`.VM`… in surfcast.css): insert teal,
- * visual violet, visual-line blue, caret sky; "" is the neutral pill. */
-const hudModeClass_ = (): string => {
-  const vm = visual_mode_name
-  return vm ? vm === VisualModeNS.Mode.Line ? "VML" : vm === VisualModeNS.Mode.Caret ? "VMC" : "VM"
-      : insert_global_ || raw_insert_lock ? "IM" : ""
-}
+/** One shared HUD tint for every non-normal mode (insert/visual/line/caret all use the
+ * main theme accent via `.HUD.M` in surfcast.css — intentionally not differentiated);
+ * "" is the neutral pill. */
+const hudModeClass_ = (): string =>
+  visual_mode_name || insert_global_ || raw_insert_lock ? "M" : ""
 const applyHudMode_ = (): void => {
-  if (!box) { return }
-  const cls = hudModeClass_()
-  for (const c of modeClasses_) { toggleClass_s(box, c, c === cls) }
+  if (box) { toggleClass_s(box, "M", !!hudModeClass_()) }
 }
 
 export const hudTip = (tid: kTip | HintMode, duration?: 0 | 0.0001 | 1 | 2, args?: Array<string | number> | string

@@ -33,11 +33,11 @@ extension card and hard-refresh tabs after rebuilding.
 ## Themes & mode tints
 
 Theme palettes live in `themeVarSets_` (`background/ui_css.ts`); picking a tile rewrites
-the `theme-*` token in `vomnibarOptions.styles`. HUD mode tints (`.IM`/`.VM`/`.VML`/`.VMC`
-in `front/surfcast.css`, applied by `applyHudMode_` in `content/hud.ts`) are derived there
-too: insert = `match` hue +150°, visual = `ihsBorder` accent, line/caret = accent ∓45°,
-mixed toward the theme HUD background (see `modeVarsFor_`). The fixed `--sc-im-*` values
-in CSS are only a pre-JS fallback. Surfcast's Options has no custom-CSS editor; the
+the `theme-*` token in `vomnibarOptions.styles`. The HUD mode tint (`.M` in
+`front/surfcast.css`, applied by `applyHudMode_` in `content/hud.ts`) is derived there
+too: one shared colour from the theme's main `ihsBorder` accent, mixed toward the theme
+HUD background — insert and visual modes intentionally use the same tint (see
+`modeVarsFor_`). The fixed `--sc-mode-*` values in CSS are only a pre-JS fallback. Surfcast's Options has no custom-CSS editor; the
 built-in glass theme is the look (`userDefinedCss` still merges if present in storage).
 
 ## Enum append trap

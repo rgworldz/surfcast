@@ -59,6 +59,8 @@ Download **[`releases/surfcast-0.1.1.crx`](releases/surfcast-0.1.1.crx)**, then:
 1. Open your browser's extensions page (`chrome://extensions`, `brave://extensions`, …) and enable **Developer mode**.
 2. **Drag the `.crx` file onto the extensions page** and confirm the install. (Browsers block installing a `.crx` by double-click/`file://` — drag-and-drop in Developer mode is the supported sideload path.)
 
+> **Chrome note:** recent consumer Chrome versions auto-disable sideloaded `.crx` installs via Safety Check (“Chrome can't verify where this extension comes from”), and the toggle may refuse to stay on. On Chrome, prefer Option B (Load unpacked); the `.crx` works on Chromium forks such as Brave/Helium and older Chrome.
+
 ### Option B — Build from source (unpacked)
 
 #### 1. Prerequisites

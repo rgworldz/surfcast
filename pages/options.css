@@ -1910,9 +1910,11 @@ html.dark .gui-segmented button.active {
 }
 .se-opt.selected .se-radio {
   border-color: var(--vc-input-focus-border-color);
+  border-color: AccentColor;
 }
 .se-opt.selected .se-radio::after {
   background: var(--vc-input-focus-border-color);
+  background: AccentColor;
   border-radius: 50%;
   content: "";
   height: 9px;
@@ -1937,15 +1939,17 @@ html.dark .gui-segmented button.active {
   padding: 0 18px;
 }
 .se-btn-primary {
-  background: #0a84ff;
+  background: var(--vc-input-focus-border-color);
+  background: AccentColor; /* follows the OS accent color (macOS Appearance > Accent) */
   border: none;
   border-radius: 99px;
   color: #fff;
+  color: AccentColorText;
   font-size: 13.5px;
   font-weight: 600;
   height: 34px;
   padding: 0 20px;
 }
 .se-btn-primary:hover {
-  background: #409cff;
+  filter: brightness(1.08);
 }

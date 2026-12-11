@@ -1011,6 +1011,7 @@ nextTick_((): void => {
     ["Brave", "https://search.brave.com/search?q=$s", "#fb542b", "search.brave.com"],
     ["Microsoft Bing", "https://www.bing.com/search?q=%s", "#258ff4", "bing.com"],
     ["DuckDuckGo", "https://duckduckgo.com/?q=$s", "#de5833", "duckduckgo.com"],
+    ["百度", "https://www.baidu.com/s?ie=UTF-8&wd=%s", "#2932e1", "baidu.com"],
   ]
   const setAvatar = (avatar: HTMLElement, initial: string, color: string, domain: string): void => {
     avatar.textContent = initial

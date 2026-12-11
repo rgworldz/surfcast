@@ -81,6 +81,12 @@ check("no data-auto-resize relic links/handlers in Options",
 check("main Options page has no Save button (auto-save only)",
     !read("pages/options.html").includes('id="saveOptions"'),
     "post-save bookkeeping lives in markSaved_() in options_defs.ts");
+check("sidebar groups are Keys/General/System with Launcher label (no Find/Interface/Vomnibar)",
+    />General</.test(read("pages/options.html"))
+    && !/>Find</.test(read("pages/options.html"))
+    && !/>Interface</.test(read("pages/options.html"))
+    && !/<span>Vomnibar</.test(read("pages/options.html")),
+    "pages/options.html sidebar nav (data-pane ids stay vomnibar/search for compat)");
 check("key-mappings GUI present (structured rows over hidden textarea)",
     read("pages/options.html").includes('id="kmGui"')
     && read("pages/options_wnd.ts").includes("kmRows"),

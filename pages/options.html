@@ -28,10 +28,9 @@
         <a class="nav-item" href="#keyMappings" data-pane="keymappings"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11h.01M10 11h.01M14 11h.01M18 11h.01M7 14.5h10"/></svg></span><span>Key mappings</span></a>
         <a class="nav-item" href="#linkHintCharacters" data-pane="linkhints"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l6.5 17 2.3-7.3L21 10.5z"/></svg></span><span>Link hints</span></a>
         <a class="nav-item" href="#keyLayout" data-pane="keyboard"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6.5 10h.01M10.5 10h.01M14.5 10h.01M18 10h.01M8.5 14.5h7"/></svg></span><span>Keyboard</span></a>
-        <div class="nav-group">Find</div>
+        <div class="nav-group">General</div>
         <a class="nav-item" href="#searchUrl" data-pane="search"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16.7 16.7"/></svg></span><span>Search</span></a>
-        <a class="nav-item" href="#vomnibarOptions" data-pane="vomnibar"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M6.5 9.5L9 12l-2.5 2.5M11.5 15H17"/></svg></span><span>Vomnibar</span></a>
-        <div class="nav-group">Interface</div>
+        <a class="nav-item" href="#vomnibarOptions" data-pane="vomnibar"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M6.5 9.5L9 12l-2.5 2.5M11.5 15H17"/></svg></span><span>Launcher</span></a>
         <a class="nav-item" href="#themePicker" data-pane="appearance"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18z" fill="currentColor" stroke="none"/></svg></span><span>Appearance</span></a>
         <a class="nav-item" href="#smoothScroll" data-pane="behavior"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="16.5" cy="12" r="2.4"/></svg></span><span>Behavior</span></a>
         <div class="nav-group">System</div>
@@ -130,7 +129,7 @@
         <td>
           <div class="km-gui" id="kmGui">
             <div class="gui-row km-toolbar">
-              <label class="km-leader-label" title="Prefix key for the built-in leader shortcuts (e.g. <space>o for the Vomnibar). Changing it moves only built-in leader defaults; your own map <space>… lines stay as written.">Leader
+              <label class="km-leader-label" title="Prefix key for the built-in leader shortcuts (e.g. <space>o for the Launcher). Changing it moves only built-in leader defaults; your own map <space>… lines stay as written.">Leader
                 <input id="leaderKey" type="text" data-model="NonEmptyText" class="code km-leader-input" autocomplete="off"
                   placeholder="&lt;space&gt;" />
               </label>
@@ -532,7 +531,7 @@ key: https://c.com/$s/space=\s\ space_end
             </label>
           </td>
           <td class="help"><div class="help-inner" data-i="62">
-            Affect some animation of HUD and Vomnibar. If partially selected, it will always reduce motion.
+            Affect some animation of HUD and Launcher. If partially selected, it will always reduce motion.
           </div></td>
         </tr>
         <tr data-pane="behavior">
@@ -649,11 +648,11 @@ host.com##.class,#id-selector
             The default value may collapse some search suggestions. </span>
           </div></td>
         </tr>
-      <tr class="pane-head" data-pane="appearance"><td colspan="3"><h2>Appearance</h2><p class="pane-desc">Theme for the Vomnibar launcher. In-page surfaces use Surfcast’s glass theme.</p></td></tr>
+      <tr class="pane-head" data-pane="appearance"><td colspan="3"><h2>Appearance</h2><p class="pane-desc">Theme for the Launcher. In-page surfaces use Surfcast’s glass theme.</p></td></tr>
       <tr data-pane="appearance">
         <td class="caption">Theme</td>
         <td>
-          <div class="theme-picker" id="themePicker" role="group" aria-label="Vomnibar theme">
+          <div class="theme-picker" id="themePicker" role="group" aria-label="Launcher theme">
             <button type="button" class="theme-tile" data-theme="" style="--tile-a:#dcdce2;--tile-b:#f5f5f8;--tile-accent:#5e5ce6"><span class="theme-swatch"></span><span class="theme-name">Default</span></button>
             <button type="button" class="theme-tile" data-theme="theme-mocha" style="--tile-a:#1e1e2e;--tile-b:#181825;--tile-accent:#cba6f7"><span class="theme-swatch"></span><span class="theme-name">Mocha</span></button>
             <button type="button" class="theme-tile" data-theme="theme-latte" style="--tile-a:#eff1f5;--tile-b:#e6e9ef;--tile-accent:#8839ef"><span class="theme-swatch"></span><span class="theme-name">Latte</span></button>
@@ -670,11 +669,11 @@ host.com##.class,#id-selector
             <button type="button" class="theme-tile" data-theme="theme-dracula" style="--tile-a:#282a36;--tile-b:#21222c;--tile-accent:#ff79c6"><span class="theme-swatch"></span><span class="theme-name">Dracula</span></button>
           </div>
         </td>
-        <td class="help"><div class="help-inner line-help">Pick a palette for the Vomnibar. The matching <var>theme-*</var> token is written into Vomnibar settings (<var>styles</var>); other style tokens are preserved.</div></td>
+        <td class="help"><div class="help-inner line-help">Pick a palette for the Launcher. The matching <var>theme-*</var> token is written into Launcher settings (<var>styles</var>); other style tokens are preserved.</div></td>
       </tr>
-      <tr class="pane-head" data-pane="vomnibar"><td colspan="3"><h2>Vomnibar</h2><p class="pane-desc">Launcher behavior, filters, and page settings.</p></td></tr>
+      <tr class="pane-head" data-pane="vomnibar"><td colspan="3"><h2>Launcher</h2><p class="pane-desc">Launcher behavior, filters, and page settings.</p></td></tr>
         <tr data-pane="vomnibar">
-          <td class="caption" data-i="77">Vomnibar settings</td>
+          <td class="caption" data-i="77">Launcher settings</td>
           <td>
             <div class="vomni-gui" id="vomniGui">
               <div class="gui-row">
@@ -704,14 +703,14 @@ host.com##.class,#id-selector
                   <label>Width ratio <input type="number" id="vgSize3" min="0.3" max="0.95" step="0.05" lang="en" /></label>
                   <label>Max width <input type="number" id="vgSize4" min="200" max="8192" step="16" lang="en" /></label>
                 </div>
-                <p class="gui-note">Must stay in sync with the Vomnibar CSS geometry; use Reset if the launcher clips.</p>
+                <p class="gui-note">Must stay in sync with the Launcher CSS geometry; use Reset if the launcher clips.</p>
               </details>
               <div class="gui-row"><button type="button" class="gui-reset" id="vgReset">Reset to defaults</button></div>
             </div>
             <textarea id="vomnibarOptions" class="code" data-model="JSON" lang="en" hidden></textarea>
             
           </td>
-          <td class="help"><div class="help-inner line-help">Max matches and query interval control result count and search debounce. Dark mode is overridden by a theme token when one is selected in Appearance. Sizes are advanced geometry and must match the Vomnibar CSS; use Reset if the launcher clips.</div></td>
+          <td class="help"><div class="help-inner line-help">Max matches and query interval control result count and search debounce. Dark mode is overridden by a theme token when one is selected in Appearance. Sizes are advanced geometry and must match the Launcher CSS; use Reset if the launcher clips.</div></td>
         </tr>
         <tr data-pane="vomnibar">
           <td class="caption" data-i="86_2">Auto substitution of various text</td>
@@ -739,7 +738,7 @@ p:regexp-to-replace:target-string:i"
           </td>
           <td class="help"><div class="help-inner">
             <div data-i="87_2">
-              Usually Vomnibar follows title changes in browsing history.
+              Usually the Launcher follows title changes in browsing history.
               However, if you do want to ignore some changed titles, you may add RegExp lines here.</div>
             <span data-i="87_3">One piece per line</span><span
                 data-i="89_2">; no trimming; case-sensitive; "</span><kbd>#</kbd><span
@@ -748,14 +747,14 @@ p:regexp-to-replace:target-string:i"
           </div></td>
         </tr>
         <tr data-pane="vomnibar">
-          <td class="caption" data-i="87_4">Block list of words for Vomnibar</td>
+          <td class="caption" data-i="87_4">Block list of words for Launcher</td>
           <td>
             <textarea id="omniBlockList" class="code min-height-4 masked" data-model="MaskedText"></textarea>
           </td>
           <td class="help"><div class="help-inner">
             <div data-i="88">For a bookmark / history item,
             if its title or URL contains any word or phrase in this list,
-            it will not be listed on Vomnibar or the browser omnibox.</div>
+            it will not be listed on the Launcher or the browser omnibox.</div>
             <span data-i="89">One piece per line</span><span
                 data-i="89_2">; no trimming; case-sensitive; "</span><kbd>#</kbd><span
                 data-i="90">" at the beginning means comments</span><span data-i="period">.</span><span data-i="NS">
@@ -781,7 +780,7 @@ p:regexp-to-replace:target-string:i"
           </div></td>
         </tr>
         <tr data-pane="vomnibar">
-          <td class="caption" data-i="96">Preferred Vomnibar page</td>
+          <td class="caption" data-i="96">Preferred Launcher page</td>
           <td>
             <input id="vomnibarPage" type="text" inputmode="url" lang="en"
                 data-model="NonEmptyText" autocomplete="off" />

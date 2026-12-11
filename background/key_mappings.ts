@@ -533,6 +533,8 @@ const hintLabelsPretty_: { [cmd: string]: string } = {
   "createTab": "New tab",
   "removeTab": "Close tab",
   "restoreTab": "Restore closed tab",
+  "restoreAllTabs": "Restore all closed tabs",
+  "restoreRecentTabs": "Restore recent closed tabs",
   "nextTab": "Next tab",
   "previousTab": "Previous tab",
   "reload": "Reload",
@@ -752,6 +754,7 @@ const defaultKeyMappings_ = (leader: string = leaderKey_()): string =>
   ` ${leader}mh ` + AsC_("moveTabToFirst")                    + ` ${leader}ml ` + AsC_("moveTabToLast")                 +
   ` ${leader}mx ` + AsC_("removeTab")                         + ` ${leader}mX ` + AsC_("closeOtherTabs")                +
   ` ${leader}mL ` + AsC_("closeTabsOnLeft")                   + ` ${leader}mR ` + AsC_("closeTabsOnRight")              +
+  ` ${leader}mu ` + AsC_("restoreRecentTabs")                  + ` ${leader}mU ` + AsC_("restoreAllTabs")                +
   (Build.NDEBUG ? "" : ` <a-s-f12> ${AsC_("debugBackground")} <s-f12> ${CNameLiterals.focusOptions}`)
 
 export const availableCommands_: { readonly [key in kCName]: CommandsNS.Description } & SafeObject = {
@@ -907,6 +910,8 @@ export const availableCommands_: { readonly [key in kCName]: CommandsNS.Descript
   reset: [kBgCmd.reset, kCxt.bg, 1],
   restoreGivenTab: [ kBgCmd.restoreTab, kCxt.bg, 0, { one: true } ],
   restoreTab: [ kBgCmd.restoreTab, kCxt.bg, 25 as 0 ],
+  restoreAllTabs: [ kBgCmd.restoreTab, kCxt.bg, 0, { all: true } ],
+  restoreRecentTabs: [ kBgCmd.restoreTab, kCxt.bg, 0, { $count: 25 } ],
   runKey: [ kBgCmd.runKey, kCxt.bg, 0 ],
   scrollDown: [ kFgCmd.scroll, kCxt.fg, 0 ],
   scrollFullPageDown: [ kFgCmd.scroll, kCxt.fg, 0, { view: 2 } ],

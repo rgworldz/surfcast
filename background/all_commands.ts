@@ -674,6 +674,25 @@ set_bgC_([
       resolve(0)
       return complainNoSession()
     }
+    if (get_cOptions<C.restoreTab>().all) {
+      // Restore every recently-closed tab/window: loop batches of `limit` until
+      // none remain (each restore removes its entry from the recently-closed list).
+      void (async (): Promise<void> => {
+        let restored = 0
+        try {
+          for (;;) {
+            const list = await Qs_(sessions.getRecentlyClosed, { maxResults: +sessions.MAX_SESSION_RESULTS || 25 })
+            const items = (list || []).filter(item => item.tab || item.window)
+            if (!items.length) { break }
+            await Promise.all(items.map(item => Q_(sessions.restore, (item.tab || item.window)!.sessionId)))
+            restored += items.length
+            if (restored >= 500) { break }
+          }
+        } catch { /* best-effort: report whatever was restored */ }
+        if (restored > 0) { resolve(1) } else { resolve(0); showHUD(trans_("indexOOR")) }
+      })()
+      return
+    }
     const onlyOne = !!get_cOptions<C.restoreTab>().one, limit = +sessions.MAX_SESSION_RESULTS || 25
     let count = Math.abs(cRepeat)
     if (count > limit) {

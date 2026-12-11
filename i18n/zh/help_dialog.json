@@ -143,6 +143,8 @@
   "reset": "重置界面状态并回到命令模式",
   "restoreGivenTab": "恢复指定序号的最近关闭的标签页",
   "restoreTab": "恢复最近关闭的网页",
+  "restoreAllTabs": "恢复所有已关闭的标签页",
+  "restoreRecentTabs": "恢复最近关闭的标签页",
   "runKey": "选择并执行另一个快捷键",
   "scrollDown": "向下滚动",
   "scrollFullPageDown": "向下滚动整个页面的高度",

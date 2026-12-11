@@ -136,6 +136,8 @@
   "reset": "reset to normal mode",
   "restoreGivenTab": "Restore the last N-th tab",
   "restoreTab": "Restore closed tabs",
+  "restoreAllTabs": "Restore all closed tabs",
+  "restoreRecentTabs": "Restore recently closed tabs",
   "runKey": "Select and run another mapped key sequence",
   "scrollDown": "Scroll down",
   "scrollFullPageDown": "Scroll a full page down",

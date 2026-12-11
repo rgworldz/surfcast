@@ -342,6 +342,8 @@ const commandGroups_: {
     , "removeTab", "$keepWindow=\"\"/always, mayClose, goto=\"\"/left/right/previous"
     , "removeRightTab", 1
     , "restoreTab"
+    , "restoreAllTabs", 1
+    , "restoreRecentTabs", 1
     , "restoreGivenTab", 1
     , "discardTab", 1
     , "moveTabToNextWindow", 1, "$last, position, right=true, tabs"

@@ -137,7 +137,7 @@ interface BgCmdOptions {
     others: boolean; other: boolean; mayConfirm: true; noPinned: boolean | null; acrossWindows: true
   } & TabFilterOptions & Req.FallbackOptions
   [kBgCmd.reopenTab]: Pick<OpenUrlOptions, "group"> & Req.FallbackOptions
-  [kBgCmd.restoreTab]: { incognito: "force" | true; one: boolean; active: false; currentWindow?: boolean }
+  [kBgCmd.restoreTab]: { incognito: "force" | true; one: boolean; active: false; currentWindow?: boolean; all?: boolean }
   [kBgCmd.runKey]: {
     expect: (CommandsNS.CondItem | null)[] | Dict<CommandsNS.CondItem | CommandsNS.CondKeys>
         | `${string}:${string},${string}:${string},`
@@ -464,6 +464,8 @@ interface CmdNameIds {
   reset: kBgCmd.reset
   restoreGivenTab: kBgCmd.restoreTab
   restoreTab: kBgCmd.restoreTab
+  restoreAllTabs: kBgCmd.restoreTab
+  restoreRecentTabs: kBgCmd.restoreTab
   runKey: kBgCmd.runKey
   scrollDown: kFgCmd.scroll
   scrollFullPageDown: kFgCmd.scroll

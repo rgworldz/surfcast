@@ -1006,13 +1006,25 @@ nextTick_((): void => {
   const input = $("#searchUrl") as (HTMLInputElement & { value: string }) | null
   const dialog = $("#seDialog") as HTMLElement | null, optsEl = $("#seOptions") as HTMLElement | null
   if (!input || !dialog || !optsEl || !$("#seCard")) { return }
-  const engines: ReadonlyArray<readonly [string, string, string]> = [
-    ["Google", "https://www.google.com/search?q=$s", "#4285f4"],
-    ["Brave", "https://search.brave.com/search?q=$s", "#fb542b"],
-    ["Microsoft Bing", "https://www.bing.com/search?q=%s", "#258ff4"],
-    ["DuckDuckGo", "https://duckduckgo.com/?q=$s", "#de5833"],
-    ["百度", "https://www.baidu.com/s?ie=UTF-8&wd=%s", "#2932e1"],
+  const engines: ReadonlyArray<readonly [string, string, string, string]> = [
+    ["Google", "https://www.google.com/search?q=$s", "#4285f4", "google.com"],
+    ["Brave", "https://search.brave.com/search?q=$s", "#fb542b", "search.brave.com"],
+    ["Microsoft Bing", "https://www.bing.com/search?q=%s", "#258ff4", "bing.com"],
+    ["DuckDuckGo", "https://duckduckgo.com/?q=$s", "#de5833", "duckduckgo.com"],
   ]
+  const setAvatar = (avatar: HTMLElement, initial: string, color: string, domain: string): void => {
+    avatar.textContent = initial
+    avatar.style.background = color
+    if (!domain) { return }
+    const img = document.createElement("img")
+    img.alt = initial
+    img.src = "https://www.google.com/s2/favicons?domain=" + domain + "&sz=64"
+    img.addEventListener("load", (): void => {
+      avatar.textContent = ""
+      avatar.style.background = "transparent"
+      avatar.appendChild(img)
+    })
+  }
   let pending = ""
   const parseName = (value: string): string => {
     const t = value.trim()
@@ -1027,22 +1039,24 @@ nextTick_((): void => {
     const nameEl = $("#seName"), avatar = $("#seAvatar") as HTMLElement | null
     nameEl && (nameEl.textContent = name)
     if (avatar) {
-      avatar.textContent = (name[0] || "?").toUpperCase()
       const hit = engines.find(([n]) => n === name)
-      avatar.style.background = hit ? hit[2] : "rgba(94,92,230,.85)"
+      const t = input.value.trim(), protoEnd = t.indexOf("://")
+      const host = (protoEnd > 0 ? t.slice(protoEnd + 3) : t).split(<RegExpG> /\//)[0]
+      setAvatar(avatar, (name[0] || "?").toUpperCase(), hit ? hit[2] : "rgba(94,92,230,.85)", hit ? hit[3] : host)
     }
   }
   const renderOptions = (): void => {
     optsEl.innerHTML = ""
     pending = input.value.trim()
-    for (const [name, template, color] of engines) {
+    for (const [name, template, color, domain] of engines) {
       const value = template + " " + name
       const row = document.createElement("button")
       row.type = "button"
       row.className = "se-opt" + (value === pending ? " selected" : "")
       row.setAttribute("data-value", value)
       const avatar = document.createElement("span")
-      avatar.className = "se-avatar"; avatar.textContent = name[0]; avatar.style.background = color
+      avatar.className = "se-avatar"
+      setAvatar(avatar, name[0], color, domain)
       const label = document.createElement("span")
       label.className = "se-opt-name"; label.textContent = name
       const radio = document.createElement("span")

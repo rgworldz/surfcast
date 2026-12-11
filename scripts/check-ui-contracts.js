@@ -71,5 +71,9 @@ const epoch = (uiCss.match(/";c(\d+)"/) || [])[1];
 check("StyleCacheId_ epoch >= c4 (no regression to a stale-cache era)",
     epoch !== undefined && +epoch >= 4, "found ;c" + epoch);
 
+check("options.html has no td[rowspan] (init strips them; following rows need own caption cells)",
+    !/<td[^>]*\browspan\b/.test(read("pages/options.html")),
+    "a following row without its own caption cell lands its control in the caption column");
+
 console.log(failures ? `\n${failures} contract failure(s)` : "\nall UI contracts satisfied");
 process.exit(failures ? 1 : 0);

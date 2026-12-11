@@ -1,0 +1,43 @@
+# Surfcast — agent router
+
+Thin pointers only. Behaviour lives in code + tests; enforced rules live in scripts.
+Never add dated session-summary or archive files to git — git log + issues are the record
+(enforced by `scripts/check-docs.js`).
+
+## Build & verify
+
+- Typecheck: `npm run tsc` · Debug build: `npm run debug` → `dist/`
+- Production: `npm run rebuild`; coexisting copy: `dist-chrome/` recipe in MODERN_UI.md
+- Gates (CI `.github/workflows/check.yml`): `node scripts/check-ui-contracts.js`,
+  `node scripts/check-docs.js`, `npm run tsc`
+- After rebuilding: Reload the extension card, then hard-refresh open tabs
+  (tabs keep the old content script otherwise).
+
+## Traps (each points at its enforcer or owner)
+
+- `front/surfcast.css` shape (`:host{` first, `.R` all/display order, verbatim `.LH{`,
+  3-part `/*#find*/` section, no lowercase/attribute/#id selectors): `ui_css.ts` string
+  surgery breaks silently → `check-ui-contracts.js`.
+- `PixelData` (typings/surfcast.d.ts) ↔ CSS numbers in `front/vomnibar.html` +
+  `front/surfcast.css`: change both sides together → `check-ui-contracts.js`.
+- CSS cache: bump `;cN` on `StyleCacheId_` in `background/ui_css.ts` when
+  `surfcast.css` changes (MV3 never rebuilds cached `innerCSS` on reload).
+- New bg/fg commands: append before `END` in `kBgCmd`/`kFgCmd` (typings/messages.d.ts)
+  AND at the same index in the `Info` arrays + `set_bgC_` handlers, or every following
+  command shifts → `check-ui-contracts.js` (END-last only; index alignment is manual).
+- HUD mode tint: `applyHudMode_`/`hudModeClass_` in `content/hud.ts`;
+  colours derived per theme in `modeVarsFor_` (`background/ui_css.ts`) — do not hardcode.
+- Theme tokens/palettes: `themeVarSets_`/`themeVarsBlock_` in `background/ui_css.ts`;
+  user reference in `examples/README.md`.
+- Leader defaults: `defaultKeyMappings_()` in `background/key_mappings.ts`;
+  built-in bindings are additive over upstream Vimium C (verify with
+  `git diff origin/master -- background/key_mappings.ts`).
+- Do not rename wire identifiers: `surfcast://`, `#SurfcastUI`, `__Surfcast__`,
+  `front/surfcast.css` (see MODERN_UI.md "Naming").
+
+## Docs budget
+
+Tracked markdown ≤700 LOC total, `MODERN_UI.md` ≤120 lines, this file ≤60 lines —
+`scripts/check-docs.js`. New facts go into code, types, or a check script, not prose.
+User-facing docs that stay: `README.md` (install/usage), `PRIVACY-POLICY.md`,
+`LICENSE.txt`, `.github/ISSUE_TEMPLATE/`, `examples/README.md`.

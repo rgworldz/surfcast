@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// Mechanical contracts for front/surfcast.css + geometry mirrors, previously prose-only
+// in MODERN_UI.md. background/ui_css.ts does string surgery on this CSS; breaking these
+// invariants silently corrupts the injected UI. Run: node scripts/check-ui-contracts.js
+"use strict";
+const fs = require("fs");
+let failures = 0;
+const check = (name, ok, detail) => {
+  console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : " -- " + detail}`);
+  if (!ok) { failures++; }
+};
+const read = (p) => fs.readFileSync(p, "utf8");
+const css = read("front/surfcast.css");
+const uiCss = read("background/ui_css.ts");
+const surfcastDts = read("typings/surfcast.d.ts");
+const vomnibarHtml = read("front/vomnibar.html");
+const messagesDts = read("typings/messages.d.ts");
+
+const findAt = css.indexOf("/*#find*/");
+const ui = findAt >= 0 ? css.slice(0, findAt) : css;
+const find = findAt >= 0 ? css.slice(findAt + "/*#find*/".length).trim() : "";
+const findLines = find.split("\n");
+
+check("css starts with :host{", css.startsWith(":host{"), "ui_css.ts string surgery assumes this");
+const rAt = ui.indexOf(".R{");
+const rSeg = rAt >= 0 ? ui.slice(rAt, ui.indexOf("}", rAt)) : "";
+check(".R keeps all:initial before display:block",
+    rSeg.includes("all:initial") && rSeg.indexOf("all:") < rSeg.indexOf("display:"),
+    rSeg.slice(0, 80));
+const lhAt = ui.indexOf(".LH{");
+const lhSeg = lhAt >= 0 ? ui.slice(lhAt, ui.indexOf("}", lhAt)) : "";
+check(".LH first rule verbatim (0.01px DPI token + shadow)",
+    lhSeg.includes("border:0.01px") && lhSeg.includes("box-shadow:0 3px"), lhSeg.slice(0, 80));
+check("find section line 1 is ::selection", /^\s*::selection/.test(findLines[0] || ""), findLines[0]);
+check("find section line 2 is the selectable-page rule",
+    (findLines[1] || "").includes("user-select: auto"), findLines[1]);
+check("find section rest contains the find-input rule (#i caret)",
+    find.includes("#i{caret-color:"), "parseFindCSS_ expects a 3-part find section");
+check("ui section has no lowercase-class selectors", !/^\.[a-z]/m.test(ui), "legacy prefix-rewrite breaks on these");
+check("ui section has no attribute selectors", !ui.includes("["), "legacy prefix-rewrite breaks on these");
+check("ui section has no lowercase #id selectors", !/^#[a-z]/m.test(ui), "legacy prefix-rewrite breaks on these");
+
+const pixel = (name) => {
+  const m = surfcastDts.match(new RegExp(name + "\\s*=\\s*(\\d+)"));
+  return m ? +m[1] : null;
+};
+const cssNum = (re) => {
+  const m = ui.match(re);
+  return m ? +m[1] : null;
+};
+check("PixelData.Item mirrors .item height",
+    pixel("Item") !== null && pixel("Item") === +((vomnibarHtml.match(/\.item\{[^}]*height:(\d+)px/) || [])[1] || -1),
+    "front/vomnibar.html vs typings/surfcast.d.ts");
+check("PixelData.MaxWidthInPixel mirrors .Omnibar width",
+    pixel("MaxWidthInPixel") !== null && cssNum(/\.Omnibar\{[^}]*width:min\(80vw \+ 24px,(\d+)px/) === pixel("MaxWidthInPixel"),
+    "front/surfcast.css vs typings/surfcast.d.ts");
+check("PixelData.InputBar mirrors #bar height+padding (40+10+10)",
+    pixel("InputBar") === 60 && /#bar\{[^}]*height:40px/.test(vomnibarHtml), "front/vomnibar.html");
+
+for (const enumName of ["kBgCmd", "kFgCmd"]) {
+  const m = messagesDts.match(new RegExp("declare const enum " + enumName + " \\{([^}]+)\\}"));
+  const members = m ? m[1].split(",").map(s => s.trim()).filter(Boolean)
+      .flatMap(s => s.split("\n").map(x => x.trim())).filter(s => /^[A-Za-z_]/.test(s)) : [];
+  const names = members.map(s => s.split(/\s+/)[0]).filter(s => s !== "ENDS");
+  check(enumName + " END is last (append-only enums)", names[names.length - 1] === "END",
+      "last members: " + names.slice(-3).join(","));
+}
+check("StyleCacheId_ carries a ;cN epoch", /";c\d+"/.test(uiCss) || /;c\d+"/.test(uiCss),
+    "bump cN when surfcast.css changes or storage-cached innerCSS goes stale");
+const epoch = (uiCss.match(/";c(\d+)"/) || [])[1];
+check("StyleCacheId_ epoch >= c3 (no regression to a stale-cache era)",
+    epoch !== undefined && +epoch >= 3, "found ;c" + epoch);
+
+console.log(failures ? `\n${failures} contract failure(s)` : "\nall UI contracts satisfied");
+process.exit(failures ? 1 : 0);

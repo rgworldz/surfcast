@@ -18,6 +18,9 @@ interface ParsedSections {
   ui?: string; find?: string; "find:host"?: string; "find:selection"?: string; omni?: string
 }
 
+/** Bump the `cN` suffix in StyleCacheId_ whenever front/surfcast.css changes:
+ * cached innerCSS is otherwise keyed by extension version only, so same-version
+ * rebuilds (and MV3, where installation_ is null) keep serving the old UI. */
 let StyleCacheId_: string
 let findCSS_file_old_cr: FindCSS | null
 let hasReliableWatchers: boolean = OnFirefox && Build.MinFFVer >= FirefoxBrowserVer.MinMediaQueryListenersWorkInBg
@@ -199,12 +202,53 @@ const themeVarSets_: { [token: string]: string[] } = {
   "theme-dracula": ["#f1fa8c", "rgba(241,250,140,.55)", "rgba(255,121,198,.96)", "rgba(255,85,150,.96)", "#282a36", "#f1fa8c", "rgba(40,42,54,.88)", "rgba(33,34,44,.90)", "rgba(40,42,54,.92)", "rgba(28,29,38,.92)", "#f8f8f2", "rgba(248,248,242,.32)", "rgba(255,121,198,.16)", "rgba(255,121,198,.75)", "rgba(255,121,198,.36)", "#ff79c6", "rgba(33,34,44,.90)", "#f8f8f2", "rgba(248,248,242,.18)", "rgba(33,34,44,.87)", "rgba(28,29,38,.90)", "#ff79c6", "#ffb86c", "#f8f8f2", "rgba(248,248,242,.55)"],
 }
 const themeVarNames_ = ["--sc-match", "--sc-match-soft", "--sc-active-a", "--sc-active-b", "--sc-active-ink", "--sc-active-match", "--sc-hint-bg1", "--sc-hint-bg2", "--sc-hint-bg1d", "--sc-hint-bg2d", "--sc-hint-ink", "--sc-hint-border", "--sc-ih-bg", "--sc-ih-border", "--sc-ihs-bg", "--sc-ihs-border", "--sc-panel-bg", "--sc-panel-ink", "--sc-panel-border", "--sc-hud-bg", "--sc-hud-bg-d", "--sc-wk-title", "--sc-wk-key", "--sc-wk-label", "--sc-wk-foot"]
+/** Only indices 0 (match), 15 (ihsBorder) and 19 (hudBg) are read. */
+const defaultThemeVals_: string[] = ["#ffb020", "", "", "", "", "", "", "", "", "", "#fff", "", "", "", "", "#a5a0ff", "", "", "", "rgba(28,28,34,.80)"]
+const parseColor_ = (s: string): [number, number, number] => {
+  const hex = (<RegExpI> /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i).exec(s || "")
+  if (hex) { return [+("0x" + hex[1]), +("0x" + hex[2]), +("0x" + hex[3])] }
+  const rgb = (<RegExpOne> /rgba?\((\d+),(\d+),(\d+)/).exec(s || "")
+  return rgb ? [+rgb[1], +rgb[2], +rgb[3]] : [128, 128, 128]
+}
+const rgbToHsl_ = (r0: number, g0: number, b0: number): [number, number] => {
+  const r = r0 / 255, g = g0 / 255, b = b0 / 255, max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min
+  let h = 0
+  if (d) {
+    h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+    h = (h * 60 + 360) % 360
+  }
+  return [h, max === min ? 0 : (max - min) / (1 - Math.abs(2 * ((max + min) / 2) - 1))]
+}
+const hslToRgb_ = (h: number, s: number, l: number): [number, number, number] => {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]
+  return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)]
+}
+const rgbaOf_ = (rgb: [number, number, number], a: number): string => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`
+/** Mode HUD tints derived from the active theme: insert = match hue rotated +150,
+ * visual = ihsBorder accent, visual-line/caret = accent ∓45. Backgrounds are mixed
+ * toward the theme HUD background; ink/border lightness flips for light themes. */
+const modeVarsFor_ = (vals: string[]): string => {
+  const hud = parseColor_(vals[19])
+  const light = (hud[0] * 299 + hud[1] * 587 + hud[2] * 114) / 255000 > .6
+  const accent = rgbToHsl_(...parseColor_(vals[15])), match = rgbToHsl_(...parseColor_(vals[0]))
+  const defs: ReadonlyArray<readonly [string, readonly [number, number], number]> = [
+    ["im", match, 150], ["vm", accent, 0], ["vml", accent, 45], ["vmc", accent, -45],
+  ]
+  return defs.map(([name, [h, s0], rot]): string => {
+    const hue = (h + rot + 360) % 360, sat = Math.min(Math.max(s0, .5), .85)
+    const c = hslToRgb_(hue, sat, light ? .62 : .3), t = light ? .45 : .35
+    const bg: [number, number, number] = [0, 1, 2].map(i => Math.round(c[i] * t + hud[i] * (1 - t))) as never
+    return `--sc-${name}-bg:${rgbaOf_(bg, .9)};--sc-${name}-border:${rgbaOf_(hslToRgb_(hue, sat, light ? .45 : .68), .85)};--sc-${name}-ink:${rgbaOf_(hslToRgb_(hue, Math.min(sat, .7), light ? .3 : .86), 1)}`
+  }).join(";")
+}
 const themeVarsBlock_ = (): string => {
   const styles = (settingsCache_.vomnibarOptions && settingsCache_.vomnibarOptions.styles || "") + ""
   const token = styles.split(/\s+/).find(t => !!themeVarSets_[t]) || ""
-  if (!token) { return "" }
-  const vals = themeVarSets_[token]
-  return "\n:host{" + themeVarNames_.map((name, i) => name + ":" + vals[i]).join(";") + "}"
+  const vals = token ? themeVarSets_[token] : defaultThemeVals_, mode = modeVarsFor_(vals)
+  return token
+      ? "\n:host{" + themeVarNames_.map((name, i) => name + ":" + vals[i]).join(";") + ";" + mode + "}"
+      : "\n:host{" + mode + "}"
 }
 
 export const mergeCSS = (css2Str: string, action: MergeAction | "userDefinedCss"
@@ -445,7 +489,7 @@ void ready_.then((): void => {
         : (!OnChrome || CurCVer_ > BrowserVer.MinUsableCSS$All - 1)
           && (!OnEdge || "all" in ((globalThis as MaybeWithWindow).document!.body as HTMLElement).style)
         ? "a" : "")
-      + ";"
+      + ";c3"
   set_innerCSS_(storageCache_.get("innerCSS") || "")
   if (innerCSS_ && !innerCSS_.startsWith(StyleCacheId_)) {
     storageCache_.set("vomnibarPage_f", "")

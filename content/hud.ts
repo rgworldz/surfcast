@@ -19,6 +19,20 @@ let timer: ValidTimeoutID = TimerID.None
 
 export { box as hud_box, text as hud_text, opacity_ as hud_opacity, timer as hud_tipTimer }
 
+const modeClasses_ = ["IM", "VM", "VML", "VMC"]
+/** Subtle per-mode HUD tint (see `.HUD.IM`/`.VM`… in surfcast.css): insert teal,
+ * visual violet, visual-line blue, caret sky; "" is the neutral pill. */
+const hudModeClass_ = (): string => {
+  const vm = visual_mode_name
+  return vm ? vm === VisualModeNS.Mode.Line ? "VML" : vm === VisualModeNS.Mode.Caret ? "VMC" : "VM"
+      : insert_global_ || raw_insert_lock ? "IM" : ""
+}
+const applyHudMode_ = (): void => {
+  if (!box) { return }
+  const cls = hudModeClass_()
+  for (const c of modeClasses_) { toggleClass_s(box, c, c === cls) }
+}
+
 export const hudTip = (tid: kTip | HintMode, duration?: 0 | 0.0001 | 1 | 2, args?: Array<string | number> | string
     , embed?: 1): void => {
   hudShow(tid, args, embed)
@@ -34,6 +48,7 @@ export const hudShow = (tid: kTip | HintMode, args?: Array<string | number> | st
   timer = TimerID.None
   embed || tweenId || (tweenId = interval_(tween, 40), tweenStart = getTime())
   if (box) {
+    applyHudMode_()
     toggleClass_s(box, "HL", 0)
     if (embed || dom_opacity_) { $text.data = text }
     embed && toggleOpacity(1)
@@ -41,6 +56,7 @@ export const hudShow = (tid: kTip | HintMode, args?: Array<string | number> | st
   }
   box = createElement_(OnChrome && Build.MinCVer < BrowserVer.MinForcedColorsMode ? getBoxTagName_old_cr() : "div")
   setClassName_s(box, "R HUD" + fgCache.d)
+  applyHudMode_()
   appendNode_s(box, $text = new Text(text)) // lgtm [js/superfluous-trailing-arguments]
   if (!embed) {
     toggleOpacity(0)
@@ -78,6 +94,7 @@ export const hudHide = (info?: TimerType.fake | TimerType.noTimer | void): void 
   clearTimeout_(timer)
   timer = TimerID.None
   opacity_ = 0; text = ""
+  applyHudMode_() // mode may have just ended (deactivate/exitInsertMode); hudShow below reapplies it when a mode tip is reshown
   if (n && handler_stack[n - 1] === kHandler.onTopNormal) {
       hudShow(kTip.onTopNormal, currentKeys)
   } else if (!find_box && isHintsActive && !hintManager) {

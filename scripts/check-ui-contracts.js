@@ -95,6 +95,10 @@ check("sidebar groups are General/Keys/System (General first) with Launcher labe
 check("autoDarkMode=2 (OS-follow) handled at early init in async_bg",
     read("pages/async_bg.ts").includes("toggleDark_(2)"),
     "value 2 must set neither .dark nor .no-dark so prefers-color-scheme governs");
+check("mode HUD hidden in fullscreen (fullscreenchange guard in hud.ts)",
+    read("content/hud.ts").includes("fullscreenchange")
+    && read("content/hud.ts").includes("inFullscreen_()"),
+    "content/hud.ts hudShow suppression");
 check("search-engine picker card+dialog present (#searchUrl hidden source of truth)",
     read("pages/options.html").includes('id="seCard"')
     && read("pages/options.html").includes('id="seDialog"')

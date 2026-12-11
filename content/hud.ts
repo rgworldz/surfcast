@@ -1,5 +1,6 @@
 import {
-  fgCache, isEnabled_, VTr, isAlive_, timeout_, clearTimeout_, interval_, isLocked_, OnChrome, getTime, esc, doc
+  fgCache, isEnabled_, VTr, isAlive_, timeout_, clearTimeout_, interval_, isLocked_, OnChrome, getTime, esc, doc,
+  setupEventListener
 } from "../lib/utils"
 import { handler_stack } from "../lib/keyboard_utils"
 import { isHTML_, createElement_, setClassName_s, appendNode_s, setVisibility_s, toggleClass_s } from "../lib/dom_utils"
@@ -28,6 +29,22 @@ const applyHudMode_ = (): void => {
   if (box) { toggleClass_s(box, "M", !!hudModeClass_()) }
 }
 
+/** The mode HUD stays hidden while fullscreen (F11 / element fullscreen): hudShow is
+ * suppressed and any visible pill is hidden; on exit, hudHide() re-evaluates and
+ * reshows a still-active insert/visual mode tip. */
+const inFullscreen_ = (): boolean =>
+  !!(doc.fullscreenElement
+      || (doc as unknown as { webkitFullscreenElement?: Element }).webkitFullscreenElement)
+const onFullscreenChange_ = (): void => {
+  if (inFullscreen_()) {
+    if (box) { toggleOpacity(0); clearTimeout_(tweenId); tweenId = 0 }
+  } else {
+    hudHide()
+  }
+}
+setupEventListener(0, "fullscreenchange", onFullscreenChange_)
+setupEventListener(0, "webkitfullscreenchange", onFullscreenChange_)
+
 export const hudTip = (tid: kTip | HintMode, duration?: 0 | 0.0001 | 1 | 2, args?: Array<string | number> | string
     , embed?: 1): void => {
   hudShow(tid, args, embed)
@@ -36,7 +53,7 @@ export const hudTip = (tid: kTip | HintMode, duration?: 0 | 0.0001 | 1 | 2, args
 }
 export const hudShow = (tid: kTip | HintMode, args?: Array<string | number> | string
     , embed?: boolean | BOOL | TimerType.fake | void): void => {
-  if (!isHTML_()) { return; }
+  if (!isHTML_() || inFullscreen_()) { return; }
   text = VTr(tid, args);
   opacity_ = 1;
   clearTimeout_(timer)

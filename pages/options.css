@@ -551,6 +551,16 @@ label:active {
 .exclusionPassKeysTd {
   width: 33%;
 }
+.exclusionEmptyHint {
+  color: #888;
+  display: none;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 2px 4px 6px;
+}
+#exclusionRules:not(:has(.exclusionRule)) .exclusionEmptyHint {
+  display: block;
+}
 .exclusionRemoveTd {
   width: 24px;
 }

@@ -64,12 +64,15 @@
               </tr></thead>
               <tbody></tbody>
             </table>
+            <p class="exclusionEmptyHint">No exclusions — Surfcast runs on every site.
+              Use “Add rule” to disable it on a site (leave Keys empty), or to pass
+              listed keys through to the site (e.g. Gmail: Keys <kbd>j k</kbd>).</p>
             <template id="exclusionTemplate"><table><tr class="exclusionRule" draggable="true">
                 <td>
                   <input type="text" class="pattern" placeholder=":https://example.net/" autocomplete="off" />
                 </td>
                 <td>
-                  <input type="text" class="passKeys" placeholder="f j &lt;c-j&gt; K" lang="en" autocomplete="off" />
+                  <input type="text" class="passKeys" placeholder="empty = disable; e.g. j k" lang="en" autocomplete="off" />
                 </td>
                 <td>
                   <a class="remove" role="button" tabindex="0" title="Remove"

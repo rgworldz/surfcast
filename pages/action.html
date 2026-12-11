@@ -83,6 +83,16 @@ a.decorate-none:not(:hover) {
 	margin-top: 0 !important;
 	padding-bottom: 2px;
 }
+.exclusionEmptyHint {
+	color: #888;
+	display: none;
+	font-size: 12px;
+	line-height: 1.5;
+	margin: 2px 4px 6px;
+}
+#exclusionRules:not(:has(.exclusionRule)) .exclusionEmptyHint {
+	display: block;
+}
     </style>
   </head>
   <body>
@@ -100,13 +110,15 @@ a.decorate-none:not(:hover) {
         </tr></thead>
         <tbody></tbody>
       </table>
+      <p class="exclusionEmptyHint">Surfcast is enabled on this site. Add a rule to
+        disable it here (leave Keys empty), or to pass listed keys through.</p>
       <template id="exclusionTemplate"><table><tr class="exclusionRule">
           <td>
             <input autocomplete="off" type="text" class="pattern" placeholder=":https://example.net/"
                 spellcheck="false" />
           </td>
           <td>
-            <input autocomplete="off" type="text" class="passKeys" placeholder="f j &lt;c-j&gt; K" lang="en"
+            <input autocomplete="off" type="text" class="passKeys" placeholder="empty = disable; e.g. j k" lang="en"
                 spellcheck="false" />
           </td>
           <td>

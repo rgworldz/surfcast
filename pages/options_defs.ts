@@ -526,7 +526,7 @@ TextOption_.prototype.atomicUpdate_ = NumberOption_.prototype.atomicUpdate_ = fu
 ExclusionRulesOption_.prototype.onRowChange_ = function (this: ExclusionRulesOption_, isAdd: number): void {
   if (this.list_.length !== isAdd) { return }
   const el = $("#exclusionToolbar"), options = $$("[data-model]", el)
-  el.style.visibility = isAdd ? "" : "hidden"
+  el.style.visibility = "" // keep visible when empty so "Add rule" stays reachable (no default Gmail rule anymore)
   for (const optionEl of options) {
     const opt = Option_.all_[optionEl.id as keyof AllowedOptions],
     style = (opt.element_.parentNode as HTMLElement).style

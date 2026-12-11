@@ -999,6 +999,88 @@ nextTick_((): void => {
   }, 200)
 })
 
+/* Search-engine picker (Chrome-style card + dialog): the hidden #searchUrl input
+   stays the source of truth ("<url-template> <Name>"); the card/dialog only read
+   and rewrite it through the normal input event (auto-save + checker flows). */
+nextTick_((): void => {
+  const input = $("#searchUrl") as (HTMLInputElement & { value: string }) | null
+  const dialog = $("#seDialog") as HTMLElement | null, optsEl = $("#seOptions") as HTMLElement | null
+  if (!input || !dialog || !optsEl || !$("#seCard")) { return }
+  const engines: ReadonlyArray<readonly [string, string, string]> = [
+    ["Google", "https://www.google.com/search?q=$s", "#4285f4"],
+    ["Brave", "https://search.brave.com/search?q=$s", "#fb542b"],
+    ["Microsoft Bing", "https://www.bing.com/search?q=%s", "#258ff4"],
+    ["DuckDuckGo", "https://duckduckgo.com/?q=$s", "#de5833"],
+    ["百度", "https://www.baidu.com/s?ie=UTF-8&wd=%s", "#2932e1"],
+  ]
+  let pending = ""
+  const parseName = (value: string): string => {
+    const t = value.trim()
+    const sp = t.indexOf(" ")
+    if (sp > 0 && t.slice(sp + 1).trim()) { return t.slice(sp + 1).trim() }
+    const protoEnd = t.indexOf("://")
+    const host = (protoEnd > 0 ? t.slice(protoEnd + 3) : t).split(<RegExpG> /\//)[0]
+    return (<RegExpOne> /^www\./).test(host) ? host.slice(4) : host || t || "—"
+  }
+  const syncCard = (): void => {
+    const name = parseName(input.value)
+    const nameEl = $("#seName"), avatar = $("#seAvatar") as HTMLElement | null
+    nameEl && (nameEl.textContent = name)
+    if (avatar) {
+      avatar.textContent = (name[0] || "?").toUpperCase()
+      const hit = engines.find(([n]) => n === name)
+      avatar.style.background = hit ? hit[2] : "rgba(94,92,230,.85)"
+    }
+  }
+  const renderOptions = (): void => {
+    optsEl.innerHTML = ""
+    pending = input.value.trim()
+    for (const [name, template, color] of engines) {
+      const value = template + " " + name
+      const row = document.createElement("button")
+      row.type = "button"
+      row.className = "se-opt" + (value === pending ? " selected" : "")
+      row.setAttribute("data-value", value)
+      const avatar = document.createElement("span")
+      avatar.className = "se-avatar"; avatar.textContent = name[0]; avatar.style.background = color
+      const label = document.createElement("span")
+      label.className = "se-opt-name"; label.textContent = name
+      const radio = document.createElement("span")
+      radio.className = "se-radio"
+      row.appendChild(avatar); row.appendChild(label); row.appendChild(radio)
+      row.addEventListener("click", (): void => {
+        pending = value
+        for (const el of $$(".se-opt", optsEl)) { el.classList.toggle("selected", el === row) }
+      })
+      optsEl.appendChild(row)
+    }
+  }
+  const close = (): void => { dialog.hidden = true }
+  const open = (): void => { renderOptions(); dialog.hidden = false }
+  $("#seChange")?.addEventListener("click", open)
+  $("#seCancel")?.addEventListener("click", close)
+  $("#seSetDefault")?.addEventListener("click", (): void => {
+    if (pending && pending !== input.value) {
+      input.value = pending
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    }
+    syncCard()
+    close()
+  })
+  dialog.addEventListener("click", (e): void => { e.target === dialog && close() })
+  dialog.addEventListener("keydown", (e): void => {
+    if ((e as KeyboardEvent).key === "Escape") { close() }
+  })
+  input.addEventListener("input", syncCard)
+  syncCard()
+  /* settings load async; re-sync until the input is populated */
+  let tries = 0
+  const timer = setInterval((): void => {
+    syncCard()
+    if (input.value.trim() || ++tries > 15) { clearInterval(timer) }
+  }, 200)
+})
+
 const scrollAndFocus_ = <T extends HTMLElement> (node: T, near?: boolean, callback?: (node: T) => void): void => {
   let last = -1
   OnChrome && Build.MinCVer < BrowserVer.MinScrollIntoViewOptions && CurCVer_ < BrowserVer.MinScrollIntoViewOptions

@@ -88,6 +88,11 @@ check("sidebar groups are General/Keys/System (General first) with Launcher labe
     && !/>Interface</.test(read("pages/options.html"))
     && !/<span>Vomnibar</.test(read("pages/options.html")),
     "pages/options.html sidebar nav (data-pane ids stay vomnibar/search for compat)");
+check("search-engine picker card+dialog present (#searchUrl hidden source of truth)",
+    read("pages/options.html").includes('id="seCard"')
+    && read("pages/options.html").includes('id="seDialog"')
+    && /id="searchUrl"[^>]*hidden/.test(read("pages/options.html")),
+    "pages/options.html #seCard/#seDialog");
 check("key-mappings GUI present (structured rows over hidden textarea)",
     read("pages/options.html").includes('id="kmGui"')
     && read("pages/options_wnd.ts").includes("kmRows"),

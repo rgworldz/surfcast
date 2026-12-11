@@ -96,6 +96,7 @@ set_requestHandlers([
     }
     if (OnChrome && Build.MinCVer < BrowserVer.MinFreezeEvent && chromeVer_ < BrowserVer.MinFreezeEvent) {
       setupEventListener(0, "freeze", onFreezePort, 1)
+      setupEventListener(0, "pagehide", onFreezePort, 1)
     }
     if (MayWoPopover && !OnEdge && withoutPopover_()) {
       setupEventListener(0, "toggle", onToggle, 1)
@@ -311,6 +312,7 @@ set_hookOnWnd((function (action: HookAction): void {
     f("focus", onFocus, t)
     // https://developer.chrome.com/blog/page-lifecycle-api/
     OnChrome && f("freeze", onFreezePort, t)
+    OnChrome && f("pagehide", onFreezePort, t)
     if (!OnEdge) {
       f("toggle", onToggle, t)
     }

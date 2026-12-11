@@ -118,7 +118,14 @@ export const runtimeConnect = (function (this: void, extraFlags?: number): void 
     ret?.catch(() => {})
     return ret
   }) as never
+  // Disconnect cleanly at pagehide/freeze (see onFreezePort). Registered here
+  // as well as in hookOnWnd so it cannot be missed on any init path;
+  // addEventListener dedupes the identical registration.
+  OnChrome && addEventListener("pagehide", onFreezePort, true)
+  OnChrome && addEventListener("freeze", onFreezePort, true)
   port_.onDisconnect.addListener((): void => {
+    const bfLastError = OnChrome ? (chrome.runtime.lastError as { message?: string } | undefined)?.message : ""
+    bfLastError && console.debug("Port disconnected:", bfLastError)
     port_ = null
     fgCache ? 0 : OnChrome && timeout_ === interval_ ? safeDestroy() : timeout_((): void => {
       try { port_ || !isAlive_ || runtimeConnect() } catch { safeDestroy() }
@@ -176,6 +183,10 @@ export const setupBackupTimer_cr = !OnChrome ? 0 as never : (): void => {
 export const onFreezePort = (event: Event): void => {
   if (port_ && event.isTrusted) {
     onceFreezed = PortType.onceFreezed
+    // Disconnect while the page is still active at pagehide (before freeze):
+    // a clean disconnect. Letting Chrome drop the port at freeze instead
+    // makes it log "Unchecked runtime.lastError: The page keeping the
+    // extension port is moved into back/forward cache" in the background.
     port_.disconnect()
     port_ = null
   }

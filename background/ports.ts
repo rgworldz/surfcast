@@ -193,6 +193,10 @@ const _debugReleasedPort = function (this: Port, req: any): void | 1 {
 }
 
 const onDisconnect = (port: Frames.Port): void => {
+  // Consume the BFCache channel-closed lastError Chrome sets on this dispatch,
+  // otherwise it is logged as "Unchecked runtime.lastError" on the Errors page.
+  const bfLastError = OnChrome ? (chrome.runtime.lastError as { message?: string } | undefined)?.message : ""
+  bfLastError && console.debug("Port disconnected:", bfLastError)
   const sender = port.s, tabId = sender.tabId_, ref = framesForTab_.get(tabId)
   port === cPort && (sender.flags_ |= Frames.Flags.ResReleased
       , Build.NDEBUG && Build.Mangle || ((port.postMessage as any) = _debugReleasedPort))
@@ -251,6 +255,8 @@ const _onOmniConnect = (port: Frames.Port, type: PortType, isOmniUrl: boolean): 
 }
 
 const onOmniDisconnect = (port: Port): void => {
+  const bfLastError = OnChrome ? (chrome.runtime.lastError as { message?: string } | undefined)?.message : ""
+  bfLastError && console.debug("Port disconnected:", bfLastError)
   const ref = framesForOmni_, i = ref.lastIndexOf(port)
   if (i >= 0) {
     if (i === ref.length - 1) {

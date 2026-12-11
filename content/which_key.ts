@@ -117,3 +117,40 @@ export const hideWhichKey = (): void => {
     box_ = null
   }
 }
+
+let yankBox_: HTMLDivElement | null = null
+let yankTimer_: ValidTimeoutID = TimerID.None
+
+export const hideYankPanel = (): void => {
+  clearTimeout_(yankTimer_)
+  yankTimer_ = TimerID.None
+  if (yankBox_) {
+    removeEl_s(yankBox_)
+    yankBox_ = null
+  }
+}
+
+/** Yank/copy confirmation in the which-key glass panel style, instead of the HUD strip. */
+export const showYankPanel = (text: string): void => {
+  hideWhichKey()
+  hideYankPanel()
+  yankBox_ = createElement_("div")
+  setClassName_s(yankBox_, "R WK" + fgCache.d)
+  const title = createElement_("div")
+  setClassName_s(title, "WKT")
+  appendNode_s(title, new Text("Yank"))
+  appendNode_s(yankBox_, title)
+  const row = createElement_("div")
+  setClassName_s(row, "WKR")
+  const chip = createElement_("span")
+  setClassName_s(chip, "WKK")
+  appendNode_s(chip, new Text("✓"))
+  const label = createElement_("span")
+  setClassName_s(label, "WKL")
+  appendNode_s(label, new Text(text))
+  appendNode_s(row, chip)
+  appendNode_s(row, label)
+  appendNode_s(yankBox_, row)
+  addUIElement(yankBox_, AdjustType.DEFAULT)
+  yankTimer_ = timeout_(hideYankPanel, 1800)
+}

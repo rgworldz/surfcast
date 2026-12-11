@@ -21,7 +21,7 @@ import {
   onToggle,
 } from "./dom_ui"
 import { hudTip, hud_box } from "./hud"
-import { updateKeyHintLabels } from "./which_key"
+import { showYankPanel, updateKeyHintLabels } from "./which_key"
 import {
   currentKeys, mappedKeys, set_keyFSM, anyClickHandler, onKeydown, onKeyup,
   set_isPassKeysReversed, isPassKeysReversed, set_passKeys, set_mappedKeys, set_mapKeyTypes, keyFSM,
@@ -245,7 +245,11 @@ set_requestHandlers([
         findExit && toggleSelectableStyle(1)
       }
     }
-    req.k && hudTip(req.k, req.d, req.t)
+    if (req.y && req.t) {
+      showYankPanel(req.t)
+    } else {
+      req.k && hudTip(req.k, req.d, req.t)
+    }
     req.l && hud_box && toggleClass_s(hud_box, "HL", 1)
   },
   /* kBgReq.count: */ function (request: BgReq[kBgReq.count]): void {

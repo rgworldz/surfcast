@@ -502,6 +502,7 @@ export const showHUD = (text: string | Promise<string | 0>, tipId?: kTip): void 
   }
   if (cPort && !safePost(cPort, {
       N: kBgReq.showHUD, H: ensureInnerCSS(cPort.s), k: isCopy && text ? kTip.copiedIs : tipId || kTip.raw, t: text
+      , y: isCopy && text ? 1 : undefined
   })) {
     set_cPort(null as never)
   }

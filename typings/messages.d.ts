@@ -144,6 +144,7 @@ interface BgReq {
   } & ConfVersionReq
   [kBgReq.showHUD]: {
     /** kTip */ k?: kTip | 0
+    /** yank panel */ y?: BOOL
     /** text */ t?: string;
     /** long */ l?: BOOL
     /** duration */ d?: 0 | 1 | 2 | 0.0001

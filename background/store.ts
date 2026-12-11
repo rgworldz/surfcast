@@ -131,7 +131,7 @@ export let keyHintLabels_: SafeDict<string> | null = null
 export let mappedKeyRegistry_: SafeDict<string> | null = null
 export let keyToCommandMap_: Map<string, CommandsNS.Item>
 /** pending addSiteTabShortcut capture: next key from this port registers a site-tabs shortcut for the resolved origin */
-export let pendingSiteShortcut_: { port: Frames.Port, urlPromise: Promise<string> } | null = null
+export let pendingSiteShortcut_: { port: Frames.Port, originPromise: Promise<string> } | null = null
 export const set_pendingSiteShortcut_ = (v: typeof pendingSiteShortcut_): void => { pendingSiteShortcut_ = v }
 export let mappedKeyTypes_ = kMapKey.NONE
 export const innerClipboard_: ReadonlyMap<string, string> = new Map<string, string>()

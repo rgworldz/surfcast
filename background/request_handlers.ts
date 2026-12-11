@@ -439,7 +439,7 @@ set_reqH_([
           showHUDEx(port, "shortcutCancelled", 0, [])
           return
         }
-        const url = await pendingShortcut.urlPromise
+        const origin = await pendingShortcut.originPromise
         // Content stays armed after posting a candidate key; only disarm it when capture is over
         // (saved / no site). On conflict/invalid it remains armed so another key can be pressed.
         const disarm = (): void => { port && portSendFgCmd(port, kFgCmd.captureKey, true, { cancel: true }, 1) }
@@ -449,7 +449,7 @@ set_reqH_([
             typeof t === "string" && port && portSendFgCmd(port, kFgCmd.captureKey, true, ok ? { t, ok } : { t }, 1)
           })
         }
-        if (!url) {
+        if (!origin) {
           showHUDEx(port, "noSiteForShortcut", 2, [])
           disarm()
         } else if (!((<RegExpOne> /^[A-Za-z0-9_-]+$/).test(key) || key.length === 1 && key !== " "
@@ -459,8 +459,9 @@ set_reqH_([
           set_pendingSiteShortcut_(pendingShortcut)
         } else {
           // The captured key becomes the suffix under the `<leader>v` group (like `<leader>vy`, `<leader>vc`, ...),
-          // bound to this exact page URL: `map <leader>v<key> focusOrLaunch url="<url>" reuse="reuse-in-cur-wnd"`
-          // focuses the tab already showing it, or opens it otherwise.
+          // bound to this site's tabs: `map <leader>v<key> Vomnibar.activateTabSelection keyword="<origin>"`.
+          // showVomnibar jumps straight there when exactly one tab of the site is open,
+          // otherwise it opens the omnibar tab list to choose from.
           const seq = `${leaderKey_()}v${key}`
           // Reject only conflicts with the user's own mappings (from keyMappings text); a sequence that
           // merely collides with a built-in default is overwritten by the saved line, since user mappings
@@ -476,13 +477,13 @@ set_reqH_([
             set_pendingSiteShortcut_(pendingShortcut)
           } else {
             const cur = settingsCache_.keyMappings || ""
-            const line = `map ${seq} focusOrLaunch url="${url}" reuse="reuse-in-cur-wnd"`
+            const line = `map ${seq} Vomnibar.activateTabSelection keyword="${origin}"`
             try {
               settings_.set_("keyMappings", !cur || cur.endsWith("\n") ? cur + line + "\n" : cur + "\n" + line + "\n")
               // Confirm inside the capture box the user is already looking at (and keep it
               // readable briefly) instead of only flashing a HUD they may never notice.
-              showHUDEx(port, "shortcutSaved", 2, [seq, url])
-              showInBox("shortcutSaved", [seq, url], true)
+              showHUDEx(port, "shortcutSaved", 2, [seq, origin])
+              showInBox("shortcutSaved", [seq, origin], true)
               setTimeout(disarm, 1400)
             } catch {
               showHUD("Failed to save shortcut")

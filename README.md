@@ -58,9 +58,7 @@ Download **[`releases/surfcast-0.1.1.crx`](releases/surfcast-0.1.1.crx)**, then:
 
 1. Open your browser's extensions page (`chrome://extensions`, `brave://extensions`, …) and enable **Developer mode**.
 2. **Drag the `.crx` file onto the extensions page** and confirm the install. (Browsers block installing a `.crx` by double-click/`file://` — drag-and-drop in Developer mode is the supported sideload path.)
-3. Make sure only **one** Surfcast install is enabled — remove any other Surfcast/Vimium-C card first; two installs fight over every keypress and keep separate settings storage.
-
-This build is signed with a local key, so its extension ID is `glhpkbnmcmgbeehdhbcdbncnpicpeano` (version `0.1.1`, MV3, CRX3) — it installs as its own extension alongside the Web Store one rather than updating it.
+3. Enable only **one** Surfcast install — remove any other Surfcast/Vimium-C card first (two installs fight over every keypress and keep separate settings).
 
 ### Option B — Build from source (unpacked)
 

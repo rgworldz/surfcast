@@ -516,13 +516,13 @@ const collectMapKeyTypes_ = (mapKeys: SafeDict<string>): kMapKey => {
 }
 
 const hintLabelsPretty_: { [cmd: string]: string } = {
-  "Vomnibar.activate": "Omnibar",
+  "Vomnibar.activate": "Launcher",
   "Vomnibar.activateBookmarks": "Bookmarks",
   "Vomnibar.activateBookmarksInNewTab": "Bookmarks (new tab)",
   "Vomnibar.activateHistory": "History",
   "Vomnibar.activateHistoryInNewTab": "History (new tab)",
   "Vomnibar.activateTabs": "All tabs",
-  "Vomnibar.activateUrl": "Omnibar (URL)",
+  "Vomnibar.activateUrl": "Launcher (URL)",
   "Vomnibar.activateEditUrl": "Edit URL",
   "scrollPageDown": "Page down",
   "scrollPageUp": "Page up",

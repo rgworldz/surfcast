@@ -207,7 +207,7 @@ shortcut userCustomized1 command="goBack"
           The characters placed next to each link after typing "f" to enter link-hint mode.
         </div></td>
       </tr>
-      <tr class="pane-head" data-pane="search"><td colspan="3"><h2>Search</h2><p class="pane-desc">Default engine, new-tab page, and previous/next patterns.</p></td></tr>
+      <tr class="pane-head" data-pane="search"><td colspan="3"><h2>Search</h2><p class="pane-desc">Default engine, custom engines, new-tab page, and previous/next patterns.</p></td></tr>
       <tr data-pane="search">
         <td class="caption" data-i="29">Default search engine</td>
         <td>
@@ -244,6 +244,29 @@ shortcut userCustomized1 command="goBack"
         </td>
         <td class="help"><div class="help-inner line-input">
           <span data-i="30">Used when no search engine (or "</span><kbd>~</kbd><span data-i="31">") matched.</span>
+        </div></td>
+      </tr>
+      <tr data-pane="search">
+        <td class="caption" data-i="32">Custom search engines</td>
+        <td>
+          <textarea id="searchEngines" data-model="NonEmptyText" autocomplete="off"></textarea>
+          <div class="info" data-i="nonEmpty">Delete all to reset this option.</div>
+        </td>
+        <td class="help"><div class="help-inner">
+          <span data-i="33">Define search engines to build URLs. Format:</span>
+          <code>
+          <pre>
+a|A|MainName: https://a.com/?q=<span data-i="twoS-t" title="%s is equal with $s">%s</span>
+js\:|JS: javascript:\ $S; Run JavaScript
+key: https://c.com/$s/space=\s\ space_end
+# <span data-i="34">this is a comment</span></pre>
+          </code>
+          <kbd data-i="twoS-t" title="%s is equal with $s">$s</kbd>
+            <span data-i="35">will be replaced with real queries</span><span data-i="period">.</span><span
+              data-i="NS"></span><br>
+          <a href="#" data-vim-url="surfcast://wiki/Search-engine-rules" data-i="36">
+            How to write advanced search engine rules?
+          </a>
         </div></td>
       </tr>
         <tr class="pane-head" data-pane="advanced"><td colspan="3"><header id="advanced" data-i="39">Advanced Options</header></td></tr>

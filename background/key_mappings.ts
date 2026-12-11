@@ -749,8 +749,8 @@ const defaultKeyMappings_ = (leader: string = leaderKey_()): string =>
   ` ${leader}vA ` + AsC_("addSiteTabShortcut")              + ` ${leader}S ` + AsC_("focusOptions")                  +
   ` ${leader}H `  + AsC_("clearHistory")                     + ` ${leader}b ` + AsC_("Vomnibar.activateBookmarks")    +
   ` ${leader}o `  + AsC_("Vomnibar.activate")                + ` ${leader}t ` + AsC_("Vomnibar.activateTabs")        +
-  ` ${leader}m< ` + AsC_("moveTabToFirst")                    + ` ${leader}m> ` + AsC_("moveTabToLast")                 +
-  ` ${leader}mx ` + AsC_("removeTab")                         + ` ${leader}mo ` + AsC_("closeOtherTabs")                +
+  ` ${leader}mh ` + AsC_("moveTabToFirst")                    + ` ${leader}ml ` + AsC_("moveTabToLast")                 +
+  ` ${leader}mx ` + AsC_("removeTab")                         + ` ${leader}mX ` + AsC_("closeOtherTabs")                +
   ` ${leader}mL ` + AsC_("closeTabsOnLeft")                   + ` ${leader}mR ` + AsC_("closeTabsOnRight")              +
   (Build.NDEBUG ? "" : ` <a-s-f12> ${AsC_("debugBackground")} <s-f12> ${CNameLiterals.focusOptions}`)
 

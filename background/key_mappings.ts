@@ -754,7 +754,7 @@ const defaultKeyMappings_ = (leader: string = leaderKey_()): string =>
   ` ${leader}mh ` + AsC_("moveTabToFirst")                    + ` ${leader}ml ` + AsC_("moveTabToLast")                 +
   ` ${leader}mx ` + AsC_("removeTab")                         + ` ${leader}mX ` + AsC_("closeOtherTabs")                +
   ` ${leader}mL ` + AsC_("closeTabsOnLeft")                   + ` ${leader}mR ` + AsC_("closeTabsOnRight")              +
-  ` ${leader}mu ` + AsC_("restoreRecentTabs")                  + ` ${leader}mU ` + AsC_("restoreAllTabs")                +
+  ` ${leader}mu ` + AsC_("restoreTab")                         + ` ${leader}mU ` + AsC_("restoreAllTabs")                +
   (Build.NDEBUG ? "" : ` <a-s-f12> ${AsC_("debugBackground")} <s-f12> ${CNameLiterals.focusOptions}`)
 
 export const availableCommands_: { readonly [key in kCName]: CommandsNS.Description } & SafeObject = {

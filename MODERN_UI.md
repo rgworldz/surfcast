@@ -316,8 +316,8 @@ The `<leader>m` group is baked into the defaults (leader = configured
 `leaderKey`): `mh` `moveTabToFirst`, `ml` `moveTabToLast` (new
 `moveTab` aliases with `$count: ±1e6`, clamped in the handler),
 `mx` `removeTab` (close current only), `mX` `closeOtherTabs`,
-`mL`/`mR` `closeTabsOnLeft/Right`, `mu` `restoreRecentTabs` (new
-`restoreTab` alias with `$count: 25`), `mU` `restoreAllTabs` (new
+`mL`/`mR` `closeTabsOnLeft/Right`, `mu` `restoreTab` (undo the most
+recent close only), `mU` `restoreAllTabs` (new
 `restoreTab` alias with `{ all: true }`: loops `getRecentlyClosed`
 batches until none remain, capped at 500). The 3-stroke builtin exemption in
 `populateKeyMap_` (previously only `<leader>vA`) also covers

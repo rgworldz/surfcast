@@ -6,7 +6,7 @@ import {
 } from "./store"
 import * as BgUtils_ from "./utils"
 import {
-  Tabs_, downloadFile, getTabUrl, runtimeError_, selectTab, R_, Q_, browser_, getCurWnd, makeWindow, Windows_,
+  Tabs_, downloadFile, getTabUrl, runtimeError_, selectTab, selectWndIfNeed, R_, Q_, browser_, getCurWnd, makeWindow, Windows_,
   executeScript_, getFindCSS_cr_
 } from "./browser"
 import { convertToUrl_, createSearchUrl_, normalizeSVG_ } from "./normalize_urls"
@@ -211,7 +211,7 @@ export const initHelp = (request: FgReq[kFgReq.initHelp], port: Port): Promise<v
   })
 }
 
-export const showVomnibar = (forceInner?: boolean): void => {
+export const showVomnibar = (forceInner?: boolean, skipAutoSwitch?: boolean): void => {
   let port = cPort as Port | null
   let optUrl: VomnibarNS.GlobalOptions["url"] | UnknownValue = get_cOptions<C.showVomnibar>().url
   let optQuery: VomnibarNS.GlobalOptions["query"] = get_cOptions<C.showVomnibar, true>().query
@@ -230,6 +230,31 @@ export const showVomnibar = (forceInner?: boolean): void => {
     if (!port) { return }
     set_cPort(port)
     // not go to the top frame here, so that a current frame can suppress keys for a while
+  }
+  // Single-match tab jump: with a keyword (e.g. a `<leader>v<key>` site-tab
+  // mapping), if exactly one tab matches and it is not the current tab, go
+  // straight to it instead of opening the tab list. Zero/multiple matches
+  // (or only the current tab matches) fall through to the omnibar as before.
+  // Matching mirrors the tab completer: escaped keyword regex (case-insensitive
+  // when all-lowercase) tested against the tab URL and title.
+  if (!skipAutoSwitch && optUrl == null) {
+    const rawOpts = get_cOptions<C.showVomnibar, true>()
+    const kw = typeof rawOpts.keyword === "string" ? rawOpts.keyword.trim() : ""
+    if (kw && rawOpts.mode === "tab") {
+      void Q_(Tabs_.query, {}).then((tabs): void => {
+        const re = new RegExp(BgUtils_.escapeAllForRe_(kw),
+            kw !== kw.toUpperCase() && kw.toLowerCase() === kw ? "i" as "" : "")
+        const wantIncognito = curIncognito_ === IncognitoType.true
+        const matched = (tabs || []).filter(tab => !!tab.incognito === wantIncognito
+            && (re.test(getTabUrl(tab)) || re.test(tab.title || "")))
+        if (matched.length === 1 && matched[0].id !== curTabId_) {
+          selectTab(matched[0].id, selectWndIfNeed)
+          return
+        }
+        showVomnibar(forceInner, true)
+      }, (): void => showVomnibar(forceInner, true))
+      return
+    }
   }
   let defaultUrl: string | null = null
   if (optUrl != null && get_cOptions<C.showVomnibar>().urlSedKeys) {

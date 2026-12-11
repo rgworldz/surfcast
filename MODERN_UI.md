@@ -305,6 +305,17 @@ The leader profile (`examples/leader-profile.json`, documented in
 same-line `<space>t` already means “all tabs”, and a command+prefix
 collision would silently drop one of them.
 
+## Single-match tab jump
+
+`Vomnibar.activateTabSelection keyword="…"` (used by `<leader>v<key>`
+site-tab mappings) normally opens the tab list pre-filtered by the
+keyword. If **exactly one** tab matches (same escaped-regex matching
+against URL/title as the tab completer, incognito-filtered like it) and
+that tab is not the current one, `showVomnibar` now jumps straight to
+it (`selectTab` + window focus) without opening the omnibar. Zero
+matches, multiple matches, or only-the-current-tab matches fall through
+to the omnibar list unchanged.
+
 ## Roadmap
 
 - **which-key++**: icons in the hint-label table + a `whichKeyHint`

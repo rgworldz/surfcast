@@ -585,8 +585,16 @@ const hintLabel_ = (item: CommandsNS.Item): string => {
   if (cmd === "Vomnibar.activateTabSelection") {
     return keyword ? `Tabs · ${keyword}` : "All tabs"
   }
-  if ((cmd === "focusOrLaunch" || cmd === "openUrl") && url.includes("options")) {
-    return "Settings"
+  if (cmd === "focusOrLaunch" || cmd === "openUrl") {
+    if (url.includes("options")) { return "Settings" }
+    if (url) {
+      // Label by destination (e.g. recorder-saved exact-page shortcuts), not the generic
+      // "Settings" pretty label for this command.
+      try {
+        const u = new URL(url)
+        return (u.host + u.pathname).replace(<RegExpOne> /\/$/, "") || url
+      } catch { /* not a URL: fall through to the pretty label */ }
+    }
   }
   const known = hintLabelsPretty_[cmd]
   if (known) { return known }

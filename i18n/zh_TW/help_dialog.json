@@ -143,7 +143,7 @@
   "reset": "重置介面狀態並回到命令模式",
   "restoreGivenTab": "恢復指定序號的最近關閉的分頁",
   "restoreTab": "恢復最近關閉的網頁",
-  "restoreAllTabs": "恢復所有已關閉的分頁",
+  "restoreAllTabs": "恢復當前視窗中已關閉的分頁",
   "restoreRecentTabs": "恢復最近關閉的分頁",
   "runKey": "選擇並執行另一個快速鍵",
   "scrollDown": "向下滾動",

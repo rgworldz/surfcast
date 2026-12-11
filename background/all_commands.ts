@@ -675,17 +675,29 @@ set_bgC_([
       return complainNoSession()
     }
     if (get_cOptions<C.restoreTab>().all) {
-      // Restore every recently-closed tab/window: loop batches of `limit` until
-      // none remain (each restore removes its entry from the recently-closed list).
+      // Restore the recently-closed *tabs of the current window* only: closed
+      // windows are never restored (and tabs from other windows are skipped),
+      // so this cannot pop open a new browser window full of old session
+      // entries. Loop whole-list fetches until no current-window tabs remain
+      // (each restore removes its entry), capped at 500. `seen` guards against
+      // a session list that does not shrink, and sequential restores keep the
+      // most-recent-first order. Browsers without tab.windowId in session
+      // entries (Firefox) fall back to tabs-only, still excluding windows.
       void (async (): Promise<void> => {
         let restored = 0
+        const seen: string[] = []
         try {
           for (;;) {
-            const list = await Qs_(sessions.getRecentlyClosed, { maxResults: +sessions.MAX_SESSION_RESULTS || 25 })
-            const items = (list || []).filter(item => item.tab || item.window)
+            const list = await Qs_(sessions.getRecentlyClosed, {}) // lgtm [js/superfluous-trailing-arguments]
+            const items = (list || []).filter(item => !!item.tab && !!item.tab.sessionId
+              && seen.indexOf(item.tab.sessionId) < 0 && (!item.tab.windowId || item.tab.windowId === curWndId_))
             if (!items.length) { break }
-            await Promise.all(items.map(item => Q_(sessions.restore, (item.tab || item.window)!.sessionId)))
-            restored += items.length
+            for (const item of items) {
+              const sid = item.tab!.sessionId!
+              seen.push(sid)
+              await Q_(sessions.restore, sid)
+              if (++restored >= 500) { break }
+            }
             if (restored >= 500) { break }
           }
         } catch { /* best-effort: report whatever was restored */ }

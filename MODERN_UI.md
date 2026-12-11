@@ -329,9 +329,11 @@ The `<leader>m` group is baked into the defaults (leader = configured
 `moveTab` aliases with `$count: ±1e6`, clamped in the handler),
 `mx` `removeTab` (close current only), `mX` `closeOtherTabs`,
 `mL`/`mR` `closeTabsOnLeft/Right`, `mu` `restoreTab` (undo the most
-recent close only), `mU` `restoreAllTabs` (new
-`restoreTab` alias with `{ all: true }`: loops `getRecentlyClosed`
-batches until none remain, capped at 500). The 3-stroke builtin exemption in
+recent close only), `mU` `restoreAllTabs` (`restoreTab` alias with
+`{ all: true }`: loops `getRecentlyClosed` restoring only *tabs* whose
+`windowId` is the current window — closed windows and other windows'
+tabs are skipped, so no new browser window is opened — capped at
+500). The 3-stroke builtin exemption in
 `populateKeyMap_` (previously only `<leader>vA`) also covers
 `<leader>m…`; user mappings still override built-ins.
 

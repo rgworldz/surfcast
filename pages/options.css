@@ -1952,6 +1952,14 @@ html.dark .gui-segmented button.active {
   height: 34px;
   padding: 0 20px;
 }
-.se-btn-primary:hover {
+/* scoped to out-specify the generic button:hover rule (0,2,1) that greys hover */
+body:not(.dialog-ui) .se-btn-primary:hover {
+  background: var(--vc-input-focus-border-color);
+  color: var(--vc-km-on-accent);
   filter: brightness(1.08);
+}
+body:not(.dialog-ui) .se-btn-primary:active:hover {
+  background: var(--vc-input-focus-border-color);
+  color: var(--vc-km-on-accent);
+  filter: brightness(.95);
 }

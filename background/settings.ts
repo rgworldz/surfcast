@@ -370,6 +370,7 @@ saladict@crimx.com`
     keyboard: [560, 33],
     keyupTime: 120,
     keyMappings: "",
+    leaderKey: "<space>",
     linkHintCharacters: "sadjklewcmpgh",
     linkHintNumbers: "0123456789",
     localeEncoding: "gbk",
@@ -523,7 +524,7 @@ export const frontUpdateAllowed_: ReadonlyArray<keyof SettingsNS.FrontUpdateAllo
 export const valuesToLoad_ = {
     __proto__: null as never,
     filterLinkHints: "f", hideHud: "h", ignoreReadonly: "y", keyLayout: "l", keyboard: "k", keyupTime: "u",
-    linkHintCharacters: "c", linkHintNumbers: "n", mouseReachable: "e", passEsc: "p",
+    linkHintCharacters: "c", leaderKey: "L", linkHintNumbers: "n", mouseReachable: "e", passEsc: "p",
     regexFindMode: "r", smoothScroll: "s", scrollStepSize: "t", waitForEnter: "w"
 } satisfies SettingsNS.AutoSyncedNameMap & SafeObject as SettingsNS.AutoSyncedNameMap
 

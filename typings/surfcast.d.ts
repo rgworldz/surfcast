@@ -313,6 +313,7 @@ declare namespace SettingsNS {
     /** scrollStepSize */ t: ["scrollStepSize", number];
     /** smoothScroll */ s: ["smoothScroll", boolean];
     /** acceptable upper limit of spent time before keyup */ u: ["keyupTime", number];
+    /** leaderKey */ L: ["leaderKey", string];
   }
   interface ManuallySyncedItems {
     /** darkMode */ d: ["darkMode", " D" | ""];

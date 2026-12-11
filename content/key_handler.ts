@@ -246,7 +246,7 @@ export const checkKey = ((event: HandlerNS.Event, key: string
   if (j === KeyAction.cmd) {
     // Arm addSiteTabShortcut capture synchronously (microtask: still before any next keydown dispatches),
     // instead of waiting for the background round-trip through the bg command + captureKey fg command.
-    if (currentKeys === "<space>vA") { queueMicrotask(armKeyCapture_) }
+    if (currentKeys === `${fgCache.L || "<space>"}vA`) { queueMicrotask(armKeyCapture_) }
     if (Build.NDEBUG && Build.Mangle || Build.MV3) {
       prevent_(event.e)
       runtime_port || runtimeConnect()

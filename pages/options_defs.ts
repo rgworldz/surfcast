@@ -6,7 +6,7 @@ import type {
   AllowedOptions, Checker, PossibleOptionNames, KnownOptionsDataset, OptionErrorType, ExclusionRealNode,
   UniversalNumberOptions
 } from "./options_base"
-import { bgSettings_, Option_, ExclusionRulesOption_, oTrans_, delayBinding_ } from "./options_base"
+import { bgSettings_, Option_, ExclusionRulesOption_, oTrans_, delayBinding_, didBindEvent_ } from "./options_base"
 import type { OptionalPermissionsOption_ } from "./options_permissions"
 import { kPgReq } from "../background/page_messages"
 import SettingsWithDefaults = SettingsNS.SettingsWithDefaults
@@ -47,7 +47,7 @@ Option_.prototype._manuallySyncCache = function<T extends "autoDarkMode" | "auto
   }
 }
 
-Option_.saveOptions_ = async function (): Promise<boolean> {
+Option_.saveOptions_ = async function (skipConfirm?: boolean): Promise<boolean> {
   const arr = Option_.all_, dirty: string[] = []
   bgSettings_.resetCache_()
   // eslint-disable-next-line dot-notation
@@ -60,7 +60,7 @@ Option_.saveOptions_ = async function (): Promise<boolean> {
       dirty.push(opt.i18nName_())
     }
   }
-  if (dirty.length > 0) {
+  if (!skipConfirm && dirty.length > 0) {
     let ok = confirm(oTrans_("dirtyOptions", [dirty.join("\n  * ")]))
     if (!ok) {
       return false
@@ -544,10 +544,36 @@ export let registerClass_: (type: string, cls: new (el: HTMLElement, cb: () => v
 export const createNewOption_ = ((): <T extends keyof AllowedOptions> (_element: HTMLElement) => Option_<T> => {
   let status = false
   savedStatus_ = newStat => status = newStat != null ? newStat : status
+  /* Auto-save: after edits stop for a short pause, save everything through the
+   * normal save pipeline (same synced-frontend broadcast and button state as a
+   * manual Save click, but without the external-change confirm() dialog).
+   * The button and Ctrl/Cmd+Enter still save immediately. A failed save (e.g.
+   * invalid input) simply stays dirty, so the next edit retries. */
+  let autoSaveTimer: ReturnType<typeof setTimeout> | null = null
+  let autoSaving = false
+  const scheduleAutoSave_ = (): void => {
+    autoSaveTimer && clearTimeout(autoSaveTimer)
+    autoSaveTimer = setTimeout((): void => {
+      autoSaveTimer = null
+      if (!status || autoSaving) { return }
+      autoSaving = true
+      void Option_.saveOptions_(true).then((changed): void => {
+        autoSaving = false
+        if (changed) {
+          didBindEvent_("click")
+          saveBtn_.onclick(false)
+        }
+      }).catch((e): void => {
+        autoSaving = false
+        Build.NDEBUG || console.warn("Auto-save of options failed:", e)
+      })
+    }, 700)
+  }
   const onUpdated = function <T extends keyof AllowedOptions>(this: Option_<T>): unknown {
     if (this.locked_) { return }
     const rawVal = this.readValueFromElement_()
     if (this.saved_ = this.areEqual_(this.previous_, rawVal)) {
+      autoSaveTimer && (clearTimeout(autoSaveTimer), autoSaveTimer = null)
       if (status && !Option_.needSaveOptions_()) {
         if (OnFirefox) {
           saveBtn_.blur()
@@ -560,6 +586,7 @@ export const createNewOption_ = ((): <T extends keyof AllowedOptions> (_element:
       }
       return rawVal
     } else if (status) {
+      scheduleAutoSave_()
       return rawVal
     }
     window.onbeforeunload = onBeforeUnload
@@ -570,6 +597,7 @@ export const createNewOption_ = ((): <T extends keyof AllowedOptions> (_element:
       exportBtn_.blur()
     }
     exportBtn_.disabled = true
+    scheduleAutoSave_()
     return rawVal
   }
 
@@ -681,6 +709,20 @@ filterLinkHintsOption_.onSave_ = function (): void {
   })
 }
 delayBinding_(filterLinkHintsOption_.element_, "change", filterLinkHintsOption_.onSave_, true)
+
+const leaderKeyOption_ = Option_.all_.leaderKey
+const isValidLeaderKeyOption_ = (value: string): boolean => {
+  const v = value.trim()
+  return v.length === 1 ? !(<RegExpOne> /[0-9\- \t]/).test(v)
+    : (<RegExpOne> /^<(?!<)(?:.-){0,4}.\w*?(?::i)?>$/).test(v) && !(<RegExpI> /^<esc(ape)?>$/).test(v)
+}
+leaderKeyOption_.normalize_ = function (value: string): string {
+  return value.trim()
+}
+leaderKeyOption_.onSave_ = function (): void {
+  this.showError_(isValidLeaderKeyOption_(this.previous_ as string)
+    ? "" : "Invalid leader key: enter one key, e.g. <space>, , or <c-/> (falling back to <space>)")
+}
 
 const keyLayout = Option_.all_.keyLayout
 const [elAlwaysIgnore, elIgnoreIfAlt, elIgnoreIfNotASCII, elIgnoreCaps, elMapModifier, elInPrivResistFp] =

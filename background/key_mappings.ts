@@ -49,6 +49,22 @@ export const stripKey_ = (key: string): string =>
 
 const wrapKey_ = (key: string): string => key.length > 1 ? `<${key}>` : key
 
+/** A leader must be a single stroke: one character (not a digit/`-`/space, which the FSM
+ * treats specially) or one angled key such as `<space>`/`<c-/>` (never `<esc>`). */
+export const isValidLeaderKey_ = (value: string): boolean => {
+  const v = value.trim()
+  if (v.length === 1) { return !(<RegExpOne> /[0-9\- \t]/).test(v) }
+  if ((<RegExpI> /^<esc(ape)?>$/).test(v)) { return false }
+  const arr = v.match(keyRe_)
+  return !!arr && arr.length === 1 && arr[0] === v
+}
+
+/** The effective leader key from settings, falling back to `<space>` when unset/invalid. */
+export const leaderKey_ = (): string => {
+  const v = (settingsCache_.leaderKey || "").trim()
+  return isValidLeaderKey_(v) ? v : "<space>"
+}
+
 const getOptions_ = (line: string, start: number): CommandsNS.RawOptions | "__not_parsed__" | null => {
   return line.length <= start ? null
       : line.includes(" $", start) || line.includes(" =", start)
@@ -411,7 +427,7 @@ const parseKeyMappings_ = (wholeMappings: string): void => {
           logError_(`unmap: ${val ? "only " : ""}needs one mapped key:`, line)
         } else if (doesMatchEnv_(getOptions_(line, cmd.length + key.length + 1)) === false) { /* empty */
         } else if (tmpInt = -1, builtinToAdd !== 0
-            && (tmpInt = (builtinToAdd || (builtinToAdd = defaultKeyMappings_.split(" "))).indexOf(key)) >= 0
+            && (tmpInt = (builtinToAdd || (builtinToAdd = defaultKeyMappings_().split(" "))).indexOf(key)) >= 0
             && !(tmpInt & 1) || registry.has(key) || key.length > 1 && registry.has(toKeyInInsert(key))) {
           registry.delete(key)
           cmd.length === 6 && key.length > 1 && registry.delete(toKeyInInsert(key))
@@ -447,7 +463,7 @@ const parseKeyMappings_ = (wholeMappings: string): void => {
     }
     if (builtinToAdd !== 0) {
       builtinOffset_ = registry.size
-      builtinToAdd || (builtinToAdd = defaultKeyMappings_.split(" "))
+      builtinToAdd || (builtinToAdd = defaultKeyMappings_().split(" "))
       for (_len = builtinToAdd.length, _i = 0; _i < _len; _i += 2) {
         registry.has(builtinToAdd[_i]) ||
         registry.set(builtinToAdd[_i], makeCommand_(builtinToAdd[_i + 1] as kCName, null))
@@ -597,7 +613,7 @@ const populateKeyMap_ = (value: string | null): void => {
     for (let index = 0; index < orderedKeys.length; index++) {
       const key = orderedKeys[index], arr = key.match(keyRe_)!, last = arr.length - 1
       const key1 = stripKey_(arr[0]), val1 = ref.get(key1) as KeyAction.cmd | ChildKeyFSM | undefined
-      if (index >= builtinOffset_ && key !== "<space>vA" && val1 !== undefined // a built-in mapping can only use up to 2 keys
+      if (index >= builtinOffset_ && key !== `${leaderKey_()}vA` && val1 !== undefined // a built-in mapping can only use up to 2 keys
           && (val1 === KeyAction.cmd || last === 0 || typeof val1[arr[1]] === "object")) {
         keyToCommandMap_.delete(key)
         continue;
@@ -694,7 +710,9 @@ const logError_ = function (): void {
 } as (firstMsg: string, ...args: any[]) => void
 
 const AsC_ = (i: kCName): kCName => i
-const defaultKeyMappings_: string =
+/** Built-in defaults; the leader-prefixed ones use the configured `leaderKey`
+ * (default `<space>`). Explicit user `map <space>…` lines are unaffected. */
+const defaultKeyMappings_ = (leader: string = leaderKey_()): string =>
    "? "    +AsC_("showHelp")            +" <a-c> "  +AsC_("previousTab")     +" <a-s-c> "+AsC_("nextTab")             +
   " d "    +AsC_("scrollPageDown")      +" <c-e> "  +AsC_("scrollDown")      +" f "      +AsC_("LinkHints.activate")  +
   " <f1> " +AsC_("simBackspace")        +" <s-f1> " +AsC_("switchFocus")     +" <f2> "   +AsC_("switchFocus")         +
@@ -723,9 +741,9 @@ const defaultKeyMappings_: string =
   " O "    +AsC_("Vomnibar.activateInNewTab")              + " P "     + AsC_("openCopiedUrlInNewTab")                +
   " T "    +AsC_("Vomnibar.activateTabs")                  + " <a-f> " + AsC_("LinkHints.activateWithQueue")          +
   " yv "   +AsC_("LinkHints.activateSelect")               + " yi "    + AsC_("LinkHints.activateCopyImage")          +
-  " <space>vA " + AsC_("addSiteTabShortcut")               + " <space>S " + AsC_("focusOptions")                   +
-  " <space>H "  + AsC_("clearHistory")                      + " <space>b " + AsC_("Vomnibar.activateBookmarks")     +
-  " <space>o "  + AsC_("Vomnibar.activate")                 + " <space>t " + AsC_("Vomnibar.activateTabs")         +
+  ` ${leader}vA ` + AsC_("addSiteTabShortcut")              + ` ${leader}S ` + AsC_("focusOptions")                  +
+  ` ${leader}H `  + AsC_("clearHistory")                     + ` ${leader}b ` + AsC_("Vomnibar.activateBookmarks")    +
+  ` ${leader}o `  + AsC_("Vomnibar.activate")                + ` ${leader}t ` + AsC_("Vomnibar.activateTabs")        +
   (Build.NDEBUG ? "" : ` <a-s-f12> ${AsC_("debugBackground")} <s-f12> ${CNameLiterals.focusOptions}`)
 
 export const availableCommands_: { readonly [key in kCName]: CommandsNS.Description } & SafeObject = {
@@ -1011,6 +1029,12 @@ if (bgIniting_ & BackendHandlersNS.kInitStat.settings) {
     visualKeys_["m-s-c"] = VisualAction.YankRichText
   }
 }
+
+/** Changing the leader key only re-prefixes the built-in leader defaults, so
+ * re-running the keyMappings hook (repopulate + broadcast FSM/hint labels) is enough. */
+updateHooks_.leaderKey = (): void => {
+  settings_.postUpdate_("keyMappings", settingsCache_.keyMappings)
+};
 
 updateHooks_.keyMappings = (value: string | null): void => {
   const oldMappedKeys = mappedKeyRegistry_, oldOmniMapKeys = omniPayload_.m, oldFSM = keyFSM_

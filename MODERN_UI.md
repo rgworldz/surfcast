@@ -244,6 +244,18 @@ PY
 # their manifest/content scripts, so stale tabs otherwise mix old and new files.
 ```
 
+## Configurable leader key + auto-save
+
+`leaderKey` (default `<space>`, Options → Key mappings, synced to content
+scripts as `fgCache.L`) prefixes the built-in leader defaults in
+`defaultKeyMappings_()`; `leaderKey_()` validates it (one stroke, never
+`<esc>`/digit/`-`) and falls back to `<space>`. Explicit user
+`map <space>…` lines are unaffected. Changing it re-runs the keyMappings
+hook, which republishes the FSM and which-key labels. Options edits
+auto-save ~0.7s after the last change (debounced in `createNewOption_`'s
+`onUpdated`, via `saveOptions_(skipConfirm=true)`; the Save button and
+Ctrl/Cmd+Enter still save immediately, and a failed save stays dirty).
+
 ## Which-key leader hints
 
 Pressing a multi-key prefix (e.g. the `<space>` leader, or `g`) shows a

@@ -206,7 +206,7 @@ export const bgSettings_ = {
   valuesToLoad_: {
     __proto__: null as never,
     filterLinkHints: "f", hideHud: "h", ignoreReadonly: "y", keyLayout: "l", mouseReachable: "e",
-    keyboard: "k", keyupTime: "u", linkHintCharacters: "c", linkHintNumbers: "n", passEsc: "p",
+    keyboard: "k", keyupTime: "u", leaderKey: "L", linkHintCharacters: "c", linkHintNumbers: "n", passEsc: "p",
     regexFindMode: "r", smoothScroll: "s", scrollStepSize: "t", waitForEnter: "w"
   } satisfies SettingsNS.AutoSyncedNameMap & SafeObject as SettingsNS.AutoSyncedNameMap,
   complexValuesToLoad_: {
@@ -321,7 +321,7 @@ export abstract class Option_<T extends keyof AllowedOptions> {
   _manuallySyncCache: (this: Option_<T>, onUpdated: (this: Option_<T>) => unknown) => void;
   atomicUpdate_: (this: Option_<T> & {element_: TextElement}, value: string, undo: boolean, locked: boolean) => void;
 
-  static saveOptions_: (this: void) => Promise<boolean>
+  static saveOptions_: (this: void, skipConfirm?: boolean) => Promise<boolean>
   static needSaveOptions_: (this: void) => boolean;
   i18nName_: () => string
 }

@@ -173,6 +173,21 @@ shortcut userCustomized1 command="goBack"
               ><span data-i="24">More?</span></a>
         </div></td>
       </tr>
+      <tr data-pane="keymappings">
+        <td class="caption">Leader key</td>
+        <td>
+          <input id="leaderKey" type="text" data-model="NonEmptyText" class="code" autocomplete="off"
+            placeholder="&lt;space&gt;" />
+          <div class="info" data-i="nonEmpty">Delete all to reset this option.</div>
+        </td>
+        <td class="help"><div class="help-inner">
+          The prefix key for the built-in leader shortcuts (e.g. <kbd>&lt;space&gt;</kbd><kbd>o</kbd> for the Vomnibar,
+          <kbd>&lt;space&gt;</kbd><kbd>t</kbd> for all tabs). Enter <b>one</b> key: a single character like
+          <kbd>,</kbd> or a named key like <kbd>&lt;space&gt;</kbd>, <kbd>&lt;c-/&gt;</kbd>. Changing it moves only the
+          built-in leader defaults; your own <kbd>map &lt;space&gt;…</kbd> lines in Custom key mappings are untouched —
+          edit or <kbd>unmap</kbd> those yourself. Pick a key that is not already a command on its own.
+        </div></td>
+      </tr>
       <tr class="pane-head" data-pane="linkhints"><td colspan="3"><h2>Link hints</h2><p class="pane-desc">Characters placed next to each link after typing f, and hint filtering.</p></td></tr>
       <tr data-pane="linkhints">
         <td class="caption caption-2x"><span data-i="37" class="caption-t">Characters used for link hints</span></td>

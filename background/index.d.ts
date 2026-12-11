@@ -309,6 +309,7 @@ declare namespace SettingsNS {
     exclusionRules: ExclusionsNS.StoredRule[];
     extAllowList: string;
     keyMappings: string;
+    leaderKey: string;
     localeEncoding: string;
     newTabUrl: string;
     nextPatterns: string;

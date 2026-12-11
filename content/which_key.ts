@@ -22,11 +22,14 @@ export function updateKeyHintLabels (_newLabels: SafeDict<string> | null): void 
   if (_newLabels) { labels_ = _newLabels }
 }
 
-const groupLabels_: { [key: string]: string } = {
-  "<space>g": "Go to tab",
-  "<space>v": "Go to tab",
-  "<space>t": "Tabs",
-  "g": "Go to…",
+const groupLabels_ = (): { [key: string]: string } => {
+  const leader = fgCache.L || "<space>"
+  return {
+    [`${leader}g`]: "Go to tab",
+    [`${leader}v`]: "Go to tab",
+    [`${leader}t`]: "Tabs",
+    "g": "Go to…",
+  }
 }
 
 interface Entry { label: string; group: boolean }
@@ -52,7 +55,7 @@ const entriesFor_ = (prefix: string): Array<[string, Entry]> => {
     if (!remainder) {
       map[stroke] = { label: labels_![seq] || seq, group: false }
     } else if (!existing || existing.group) {
-      map[stroke] = { label: groupLabels_[full] || "+group", group: true }
+      map[stroke] = { label: groupLabels_()[full] || "+group", group: true }
     }
   }
   return Object.keys(map).map(k => [k, map[k]] as [string, Entry]).sort((a, b) => {

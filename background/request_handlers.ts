@@ -20,7 +20,7 @@ import {
 import { exclusionListening_, getExcluded_ } from "./exclusions"
 import { setMediaState_ } from "./ui_css"
 import { contentI18n_, extTrans_, i18nReadyExt_, loadContentI18n_, transEx_, transPart_, trans_ } from "./i18n"
-import { keyRe_, makeCommand_ } from "./key_mappings"
+import { keyRe_, leaderKey_, makeCommand_ } from "./key_mappings"
 import {
   sendFgCmd, replaceCmdOptions, onConfirmResponse, executeCommand, portSendFgCmd, executeExternalCmd, runNextCmdBy,
   waitAndRunKeyReq, parseFallbackOptions, onBeforeConfirm, concatOptions, overrideCmdOptions
@@ -458,9 +458,9 @@ set_reqH_([
           showInBox("shortcutInvalid", [key])
           set_pendingSiteShortcut_(pendingShortcut)
         } else {
-          // The captured key becomes the suffix under the <space>v group (like <space>vy, <space>vc, ...):
-          // `map <space>v<key> Vomnibar.activateTabSelection keyword="<origin>"`.
-          const seq = `<space>v${key}`
+          // The captured key becomes the suffix under the `<leader>v` group (like `<leader>vy`, `<leader>vc`, ...):
+          // `map <leader>v<key> Vomnibar.activateTabSelection keyword="<origin>"`.
+          const seq = `${leaderKey_()}v${key}`
           // Reject only conflicts with the user's own mappings (from keyMappings text); a sequence that
           // merely collides with a built-in default is overwritten by the saved line, since user mappings
           // take precedence over built-ins when the registry is populated.

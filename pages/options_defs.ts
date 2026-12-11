@@ -535,20 +535,34 @@ ExclusionRulesOption_.prototype.onRowChange_ = function (this: ExclusionRulesOpt
   }
 }
 
-export interface SaveBtn extends HTMLButtonElement { onclick (this: SaveBtn, virtually?: MouseEvent | false): void }
-export const saveBtn_ = $<SaveBtn>("#saveOptions")
 export const exportBtn_ = $<HTMLButtonElement>("#exportButton")
 export let savedStatus_: (newStat?: boolean | null) => boolean
+const refreshSync_ = (): void => { post_(kPgReq.saveToSyncAtOnce) }
+/** Post-save bookkeeping (formerly the Save button's virtually=false click):
+ * flush synced-frontend updates, re-enable Export, clear the dirty state.
+ * Auto-save is the only save path now — there is no Save button. */
+export const markSaved_ = (): void => {
+  const toSync = Option_.syncToFrontend_;
+  Option_.syncToFrontend_ = [];
+  exportBtn_.disabled = false;
+  savedStatus_(false)
+  window.onbeforeunload = null as never;
+  window.addEventListener("beforeunload", refreshSync_, true)
+  if (toSync.length === 0) { return; }
+  setTimeout((toSync1: typeof Option_.syncToFrontend_): void => {
+    void post_(kPgReq.notifyUpdate, toSync1.map(key => bgSettings_.valuesToLoad_[key]))
+  }, 100, toSync)
+}
 export let registerClass_: (type: string, cls: new (el: HTMLElement, cb: () => void) => Option_<"nextPatterns">) => void
 
 export const createNewOption_ = ((): <T extends keyof AllowedOptions> (_element: HTMLElement) => Option_<T> => {
   let status = false
   savedStatus_ = newStat => status = newStat != null ? newStat : status
   /* Auto-save: after edits stop for a short pause, save everything through the
-   * normal save pipeline (same synced-frontend broadcast and button state as a
-   * manual Save click, but without the external-change confirm() dialog).
-   * The button and Ctrl/Cmd+Enter still save immediately. A failed save (e.g.
-   * invalid input) simply stays dirty, so the next edit retries. */
+   * normal save pipeline (same synced-frontend broadcast as a manual save, but
+   * without the external-change confirm() dialog). Ctrl/Cmd+Enter still saves
+   * immediately. A failed save (e.g. invalid input) simply stays dirty, so the
+   * next edit retries. */
   let autoSaveTimer: ReturnType<typeof setTimeout> | null = null
   let autoSaving = false
   const scheduleAutoSave_ = (): void => {
@@ -561,7 +575,7 @@ export const createNewOption_ = ((): <T extends keyof AllowedOptions> (_element:
         autoSaving = false
         if (changed) {
           didBindEvent_("click")
-          saveBtn_.onclick(false)
+          markSaved_()
         }
       }).catch((e): void => {
         autoSaving = false
@@ -575,11 +589,6 @@ export const createNewOption_ = ((): <T extends keyof AllowedOptions> (_element:
     if (this.saved_ = this.areEqual_(this.previous_, rawVal)) {
       autoSaveTimer && (clearTimeout(autoSaveTimer), autoSaveTimer = null)
       if (status && !Option_.needSaveOptions_()) {
-        if (OnFirefox) {
-          saveBtn_.blur()
-        }
-        saveBtn_.disabled = true;
-        (saveBtn_.firstChild as Text).data = oTrans_("115")
         exportBtn_.disabled = false
         savedStatus_(false)
         window.onbeforeunload = null as never
@@ -591,8 +600,6 @@ export const createNewOption_ = ((): <T extends keyof AllowedOptions> (_element:
     }
     window.onbeforeunload = onBeforeUnload
     savedStatus_(true)
-    saveBtn_.disabled = false;
-    (saveBtn_.firstChild as Text).data = oTrans_("115_2")
     if (OnFirefox) {
       exportBtn_.blur()
     }

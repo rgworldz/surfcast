@@ -3,7 +3,7 @@ import {
   simulateClick_, ValidFetch, post_, prevent_, escapeAllForRe_
 } from "./async_bg"
 import { bgSettings_, AllowedOptions, ExclusionRulesOption_, Option_, oTrans_, getSettingsCache_ } from "./options_base"
-import { exportBtn_, saveBtn_ } from "./options_defs"
+import { exportBtn_, markSaved_ } from "./options_defs"
 import { manifest_ } from "./options_permissions";
 import { ElementWithDelay, delayed_task, clear_delayed_task, onHash_, noBlobSupport_cr_mv2_ } from "./options_wnd"
 import { kPgReq } from "../background/page_messages"
@@ -463,7 +463,7 @@ async function _importSettings(time: number, new_data: ExportedSettings, is_reco
   })).catch((err): void => { logUpdate("[ERROR] saving fields failed", "cause:", err) })
   enableNextTick_(kReadyInfo.NONE, kReadyInfo.LOCK)
   await 0 // eslint-disable-line @typescript-eslint/await-thenable
-  saveBtn_.onclick(false);
+  markSaved_();
   if (really_updated <= 0) {
     console.info("no differences found.")
   } else if (old_settings_file.options > 0) {

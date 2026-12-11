@@ -1177,9 +1177,9 @@ body:not(.dialog-ui) .nav-item {
   color: var(--vc-heading-color);
   font-weight: 600;
 }
-/* Bottom action bar: flat toolbar, primary Save + grouped Import/Export.
-   DOM/JS contract preserved: #saveOptions firstChild is a text node,
-   #importOptions is a real <select> whose onchange drives the import flow. */
+/* Bottom action bar: flat toolbar with grouped Import/Export (auto-save; no Save
+   button). DOM/JS contract preserved: #importOptions is a real <select> whose
+   onchange drives the import flow. */
 body:not(.dialog-ui) #footer {
   box-shadow: 0 -10px 34px rgba(15,15,35,.10);
   padding: 10px 0;
@@ -1211,23 +1211,6 @@ body:not(.dialog-ui) #footer button {
   font-size: 13px !important;
   height: 32px;
   padding: 0 15px;
-}
-body:not(.dialog-ui) #saveOptions {
-  font-weight: 600;
-  min-width: 124px;
-  width: auto;
-}
-body:not(.dialog-ui) #saveOptions:disabled {
-  background: transparent;
-  border-color: rgba(127,127,140,.35);
-  box-shadow: none;
-  color: var(--vc-item-caption-color);
-}
-body:not(.dialog-ui) #saveOptions:not(:disabled) {
-  box-shadow: 0 4px 16px rgba(94,92,230,.38), inset 0 1px 0 rgba(255,255,255,.25);
-}
-html.dark body:not(.dialog-ui) #saveOptions:not(:disabled) {
-  box-shadow: 0 4px 16px rgba(143,139,255,.35), inset 0 1px 0 rgba(255,255,255,.18);
 }
 body:not(.dialog-ui) #settingFileManager {
   align-items: stretch;

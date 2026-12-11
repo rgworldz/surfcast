@@ -8,7 +8,7 @@ import {
   bgSettings_, type KnownOptionsDataset, showI18n_, setupBorderWidth_, Option_, AllowedOptions, oTrans_,
   delayBinding_, didBindEvent_, getSettingsCache_
 } from "./options_base"
-import { saveBtn_, exportBtn_, savedStatus_, onKeyMappingsError_, type SaveBtn } from "./options_defs"
+import { savedStatus_, markSaved_, onKeyMappingsError_ } from "./options_defs"
 import { manifest_ } from "./options_permissions"
 
 interface ElementWithHash extends HTMLElement {
@@ -31,30 +31,6 @@ nextTick_((versionEl): void => {
     versionEl.parentElement.nextElementSibling.textContent = "-mv" + manifest_.manifest_version
   }
 }, $<EnsuredMountedHTMLElement>("#version"))
-
-delayBinding_(saveBtn_, "click", ((virtually): void => {
-    if (virtually !== false) {
-      void Option_.saveOptions_().then((changed): void => { changed && saveBtn_.onclick(false) })
-      return
-    }
-    const toSync = Option_.syncToFrontend_;
-    Option_.syncToFrontend_ = [];
-    if (OnFirefox) {
-      saveBtn_.blur()
-    }
-    saveBtn_.disabled = true;
-    (saveBtn_.firstChild as Text).data = oTrans_("115_3")
-    exportBtn_.disabled = false;
-    savedStatus_(false)
-    window.onbeforeunload = null as never;
-    window.addEventListener("beforeunload", refreshSync, true)
-    if (toSync.length === 0) { return; }
-    setTimeout((toSync1: typeof Option_.syncToFrontend_): void => {
-      void post_(kPgReq.notifyUpdate, toSync1.map(key => bgSettings_.valuesToLoad_[key]))
-    }, 100, toSync)
-}) as SaveBtn["onclick"] as (ev: Event) => void, "on")
-
-const refreshSync = (): void => { post_(kPgReq.saveToSyncAtOnce) }
 
 const onClickBrowserLink = (event: EventToPrevent): void => {
   prevent_(event)
@@ -415,7 +391,7 @@ const onKeyUp = (event: KeyboardEventToPrevent): void => {
     el.blur && el.blur()
     if (savedStatus_()) {
       didBindEvent_("click")
-      saveBtn_.onclick()
+      void Option_.saveOptions_().then((changed): void => { changed && markSaved_() })
     }
   }
 }

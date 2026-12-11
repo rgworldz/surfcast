@@ -293,8 +293,7 @@ input[type=text], textarea {
 input[type=number] {
   outline: none;
   text-align: center;
-  text-indent: 16px;
-  width: 66px;
+  width: 84px; /* room for digits + spin buttons; padding-right reserves the spinner zone */
 }
 input[type=number]::-webkit-inner-spin-button {
   margin-left: 1px;
@@ -1036,6 +1035,9 @@ body:not(.dialog-ui) input[type=text],
 body:not(.dialog-ui) input[type=number],
 body:not(.dialog-ui) textarea {
   padding: 7px 10px;
+}
+body:not(.dialog-ui) input[type=number] {
+  padding-right: 24px; /* keep centered digits clear of the inner spin buttons */
 }
 body:not(.dialog-ui) textarea.code {
   line-height: 1.45;

@@ -314,10 +314,13 @@ Shortcuts recorded during the brief exact-page period were saved as
 `map <leader>v<key> focusOrLaunch url="<page>" reuse="reuse-in-cur-wnd"`,
 which bypasses `showVomnibar` entirely and always switches straight to
 that exact tab — never the omnibar list, however many tabs of the site
-are open. `upgradeKeyMappings` migrates those lines on load to the
-site-tabs form (`keyword="<origin>"`), and the recorder now replaces
-its own previous line for the same `<leader>v<key>` sequence in place
-instead of rejecting it as a conflict with itself.
+are open. `migrateRecorderLines_` rewrites those lines to the site-tabs
+form (`keyword="<origin>"`) *before* `populateKeyMap_` parses them, so
+the live key FSM uses the migrated form in the same load that persists
+the rewrite (`upgradeKeyMappings`); persisting alone left the running
+FSM switching until the next service-worker restart. The recorder now
+also replaces its own previous line for the same `<leader>v<key>`
+sequence in place instead of rejecting it as a conflict with itself.
 
 ## Leader-m tab actions (built-in)
 

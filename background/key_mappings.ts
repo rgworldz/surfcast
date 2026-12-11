@@ -610,9 +610,15 @@ const hintLabel_ = (item: CommandsNS.Item): string => {
 
 const populateKeyMap_ = (value: string | null): void => {
     const ref = new Map<string, ValidKeyAction | ChildKeyFSM>(),
-    hasFoundChanges = value !== null, isOldWrong = errors_ !== null
+    hasFoundChanges = value !== null, isOldWrong = errors_ !== null,
+    rawValue = value
     if (hasFoundChanges) {
       set_keyFSM_(errors_ = null)
+      // Parse the migrated text in this same pass: upgradeKeyMappings below
+      // only persists the rewrite (with the update hook suppressed), so
+      // parsing the raw value here would leave the live FSM switching
+      // straight to the exact tab until the next service-worker restart.
+      value = /*#__NOINLINE__*/ migrateRecorderLines_(value!)
       /*#__NOINLINE__*/ parseKeyMappings_(value)
     }
     const orderedKeys = BgUtils_.keys_(keyToCommandMap_),
@@ -703,8 +709,8 @@ const populateKeyMap_ = (value: string | null): void => {
       refSorted[key] = ref.get(key)!
     }
     set_keyFSM_(refSorted)
-    if (value) {
-      /*#__NOINLINE__*/ upgradeKeyMappings(value)
+    if (rawValue) {
+      /*#__NOINLINE__*/ upgradeKeyMappings(rawValue)
     }
 }
 
@@ -1033,14 +1039,13 @@ if (!Build.NDEBUG) {
   ];
 }
 
-const upgradeKeyMappings = (value: string): void => {
-  let newFlags = "", prefix = `${kMappingsFlag.char0}${kMappingsFlag.char1}`
-  if (!errors_ && flagDoesCheck_) { newFlags = `${prefix}${kMappingsFlag.noCheck}\n` }
-  // Migrate recorder lines saved during the brief exact-page period:
-  // `map <leader>v<key> focusOrLaunch url="<page>" reuse="reuse-in-cur-wnd"`
-  // bypasses showVomnibar entirely (always switches straight to the exact
-  // tab), so a second tab of the same site never gets the omnibar list.
-  // Rewrite them to the site-tabs form; origin replaces the exact path.
+/** Recorder lines saved during the brief exact-page period:
+ * `map <leader>v<key> focusOrLaunch url="<page>" reuse="reuse-in-cur-wnd"`
+ * bypass showVomnibar entirely (always switch straight to the exact tab),
+ * so a second tab of the same site never gets the omnibar list. Rewrite
+ * them to the site-tabs form; origin replaces the exact path. Pure: callers
+ * persist the result (see upgradeKeyMappings) and parse the migrated text. */
+const migrateRecorderLines_ = (value: string): string => {
   let migrated: string | null = null
   for (const line of value.split("\n")) {
     const m = (<RegExpOne> /^(map!?\s+)(\S+)\s+focusOrLaunch\s+url="([^"]+)"\s+reuse="reuse-in-cur-wnd"\s*$/).exec(line)
@@ -1054,7 +1059,13 @@ const upgradeKeyMappings = (value: string): void => {
     const replacement = `${m[1]}${m[2]} Vomnibar.activateTabSelection keyword="${origin}"`
     migrated = (migrated ?? value).replace(line, (): string => replacement)
   }
-  const upgraded = (migrated ?? value)
+  return migrated ?? value
+}
+
+const upgradeKeyMappings = (value: string): void => {
+  let newFlags = "", prefix = `${kMappingsFlag.char0}${kMappingsFlag.char1}`
+  if (!errors_ && flagDoesCheck_) { newFlags = `${prefix}${kMappingsFlag.noCheck}\n` }
+  const upgraded = migrateRecorderLines_(value)
   const rewritten = newFlags && !upgraded.startsWith(prefix) ? newFlags + upgraded : upgraded
   if (rewritten !== value) {
     const old = updateHooks_.keyMappings

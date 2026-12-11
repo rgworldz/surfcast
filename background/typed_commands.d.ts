@@ -120,6 +120,7 @@ interface BgCmdOptions {
   } & Ensure<OpenPageUrlOptions, keyof OpenPageUrlOptions>
     & /** for .replace, ReuseType.reuse and JS URLs */ Req.FallbackOptions
   [kBgCmd.reloadTab]: { hard: boolean; single: boolean } & LimitedRangeOptions & TabFilterOptions
+  [kBgCmd.reloadAllTabs]: { hard: boolean } & Req.FallbackOptions
   [kBgCmd.removeRightTab]: LimitedRangeOptions & TabFilterOptions & Req.FallbackOptions
   [kBgCmd.removeTab]: LimitedRangeOptions & {
     highlighted: boolean | "no-current"
@@ -186,6 +187,7 @@ interface BgCmdInfoMap {
   [kBgCmd.moveTab]: kCmdInfo.CurShownTabsIfRepeat
   [kBgCmd.moveTabToNextWindow]: kCmdInfo.ActiveTab
   [kBgCmd.reloadTab]: kCmdInfo.CurShownTabsIfRepeat
+  [kBgCmd.reloadAllTabs]: kCmdInfo.ActiveTab
   [kBgCmd.removeRightTab]: kCmdInfo.CurShownTabsIfRepeat
   [kBgCmd.reopenTab]: kCmdInfo.ActiveTab
   [kBgCmd.searchInAnother]: kCmdInfo.ActiveTab
@@ -454,6 +456,7 @@ interface CmdNameIds {
   reload: kFgCmd.framesGoBack
   reloadGivenTab: kBgCmd.reloadTab
   reloadTab: kBgCmd.reloadTab
+  reloadAllTabs: kBgCmd.reloadAllTabs
   removeRightTab: kBgCmd.removeRightTab
   removeTab: kBgCmd.removeTab
   reopenTab: kBgCmd.reopenTab

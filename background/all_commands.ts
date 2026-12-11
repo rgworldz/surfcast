@@ -34,7 +34,7 @@ import {
   getNearArrIndex, getNecessaryCurTabInfo
 } from "./filter_tabs"
 import {
-  copyWindowInfo, joinTabs, moveTabToNewWindow, moveTabToNextWindow, reloadTab, removeTab, toggleMuteTab,
+  copyWindowInfo, joinTabs, moveTabToNewWindow, moveTabToNextWindow, reloadTab, reloadAllTabs, removeTab, toggleMuteTab,
   togglePinTab, toggleTabUrl, reopenTab_, onSessionRestored_, toggleWindow, toggleTabGroup
 } from "./tab_commands"
 import { ContentSettings_, FindModeHistory_, Marks_, TabRecency_ } from "./tools"
@@ -54,7 +54,7 @@ set_cmdInfo_([
   /* kBgCmd.togglePinTab    */ Info.NoTab, Info.CurShownTabsIfRepeat, Info.ActiveTab, Info.ActiveTab, Info.NoTab,
       Info.NoTab,
   /* kBgCmd.closeDownloadBar*/ Info.NoTab, Info.NoTab, Info.NoTab, Info.NoTab, Info.ActiveTab,
-      /* kBgCmd.clearHistory  */ Info.NoTab, Info.NoTab
+      /* kBgCmd.clearHistory  */ Info.NoTab, Info.NoTab, Info.ActiveTab
 ] satisfies {
   [K in keyof BgCmdOptions]: K extends keyof BgCmdInfoMap ? BgCmdInfoMap[K] : Info.NoTab
 })
@@ -1053,7 +1053,8 @@ set_bgC_([
       }
     })
     resolve(1)
-  }
+  },
+  /* kBgCmd.reloadAllTabs: */ _AsBgC<BgCmdActiveTab<kBgCmd.reloadAllTabs>>(reloadAllTabs),
 ])
 
 const complainNoBookmark = (text: string | false) => {

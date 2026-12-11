@@ -544,6 +544,28 @@ export const reloadTab = (tabs: Tab[], [start, ind, end]: Range3, r: OnCmdResolv
   }
 }
 
+export const reloadAllTabs = (tabs: Tab[], r: OnCmdResolved): void => {
+  const reloadProperties = { bypassCache: get_cOptions<C.reloadAllTabs>().hard === true },
+  windowId = tabs[0] ? tabs[0].windowId : curWndId_
+  const doReload = (all: Tab[]): void => {
+    const active = all.find(t => tabs[0] && t.id === tabs[0].id) || all[0]
+    if (!active) { r(0); return }
+    Tabs_.reload(active.id, reloadProperties, getRunNextCmdBy(kRunOn.otherCb))
+    for (const t of all) {
+      t !== active && Tabs_.reload(t.id, reloadProperties)
+    }
+  }
+  void Q_(Windows_.get, windowId, { populate: true }).then(wnd => {
+    const all = (wnd ? wnd.tabs || [] : []).filter(t => !t.hidden)
+    if (!all.length) { r(0); return }
+    if (all.length > 20 && needConfirm_()) {
+      void confirm_("reloadTab", all.length).then((yes: boolean): void => { yes ? doReload(all) : r(0) })
+    } else {
+      doReload(all)
+    }
+  })
+}
+
 export const removeTab = (resolve: OnCmdResolved, phase?: 1 | 2 | 3, tabs?: readonly Tab[]): void => {
   const optHighlighted = get_cOptions<C.removeTab, true>().highlighted
   const rawGoto = get_cOptions<C.removeTab, true>().goto || "",

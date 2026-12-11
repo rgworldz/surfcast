@@ -539,6 +539,7 @@ const hintLabelsPretty_: { [cmd: string]: string } = {
   "previousTab": "Previous tab",
   "reload": "Reload",
   "reloadTab": "Reload tab",
+  "reloadAllTabs": "Reload all tabs",
   "enterFindMode": "Find in page",
   "showHelp": "Help",
   "copyCurrentUrl": "Copy URL",
@@ -763,6 +764,7 @@ const defaultKeyMappings_ = (leader: string = leaderKey_()): string =>
   " T "    +AsC_("Vomnibar.activateTabs")                  + " <a-f> " + AsC_("LinkHints.activateWithQueue")          +
   " yv "   +AsC_("LinkHints.activateSelect")               + " yi "    + AsC_("LinkHints.activateCopyImage")          +
   ` ${leader}vA ` + AsC_("addSiteTabShortcut")              + ` ${leader}S ` + AsC_("focusOptions")                  +
+  ` ${leader}R `  + AsC_("reloadAllTabs")                     +
   ` ${leader}H `  + AsC_("clearHistory")                     + ` ${leader}b ` + AsC_("Vomnibar.activateBookmarks")    +
   ` ${leader}o `  + AsC_("Vomnibar.activate")                + ` ${leader}t ` + AsC_("Vomnibar.activateTabs")        +
   ` ${leader}mh ` + AsC_("moveTabToFirst")                    + ` ${leader}ml ` + AsC_("moveTabToLast")                 +
@@ -918,6 +920,7 @@ export const availableCommands_: { readonly [key in kCName]: CommandsNS.Descript
   reload: [ kFgCmd.framesGoBack, kCxt.fg, 0, { r: 1 } ],
   reloadGivenTab: [ kBgCmd.reloadTab, kCxt.bg, 0, { single: true } ],
   reloadTab: [ kBgCmd.reloadTab, kCxt.bg, /** 20 in tab_commands.ts */ 0 ],
+  reloadAllTabs: [ kBgCmd.reloadAllTabs, kCxt.bg, 1 ],
   removeRightTab: [ kBgCmd.removeRightTab, kCxt.bg, 0 ],
   removeTab: [ kBgCmd.removeTab, kCxt.bg, /** 20 in tab_commands.ts */ 0 ],
   reopenTab: [ kBgCmd.reopenTab, kCxt.bg, 1 ],

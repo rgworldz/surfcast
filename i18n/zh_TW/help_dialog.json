@@ -137,6 +137,7 @@
   "reload": "刷新當前子頁面",
   "reloadGivenTab": "刷新右側指定位置的分頁",
   "reloadTab": "刷新整個網頁",
+  "reloadAllTabs": "刷新全部標籤頁",
   "removeRightTab": "關閉右側指定位置的分頁",
   "removeTab": "關閉分頁",
   "reopenTab": "重新打開當前頁面（不可前進後退）",

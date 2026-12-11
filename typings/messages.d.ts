@@ -250,7 +250,7 @@ declare const enum kBgCmd {
   searchInAnother, sendToExtension, showHUD,
   toggleCS, toggleMuteTab, togglePinTab, toggleTabUrl, toggleVomnibarStyle, toggleZoom,
   visitPreviousTab, closeDownloadBar, reset, openBookmark, toggleWindow, toggleTabGroup, clearHistory,
-  addSiteTabShortcut,
+  addSiteTabShortcut, reloadAllTabs,
   END, ENDS = "END",
 }
 

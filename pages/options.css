@@ -18,6 +18,7 @@ html {
   --vc-radius-field: 10px;
   --vc-km-panel-bg: #ffffff;
   --vc-km-field-bg: #ffffff;
+  --vc-km-on-accent: #ffffff;
   --vc-km-border: rgba(0,0,0,.10);
   --vc-km-separator: rgba(0,0,0,.08);
   color-scheme: light;
@@ -77,6 +78,7 @@ html.loading, html.loading #exclusionAddButton, html.loading #exclusionToolbar {
     --vc-km-field-bg: #1c1c1e;
     --vc-km-border: rgba(255,255,255,.14);
     --vc-km-separator: rgba(255,255,255,.10);
+    --vc-km-on-accent: #1c1c1e;
     color-scheme: dark;
   }
 }
@@ -88,6 +90,7 @@ html.dark {
   --vc-km-field-bg: #1c1c1e;
   --vc-km-border: rgba(255,255,255,.14);
   --vc-km-separator: rgba(255,255,255,.10);
+  --vc-km-on-accent: #1c1c1e;
   --vc-heading-color: #c6cbd2;
   --vc-heading-border-color: #555;
   --vc-item-caption-color: #aab0b6;
@@ -1910,11 +1913,9 @@ html.dark .gui-segmented button.active {
 }
 .se-opt.selected .se-radio {
   border-color: var(--vc-input-focus-border-color);
-  border-color: AccentColor;
 }
 .se-opt.selected .se-radio::after {
   background: var(--vc-input-focus-border-color);
-  background: AccentColor;
   border-radius: 50%;
   content: "";
   height: 9px;
@@ -1939,12 +1940,13 @@ html.dark .gui-segmented button.active {
   padding: 0 18px;
 }
 .se-btn-primary {
+  /* Theme accent (indigo in light, lavender in dark), not CSS AccentColor:
+     Chromium on macOS always resolves AccentColor to default blue and ignores
+     the system accent choice, so it cannot follow a purple OS theme. */
   background: var(--vc-input-focus-border-color);
-  background: AccentColor; /* follows the OS accent color (macOS Appearance > Accent) */
   border: none;
   border-radius: 99px;
-  color: #fff;
-  color: AccentColorText;
+  color: var(--vc-km-on-accent);
   font-size: 13.5px;
   font-weight: 600;
   height: 34px;

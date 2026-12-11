@@ -50,6 +50,10 @@
 
 *Leader keys with which-key hints — pausing on `<space>` lists the next key and its action.*
 
+![Settings page](images/settings-search.jpg)
+
+*Settings — macOS-style sidebar (General / Keys / System) with solid grouped cards and auto-save; the default search engine is picked from a Chrome-style Change dialog instead of editing raw URL text.*
+
 ## Install (unpacked, for Chromium-based browsers)
 
 ### 1. Prerequisites

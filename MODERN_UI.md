@@ -69,7 +69,9 @@ p = 'dist-chrome/manifest.json'; m = json.load(open(p))
 for k in ('key', 'update_url'): m.pop(k, None)
 for f in ('optional_host_permissions', 'optional_permissions'):
     if m.get(f):
-        m[f] = [x for x in m[f] if not x.startswith('chrome://') and x != 'downloads.shelf'] or m[f]
+        kept = [x for x in m[f] if not x.startswith('chrome://') and x != 'downloads.shelf']
+        if kept: m[f] = kept
+        else: del m[f]
 json.dump(m, open(p, 'w'), indent=2)
 PY
 ```

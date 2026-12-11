@@ -190,10 +190,7 @@ exportBtn_.onclick = function (event): void {
 
   type BlobSaver = (blobData: Blob, fileName: string) => any;
   interface NavigatorEx extends Navigator { msSaveOrOpenBlob?: BlobSaver }
-  if (OnEdge && (navigator as NavigatorEx).msSaveOrOpenBlob) {
-    const blob = new Blob([blob_data], {type: "application/json"});
-    (navigator as NavigatorEx & {msSaveOrOpenBlob: BlobSaver}).msSaveOrOpenBlob(blob, file_name);
-  } else {
+  const downloadBlob = (): void => {
     const nodeA = document.createElement("a");
     nodeA.download = file_name;
     nodeA.href = createURLSafe(blob_data)
@@ -201,9 +198,45 @@ exportBtn_.onclick = function (event): void {
     // not `URL.revokeObjectURL(nodeA.href);` so that it works almost all the same
     // on old Chrome before BrowserVer.MinCanNotRevokeObjectURLAtOnce
     _lastBlobURL = nodeA.href;
+    console.info("EXPORT settings to %c%s%c at %c%s%c."
+      , "color:darkred", file_name, "color:auto", "color:darkblue", d_s, "color:auto");
+  };
+  if (OnEdge && (navigator as NavigatorEx).msSaveOrOpenBlob) {
+    const blob = new Blob([blob_data], {type: "application/json"});
+    (navigator as NavigatorEx & {msSaveOrOpenBlob: BlobSaver}).msSaveOrOpenBlob(blob, file_name);
+    console.info("EXPORT settings to %c%s%c at %c%s%c."
+      , "color:darkred", file_name, "color:auto", "color:darkblue", d_s, "color:auto");
+  } else if (typeof (window as { showSaveFilePicker?: unknown }).showSaveFilePicker === "function") {
+    // Ask where to save (File System Access API, Chromium). A cancelled
+    // picker means cancelled: do not fall back to a silent download.
+    void (async (): Promise<void> => {
+      try {
+        const picker = (window as unknown as {
+          showSaveFilePicker: (opts: {
+            suggestedName: string
+            types: { description: string, accept: { "application/json": string[] } }[]
+          }) => Promise<{ createWritable: () => Promise<{
+            write: (data: Blob) => Promise<void>
+            close: () => Promise<void>
+          }> }>
+        }).showSaveFilePicker;
+        const handle = await picker({
+          suggestedName: file_name,
+          types: [{ description: "Surfcast settings (JSON)", accept: { "application/json": [".json"] } }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(new Blob([blob_data], { type: "application/json", endings: "native" }));
+        await writable.close();
+        console.info("EXPORT settings to %c%s%c at %c%s%c."
+          , "color:darkred", file_name, "color:auto", "color:darkblue", d_s, "color:auto");
+      } catch (e) {
+        if ((e as { name?: string })?.name === "AbortError") { return }
+        downloadBlob();
+      }
+    })();
+  } else {
+    downloadBlob();
   }
-  console.info("EXPORT settings to %c%s%c at %c%s%c."
-    , "color:darkred", file_name, "color:auto", "color:darkblue", d_s, "color:auto");
 };
 
 function maskStr (key: keyof SettingsNS.PersistentSettings, str: string): string {

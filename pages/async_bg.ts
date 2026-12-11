@@ -430,7 +430,10 @@ if (OnChrome ? (Build.MinCVer >= BrowserVer.MinMediaQuery$PrefersColorScheme
   const storage = browser_.storage.local as { get <K extends Keys> (k: K, cb: (r: { [k in K]: any }) => void): void }
   storage.get("autoDarkMode", (res): void => {
     const value = res && res.autoDarkMode as SettingsNS.PersistentSettings["autoDarkMode"] | boolean;
-    (value === false || value === 1 || value === 0) && toggleDark_(value ? 1 : 0); return browser_.runtime.lastError
+    // 2 = auto: follow the OS color scheme via the prefers-color-scheme media query
+    // (neither .dark nor .no-dark); 1 = forced dark, 0/false = forced light.
+    value === 2 ? toggleDark_(2)
+        : (value === false || value === 1 || value === 0) && toggleDark_(value ? 1 : 0); return browser_.runtime.lastError
   })
 }
 OnFirefox && browser_.runtime.getBrowserInfo().then((info): void => {

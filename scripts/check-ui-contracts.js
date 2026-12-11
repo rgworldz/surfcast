@@ -88,6 +88,9 @@ check("sidebar groups are General/Keys/System (General first) with Launcher labe
     && !/>Interface</.test(read("pages/options.html"))
     && !/<span>Vomnibar</.test(read("pages/options.html")),
     "pages/options.html sidebar nav (data-pane ids stay vomnibar/search for compat)");
+check("autoDarkMode=2 (OS-follow) handled at early init in async_bg",
+    read("pages/async_bg.ts").includes("toggleDark_(2)"),
+    "value 2 must set neither .dark nor .no-dark so prefers-color-scheme governs");
 check("search-engine picker card+dialog present (#searchUrl hidden source of truth)",
     read("pages/options.html").includes('id="seCard"')
     && read("pages/options.html").includes('id="seDialog"')

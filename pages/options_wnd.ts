@@ -808,7 +808,6 @@ nextTick_((): void => {
   if (!ta || !rowsEl || !bodyEl || !$("#kmGui")) { return }
   type KmRow = { kind: "map", keys: string, cmd: string, args: string } | { kind: "raw", text: string }
   let model: KmRow[] = [], trailingNL = false, guiEdited = false, suppressed = false
-  let mode: string = "gui"
   const collapsed = new Set!<string>()
   const unitsOf = (keys: string): string[] => keys.match(<RegExpG> /<[^>]+>|\S/g) || (keys ? [keys] : [])
   const groupPrefix = (keys: string): string => {
@@ -868,28 +867,51 @@ nextTick_((): void => {
     b.setAttribute("data-action", action)
     return b
   }
+  const leaderVal = (): string =>
+    ((document.querySelector("#leaderKey") as HTMLInputElement | null)?.value || "").trim()
+  const mkChip = (text: string, cls: string): HTMLSpanElement => {
+    const chip = document.createElement("span")
+    chip.className = cls; chip.textContent = text
+    return chip
+  }
   const renderRow = (idx: number, prefix: string): HTMLDivElement => {
     const row = document.createElement("div")
     row.className = "km-row" + (prefix ? " km-row-child" : "")
     row.setAttribute("data-idx", String(idx))
-    const r = model[idx]
+    const r = model[idx], leader = leaderVal()
     if (r.kind === "raw") {
       row.appendChild(mkInput("km-raw", "raw", r.text, "raw line — comment, unmap, run, shortcut…"))
     } else {
       if (prefix) {
+        // grouped child: leader chip (when the prefix starts with it) + rest chip + leaf
+        if (leader && prefix.startsWith(leader)) {
+          row.appendChild(mkChip(leader, "km-chip km-leader"))
+          const rest = prefix.slice(leader.length)
+          rest && row.appendChild(mkChip(rest, "km-chip"))
+        } else {
+          row.appendChild(mkChip(prefix, "km-chip"))
+        }
         const leaf = mkInput("km-leaf", "leaf", unitsOf(r.keys).slice(2).join(""), "key")
         leaf.setAttribute("data-prefix", prefix)
-        leaf.title = "full keys: " + prefix + " + leaf"
+        leaf.title = "full keys: " + r.keys
         row.appendChild(leaf)
+      } else if (leader && r.keys.startsWith(leader) && r.keys.length > leader.length) {
+        row.appendChild(mkChip(leader, "km-chip km-leader"))
+        const suffix = mkInput("km-keys", "suffix", r.keys.slice(leader.length), "keys after leader")
+        suffix.setAttribute("data-leader", leader)
+        suffix.title = "full keys: " + r.keys
+        row.appendChild(suffix)
       } else {
         row.appendChild(mkInput("km-keys", "keys", r.keys, "keys"))
       }
       const cmd = mkInput("km-cmd", "cmd", r.cmd, "command")
       cmd.setAttribute("list", "kmCommands")
+      cmd.title = r.cmd
       row.appendChild(cmd)
-      row.appendChild(mkInput("km-args", "args", r.args, 'args e.g. keyword="https://x.com"'))
+      const args = mkInput("km-args", "args", r.args, 'args e.g. keyword="https://x.com"')
+      args.title = r.args
+      row.appendChild(args)
     }
-    row.appendChild(mkBtn("⧉", "dup", "Duplicate row"))
     row.appendChild(mkBtn("×", "del", "Delete row"))
     return row
   }
@@ -909,13 +931,19 @@ nextTick_((): void => {
           const head = document.createElement("button")
           head.type = "button"; head.className = "km-group-head"; head.setAttribute("data-action", "toggle-group")
           head.setAttribute("data-group", prefix)
-          const chip = document.createElement("span")
-          chip.className = "km-chip"; chip.textContent = prefix
+          const leader = leaderVal()
+          if (leader && prefix.startsWith(leader)) {
+            head.appendChild(mkChip(leader, "km-chip km-leader"))
+            const rest = prefix.slice(leader.length)
+            rest && head.appendChild(mkChip(rest, "km-chip"))
+          } else {
+            head.appendChild(mkChip(prefix, "km-chip"))
+          }
           const cnt = document.createElement("span")
           cnt.className = "km-group-count"; cnt.textContent = String(j - i)
           const chev = document.createElement("span")
           chev.className = "km-chev"; chev.textContent = collapsed.has(prefix) ? "▸" : "▾"
-          head.appendChild(chip); head.appendChild(cnt); head.appendChild(chev)
+          head.appendChild(cnt); head.appendChild(chev)
           grp.appendChild(head)
           const body = document.createElement("div")
           body.className = "km-group-body"
@@ -946,6 +974,8 @@ nextTick_((): void => {
       if (target.dataset["field"] === "raw") { r.text = target.value }
     } else if (target.dataset["field"] === "leaf") {
       r.keys = (target.getAttribute("data-prefix") || "") + target.value
+    } else if (target.dataset["field"] === "suffix") {
+      r.keys = (target.getAttribute("data-leader") || "") + target.value
     } else if (r.kind === "map") {
       r[target.dataset["field"] as "keys" | "cmd" | "args"] = target.value
     }
@@ -969,43 +999,23 @@ nextTick_((): void => {
     guiEdited = true
     if (action === "del") {
       model.splice(idx, 1)
-    } else if (action === "dup") {
-      model.splice(idx + 1, 0, { ...model[idx] })
     } else { return }
     writeBack(); render(); focusRow(idx)
   })
-  const addBtn = $("#kmAdd"), expandBtn = $("#kmExpandAll"), collapseBtn = $("#kmCollapseAll")
+  const addBtn = $("#kmAdd")
   addBtn && addBtn.addEventListener("click", (): void => {
     guiEdited = true
     model.push({ kind: "map", keys: "", cmd: "", args: "" })
     writeBack(); render()
     focusRow(model.length - 1)
   })
-  const setAllCollapsed = (on: boolean): void => {
-    collapsed.clear()
-    if (on) {
-      for (const r of model) {
-        if (r.kind === "map") { const p = groupPrefix(r.keys); p && collapsed.add(p) }
-      }
-    }
-    render()
-  }
-  expandBtn && expandBtn.addEventListener("click", (): void => setAllCollapsed(false))
-  collapseBtn && collapseBtn.addEventListener("click", (): void => setAllCollapsed(true))
-  const setMode = (m: string): void => {
-    mode = m
-    for (const b of $$("#kmMode button")) {
-      b.classList.toggle("active", b.getAttribute("data-km-mode") === m)
-    }
-    ta.hidden = m === "gui"
-    bodyEl.style.display = m === "gui" ? "" : "none"
-    if (m === "gui") { refresh() }
-  }
-  for (const b of $$("#kmMode button")) {
-    b.addEventListener("click", (): void => setMode(b.getAttribute("data-km-mode") || "gui"))
-  }
+  ta.hidden = true // structured GUI only; textarea stays the hidden source of truth
   ta.addEventListener("input", (): void => {
-    if (!suppressed && mode === "gui" && !guiEdited) { refresh() }
+    if (!suppressed && !guiEdited) { refresh() }
+  })
+  const leaderInput = document.querySelector("#leaderKey") as HTMLInputElement | null
+  leaderInput && leaderInput.addEventListener("input", (): void => {
+    render() // re-chip rows with the new leader prefix
   })
   /* command suggestions from the shipped help-dialog strings (free text still allowed) */
   void fetch("/i18n/en/help_dialog.json").then(r => r.json())
@@ -1022,7 +1032,6 @@ nextTick_((): void => {
           }
         }
       }).catch((): void => { /* suggestions are optional */ })
-  setMode("gui")
   refresh()
   /* settings load async; re-render until the textarea is populated */
   let tries = 0

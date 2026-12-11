@@ -130,12 +130,11 @@
         <td>
           <div class="km-gui" id="kmGui">
             <div class="gui-row km-toolbar">
-              <span class="gui-segmented" id="kmMode">
-                <button type="button" data-km-mode="gui" class="active">Structured</button><button type="button" data-km-mode="raw">Raw text</button>
-              </span>
+              <label class="km-leader-label" title="Prefix key for the built-in leader shortcuts (e.g. <space>o for the Vomnibar). Changing it moves only built-in leader defaults; your own map <space>… lines stay as written.">Leader
+                <input id="leaderKey" type="text" data-model="NonEmptyText" class="code km-leader-input" autocomplete="off"
+                  placeholder="&lt;space&gt;" />
+              </label>
               <span class="km-spacer"></span>
-              <button type="button" class="km-ghost" id="kmExpandAll">Expand all</button>
-              <button type="button" class="km-ghost" id="kmCollapseAll">Collapse all</button>
             </div>
             <div id="kmBody">
               <div id="kmRows" class="km-rows"></div>
@@ -187,21 +186,6 @@ shortcut userCustomized1 command="goBack"
               href="https://chrome.google.com/webstore/detail/shortcut-forwarding-tool/clnalilglegcjmlgenoppklmfppddien"
               data-i="sft-t" title="Shortcut Forwarding Tool:&#10;Provide 32 configurable shortcuts"
               ><span data-i="24">More?</span></a>
-        </div></td>
-      </tr>
-      <tr data-pane="keymappings">
-        <td class="caption">Leader key</td>
-        <td>
-          <input id="leaderKey" type="text" data-model="NonEmptyText" class="code" autocomplete="off"
-            placeholder="&lt;space&gt;" />
-          <div class="info" data-i="nonEmpty">Delete all to reset this option.</div>
-        </td>
-        <td class="help"><div class="help-inner">
-          The prefix key for the built-in leader shortcuts (e.g. <kbd>&lt;space&gt;</kbd><kbd>o</kbd> for the Vomnibar,
-          <kbd>&lt;space&gt;</kbd><kbd>t</kbd> for all tabs). Enter <b>one</b> key: a single character like
-          <kbd>,</kbd> or a named key like <kbd>&lt;space&gt;</kbd>, <kbd>&lt;c-/&gt;</kbd>. Changing it moves only the
-          built-in leader defaults; your own <kbd>map &lt;space&gt;…</kbd> lines in Custom key mappings are untouched —
-          edit or <kbd>unmap</kbd> those yourself. Pick a key that is not already a command on its own.
         </div></td>
       </tr>
       <tr class="pane-head" data-pane="linkhints"><td colspan="3"><h2>Link hints</h2><p class="pane-desc">Characters placed next to each link after typing f, and hint filtering.</p></td></tr>

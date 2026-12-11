@@ -82,6 +82,10 @@ check("key-mappings GUI present (structured rows over hidden textarea)",
     read("pages/options.html").includes('id="kmGui"')
     && read("pages/options_wnd.ts").includes("kmRows"),
     "pages/options.html #kmGui + pages/options_wnd.ts structured editor");
+check("key-mappings GUI has no Raw/Expand/Collapse buttons (structured-only)",
+    !read("pages/options.html").includes("kmExpandAll")
+    && !read("pages/options.html").includes("data-km-mode"),
+    "structured rows only; textarea stays hidden source of truth");
 check("options.html has no td[rowspan] (init strips them; following rows need own caption cells)",
     !/<td[^>]*\browspan\b/.test(read("pages/options.html")),
     "a following row without its own caption cell lands its control in the caption column");

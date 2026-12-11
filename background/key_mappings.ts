@@ -533,6 +533,7 @@ const hintLabelsPretty_: { [cmd: string]: string } = {
   "Marks.activateCreate": "Create mark",
   "focusOrLaunch": "Settings",
   "focusOptions": "Settings",
+  "clearHistory": "Clear History",
 }
 const hintLabel_ = (item: CommandsNS.Item): string => {
   const cmd = item.command_ as string
@@ -723,6 +724,8 @@ const defaultKeyMappings_: string =
   " T "    +AsC_("Vomnibar.activateTabs")                  + " <a-f> " + AsC_("LinkHints.activateWithQueue")          +
   " yv "   +AsC_("LinkHints.activateSelect")               + " yi "    + AsC_("LinkHints.activateCopyImage")          +
   " <space>vA " + AsC_("addSiteTabShortcut")               + " <space>S " + AsC_("focusOptions")                   +
+  " <space>H "  + AsC_("clearHistory")                      + " <space>b " + AsC_("Vomnibar.activateBookmarks")     +
+  " <space>o "  + AsC_("Vomnibar.activate")                 + " <space>t " + AsC_("Vomnibar.activateTabs")         +
   (Build.NDEBUG ? "" : ` <a-s-f12> ${AsC_("debugBackground")} <s-f12> ${CNameLiterals.focusOptions}`)
 
 export const availableCommands_: { readonly [key in kCName]: CommandsNS.Description } & SafeObject = {

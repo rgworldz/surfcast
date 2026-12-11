@@ -47,3 +47,5 @@ scripts/build*.sh
 /dist-*
 
 .DS_Store
+
+*.pem

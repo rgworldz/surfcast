@@ -49,4 +49,3 @@ scripts/build*.sh
 .DS_Store
 
 *.pem
-!/releases/*.crx

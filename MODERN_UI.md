@@ -310,6 +310,15 @@ it (`selectTab` + window focus) without opening the omnibar. Zero
 matches, multiple matches, or only-the-current-tab matches fall through
 to the omnibar list unchanged.
 
+Shortcuts recorded during the brief exact-page period were saved as
+`map <leader>v<key> focusOrLaunch url="<page>" reuse="reuse-in-cur-wnd"`,
+which bypasses `showVomnibar` entirely and always switches straight to
+that exact tab — never the omnibar list, however many tabs of the site
+are open. `upgradeKeyMappings` migrates those lines on load to the
+site-tabs form (`keyword="<origin>"`), and the recorder now replaces
+its own previous line for the same `<leader>v<key>` sequence in place
+instead of rejecting it as a conflict with itself.
+
 ## Leader-m tab actions (built-in)
 
 The `<leader>m` group is baked into the defaults (leader = configured

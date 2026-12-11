@@ -466,20 +466,34 @@ set_reqH_([
           // Reject only conflicts with the user's own mappings (from keyMappings text); a sequence that
           // merely collides with a built-in default is overwritten by the saved line, since user mappings
           // take precedence over built-ins when the registry is populated.
-          let conflict: string | null = null
-          for (const line of (settingsCache_.keyMappings || "").split("\n")) {
+          // Exception: the exact same sequence holding a previous recorder line (either the
+          // site-tabs `activateTabSelection keyword=` form or the brief exact-page
+          // `focusOrLaunch url=... reuse=` form) is replaced in place, so re-recording a
+          // key can move/refresh its site instead of being rejected as its own conflict.
+          let conflict: string | null = null, replaceLine = -1
+          const curLines = (settingsCache_.keyMappings || "").split("\n")
+          for (let i = 0; i < curLines.length; i++) {
+            const line = curLines[i]
             const m = (<RegExpOne> /^map!?\s+(\S+)\s/).exec(line)
-            if (m && (m[1] === seq || m[1].startsWith(seq) || seq.startsWith(m[1]))) { conflict = m[1]; break }
+            if (!m) { continue }
+            if (m[1] === seq && (<RegExpOne> /^\s*map!?\s+\S+\s+(?:Vomnibar\.activateTabSelection\s+keyword="[^"]+"|focusOrLaunch\s+url="[^"]+"\s+reuse="reuse-in-cur-wnd")\s*$/).test(line)) {
+              replaceLine = i
+            } else if (m[1] === seq || m[1].startsWith(seq) || seq.startsWith(m[1])) { conflict = m[1]; break }
           }
           if (conflict) {
             showHUDEx(port, "shortcutConflict", 2, [seq, conflict])
             showInBox("shortcutConflict", [seq, conflict])
             set_pendingSiteShortcut_(pendingShortcut)
           } else {
-            const cur = settingsCache_.keyMappings || ""
             const line = `map ${seq} Vomnibar.activateTabSelection keyword="${origin}"`
             try {
-              settings_.set_("keyMappings", !cur || cur.endsWith("\n") ? cur + line + "\n" : cur + "\n" + line + "\n")
+              if (replaceLine >= 0) {
+                curLines[replaceLine] = line
+                settings_.set_("keyMappings", curLines.join("\n"))
+              } else {
+                const cur = settingsCache_.keyMappings || ""
+                settings_.set_("keyMappings", !cur || cur.endsWith("\n") ? cur + line + "\n" : cur + "\n" + line + "\n")
+              }
               // Confirm inside the capture box the user is already looking at (and keep it
               // readable briefly) instead of only flashing a HUD they may never notice.
               showHUDEx(port, "shortcutSaved", 2, [seq, origin])

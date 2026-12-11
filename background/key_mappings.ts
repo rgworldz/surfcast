@@ -1036,11 +1036,31 @@ if (!Build.NDEBUG) {
 const upgradeKeyMappings = (value: string): void => {
   let newFlags = "", prefix = `${kMappingsFlag.char0}${kMappingsFlag.char1}`
   if (!errors_ && flagDoesCheck_) { newFlags = `${prefix}${kMappingsFlag.noCheck}\n` }
-  if (newFlags) {
+  // Migrate recorder lines saved during the brief exact-page period:
+  // `map <leader>v<key> focusOrLaunch url="<page>" reuse="reuse-in-cur-wnd"`
+  // bypasses showVomnibar entirely (always switches straight to the exact
+  // tab), so a second tab of the same site never gets the omnibar list.
+  // Rewrite them to the site-tabs form; origin replaces the exact path.
+  let migrated: string | null = null
+  for (const line of value.split("\n")) {
+    const m = (<RegExpOne> /^(map!?\s+)(\S+)\s+focusOrLaunch\s+url="([^"]+)"\s+reuse="reuse-in-cur-wnd"\s*$/).exec(line)
+    if (!m || !(<RegExpOne> /^(?:<[^>]+>|.)v(?:<[^>]+>|.)$/).test(m[2])) { continue }
+    let origin = ""
+    try {
+      const u = new URL(m[3])
+      if (u.protocol === "http:" || u.protocol === "https:") { origin = u.origin }
+    } catch { /* not a URL: leave the line untouched */ }
+    if (!origin) { continue }
+    const replacement = `${m[1]}${m[2]} Vomnibar.activateTabSelection keyword="${origin}"`
+    migrated = (migrated ?? value).replace(line, (): string => replacement)
+  }
+  const upgraded = (migrated ?? value)
+  const rewritten = newFlags && !upgraded.startsWith(prefix) ? newFlags + upgraded : upgraded
+  if (rewritten !== value) {
     const old = updateHooks_.keyMappings
     updateHooks_.keyMappings = undefined
     try {
-      settings_.set_("keyMappings", newFlags + value)
+      settings_.set_("keyMappings", rewritten)
     } catch {}
     updateHooks_.keyMappings = old
   }

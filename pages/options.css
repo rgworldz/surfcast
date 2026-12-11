@@ -36,6 +36,7 @@ html.loading, html.loading #exclusionAddButton, html.loading #exclusionToolbar {
   html:not(.no-dark) {
     --vc-plain-color: #abb0b5;
     --vc-background-color: #000;
+    --vc-field-background-color: #202127;
     --vc-panel-background-color: #18191b;
     --vc-heading-color: #c6cbd2;
     --vc-heading-border-color: #555;
@@ -85,6 +86,7 @@ html.loading, html.loading #exclusionAddButton, html.loading #exclusionToolbar {
 html.dark {
   --vc-plain-color: #abb0b5;
   --vc-background-color: #000;
+  --vc-field-background-color: #202127;
   --vc-panel-background-color: #18191b;
   --vc-km-panel-bg: #2c2c2e;
   --vc-km-field-bg: #1c1c1e;
@@ -271,14 +273,6 @@ pre, kbd, .code {
   font-family: Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", "PingFang SC", "Hiragino Sans GB",
     "Heiti SC", "WenQuanYi Micro Hei", monospace;
 }
-pre, .help-block {
-  margin: 5px;
-  /* keep 1px so it can be more conspicuous than 0.5px */
-  border-left: 0.5px solid #ccc;
-  border-width: var(--vc-tiny);
-  border-color: var(--vc-code-block-border-color, #ccc);
-  padding-left: 5px;
-}
 td {
   padding: 0;
   vertical-align: top;
@@ -286,7 +280,7 @@ td {
 
 input, textarea {
   background-color: white;
-  background-color: var(--vc-background-color, white);
+  background-color: var(--vc-field-background-color, var(--vc-background-color, white));
   border: 0.5px solid #b3b3b3;
   border-width: var(--vc-tiny);
   border-color: var(--vc-input-border-color, #b3b3b3);
@@ -613,7 +607,7 @@ label:active {
   width: 16px;
 }
 .exclusionHeader {
-  color: #444;
+  color: var(--vc-item-caption-color);
   display: inline-block;
   font: 14px/16px "Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB"
     ,"Microsoft YaHei","Heiti SC","WenQuanYi Micro Hei",sans-serif;
@@ -843,10 +837,6 @@ html.dark body {
     background: linear-gradient(var(--vc-button-background-color),var(--vc-button-background-color)) !important;
   }
 }
-.exclusionHeader {
-  color: var(--vc-item-caption-color);
-}
-
 @media (forced-colors: active) {
   * {
     border-radius: 0 !important;
@@ -876,6 +866,7 @@ pre, .help-block {
   border: 0.5px solid rgba(127,127,140,.18);
   border-left-width: 0.5px;
   border-radius: var(--vc-radius-field, 10px);
+  margin: 5px;
   padding: 6px 8px;
 }
 kbd {
@@ -961,7 +952,6 @@ body.dialog-ui #sidebar {
   border-radius: 9px;
   color: var(--vc-item-caption-color);
   display: flex;
-  font-size: 13.5px;
   gap: 10px;
   padding: 6px 8px;
   text-decoration: none;
@@ -971,46 +961,23 @@ body.dialog-ui #sidebar {
 }
 .nav-item:hover {
   background: rgba(127,127,140,.10);
-  color: var(--vc-heading-color);
 }
 .nav-item:focus-visible {
   outline: 2px solid var(--vc-input-focus-border-color);
   outline-offset: 1px;
 }
-.nav-item.active {
-  background: rgba(94,92,230,.13);
-  color: var(--vc-heading-color);
-  font-weight: 600;
-}
-html.dark .nav-item.active {
-  background: rgba(165,160,255,.18);
-}
+/* .nav-item.active and .nav-item.active .nav-icon colours: see the single
+   definitions in the Apple HIG refinement block below. */
 .nav-icon {
   align-items: center;
-  background: rgba(94,92,230,.14);
+  background: transparent;
   border-radius: 7px;
-  color: #5e5ce6;
+  color: var(--vc-item-caption-color);
   display: inline-flex;
   flex: none;
-  height: 26px;
+  height: 20px;
   justify-content: center;
-  width: 26px;
-}
-html.dark .nav-icon {
-  background: rgba(165,160,255,.20);
-  color: #a5a0ff;
-}
-.nav-item.active .nav-icon {
-  background: #5e5ce6;
-  color: #fff;
-}
-html.dark .nav-item.active .nav-icon {
-  background: #8f8bff;
-  color: #12122b;
-}
-.nav-icon svg {
-  height: 16px;
-  width: 16px;
+  width: 20px;
 }
 body:not(.dialog-ui) #wrapper thead {
   display: none;
@@ -1031,9 +998,6 @@ body:not(.dialog-ui) #wrapper [id] {
   scroll-margin-top: 14px;
 }
 body:not(.dialog-ui) .caption {
-  color: var(--vc-heading-color);
-  font-size: 13.5px;
-  font-weight: 600;
   padding-top: 6px;
   width: 152px;
   min-width: 152px;
@@ -1044,14 +1008,13 @@ body:not(.dialog-ui) .help {
 }
 body:not(.dialog-ui) .help-inner {
   height: auto;
+  overflow-wrap: anywhere;
   position: static;
-  width: 266px;
+  width: auto;
   font-size: 12px;
   line-height: 1.55;
 }
 body:not(.dialog-ui) header {
-  font-size: 21px;
-  font-weight: 700;
   padding: 30px 0 2px;
 }
 body:not(.dialog-ui) input[type=text],
@@ -1294,43 +1257,14 @@ body:not(.dialog-ui) #footer select:focus-visible {
   margin: 16px 10px 4px;
   text-transform: uppercase;
 }
-.nav-icon {
-  background: transparent;
-  color: var(--vc-item-caption-color);
-  height: 20px;
-  width: 20px;
-}
-html.dark .nav-icon {
-  background: transparent;
-  color: var(--vc-item-caption-color);
-}
 .nav-icon svg {
   height: 19px;
   width: 19px;
-}
-.nav-item.active {
-  background: rgba(127,127,140,.16);
-  color: var(--vc-heading-color);
-}
-html.dark .nav-item.active {
-  background: rgba(255,255,255,.13);
-}
-.nav-item.active .nav-icon {
-  background: transparent;
-  color: inherit;
-}
-html.dark .nav-item.active .nav-icon {
-  background: transparent;
-  color: inherit;
 }
 .search-empty {
   color: var(--vc-item-caption-color);
   font-size: 13px;
   padding: 8px 2px;
-}
-body:not(.dialog-ui) .help-inner {
-  overflow-wrap: anywhere;
-  width: auto;
 }
 body:not(.dialog-ui) .help-inner pre,
 body:not(.dialog-ui) .help-inner .help-block {
@@ -1359,23 +1293,6 @@ body:not(.dialog-ui) #wrapper > tbody > tr.pane-head > td {
 body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-pane="about"]) > td {
   background: var(--vc-panel-background-color);
   padding: 10px 14px;
-}
-body:not(.dialog-ui) #wrapper > tbody > tr.pane-head + tr[data-pane]:not(.pane-head):not([data-pane="about"]) > td:first-child {
-  border-top-left-radius: 12px;
-}
-body:not(.dialog-ui) #wrapper > tbody > tr.pane-head + tr[data-pane]:not(.pane-head):not([data-pane="about"]) > td:last-child {
-  border-top-right-radius: 12px;
-}
-body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-pane="about"]):has(+ tr.pane-head) > td:first-child,
-body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-pane="about"]):has(+ tr#searchEmpty) > td:first-child {
-  border-bottom-left-radius: 12px;
-}
-body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-pane="about"]):has(+ tr.pane-head) > td:last-child,
-body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-pane="about"]):has(+ tr#searchEmpty) > td:last-child {
-  border-bottom-right-radius: 12px;
-}
-body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-pane="about"]):has(+ tr[data-pane]:not(.pane-head)) > td {
-  box-shadow: inset 0 -0.5px rgba(127,127,140,.18);
 }
 #aboutPane {
   padding-bottom: 8px;
@@ -1453,8 +1370,12 @@ body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-
   }
   .sidebar-nav {
     flex-direction: row;
+    min-width: 0;
     overflow-x: auto;
     padding-bottom: 2px;
+  }
+  .nav-group {
+    display: none;
   }
   .nav-item {
     flex: none;
@@ -1463,7 +1384,7 @@ body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-
   body:not(.dialog-ui) #wrapper {
     margin-left: 20px;
     margin-right: 20px;
-    margin-top: 104px;
+    margin-top: 164px;
     width: calc(100vw - 40px);
   }
   body:not(.dialog-ui) #footerWrapper {
@@ -1483,17 +1404,24 @@ body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-
   body:not(.dialog-ui) .help {
     display: none;
   }
+  body:not(.dialog-ui) #wrapper .col-caption {
+    width: 26%;
+  }
+  body:not(.dialog-ui) #wrapper .col-control {
+    width: 74%;
+  }
+  body:not(.dialog-ui) #wrapper .col-help {
+    width: 0;
+  }
+  body:not(.dialog-ui) #wrapper [id] {
+    scroll-margin-top: 172px;
+  }
 }
 
 /* === Apple HIG refinement (macOS Settings conventions) === */
 /* Sidebar: primary labels, accent-tinted selection, SF-symbol-style glyphs. */
 .nav-item {
-  color: var(--vc-heading-color, #1d1d1f);
   font-size: 13px;
-  font-weight: 400;
-}
-.nav-item:hover {
-  color: var(--vc-heading-color, #1d1d1f);
 }
 .nav-item.active {
   background: rgba(94,92,230,.16);
@@ -1502,9 +1430,6 @@ body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-
 }
 html.dark .nav-item.active {
   background: rgba(165,160,255,.24);
-}
-.nav-icon {
-  color: var(--vc-item-caption-color);
 }
 .nav-item.active .nav-icon {
   color: #5e5ce6;
@@ -1657,6 +1582,18 @@ html.dark .gui-segmented button.active {
   flex-direction: column;
   gap: 2px;
   padding: 8px 10px;
+}
+#kmRows:empty {
+  align-items: center;
+  display: flex;
+  min-height: 52px;
+}
+#kmRows:empty::after {
+  color: var(--vc-help-color);
+  content: "No custom mappings yet — use + Add mapping below. Built-in defaults (including the leader profile) stay active.";
+  font-size: 12.5px;
+  line-height: 1.5;
+  padding: 4px 2px;
 }
 .km-row {
   align-items: center;
@@ -1962,4 +1899,13 @@ body:not(.dialog-ui) .se-btn-primary:active:hover {
   background: var(--vc-input-focus-border-color);
   color: var(--vc-km-on-accent);
   filter: brightness(.95);
+}
+/* Liquid Glass a11y modifiers: solid fills instead of backdrop blur.
+   Kept at file end so equal-specificity #sidebar/#footer rules above lose. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #sidebar, #footer {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--vc-km-panel-bg);
+  }
 }

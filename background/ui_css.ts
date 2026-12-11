@@ -484,7 +484,7 @@ void ready_.then((): void => {
         : (!OnChrome || CurCVer_ > BrowserVer.MinUsableCSS$All - 1)
           && (!OnEdge || "all" in ((globalThis as MaybeWithWindow).document!.body as HTMLElement).style)
         ? "a" : "")
-      + ";c5" // c5: userDefinedCss merged content dropped from cached innerCSS
+      + ";c7" // c7: hide HUD pill behind find bar (duplicate-pill fix) + c6 Liquid Glass rim/media
   set_innerCSS_(storageCache_.get("innerCSS") || "")
   if (innerCSS_ && !innerCSS_.startsWith(StyleCacheId_)) {
     storageCache_.set("vomnibarPage_f", "")

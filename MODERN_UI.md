@@ -40,6 +40,30 @@ HUD background — insert and visual modes intentionally use the same tint (see
 `modeVarsFor_`). The fixed `--sc-mode-*` values in CSS are only a pre-JS fallback. Surfcast's Options has no custom-CSS editor; the
 built-in glass theme is the look (`userDefinedCss` still merges if present in storage).
 
+## Liquid Glass (web approximation)
+
+Modelled on Apple's Regular Liquid Glass variant (WWDC25 "Meet Liquid Glass"):
+lensing at the edge, not just blur scatter. CSS cannot refract a backdrop
+(no portable displacement), so the rim is simulated: a stronger top inset
+specular + side/bottom inset hairlines on every floating surface (`.LH`,
+`.HUD:after`, `.WK`, find `.r`, Vomnibar `body::after`, help `#HDlg`), plus
+`brightness(1.05)` in the backdrop filter of the larger panels. Do not add
+SVG `url()` displacement filters — Chrome-only and a repaint risk.
+
+- Glass is only the floating layer above page content (hints, HUD, which-key,
+  find bar, Vomnibar panel, help dialog). Content sitting on glass uses flat
+  fills (icon tiles, key chips), never a second glass layer.
+- Tint stays selective: mode HUD and the active link hint only.
+- Accessibility modifiers (checked in `check-ui-contracts.js`): under
+  `prefers-reduced-transparency` / `prefers-contrast: more` the backdrop
+  blur is dropped and a grey veil raises effective opacity theme-agnostically
+  (Vomnibar/help/Options switch to their solid tokens instead). These media
+  blocks must stay *before* the `forced-colors` block in `surfcast.css` —
+  the Firefox high-contrast path in `ui_css.ts` string surgery assumes
+  `forced-colors` is last in the UI section.
+- Reduced motion keeps the existing behaviour (`vc-in` off, HUD transition
+  off). No enter animations on `.WK`/`.LH`: both are rebuilt per keystroke.
+
 ## Enum append trap
 
 `kBgCmd`/`kFgCmd` const-enum values are also array indices into the `Info` arrays and
@@ -85,3 +109,5 @@ Then: chrome://extensions → Developer mode → Load unpacked → `dist-chrome/
   simulated translucency. In-page surfaces are Shadow-DOM overlays, so their blur is real.
 - The `#filtered` Vomnibar mode (Firefox `d` option) intentionally drops the shadow.
 - Forced-colors mode disables blur/shadows/radii via existing media queries.
+- `prefers-reduced-transparency` / `prefers-contrast: more` are honoured on
+  all glass surfaces (solid/veiled fills, no backdrop blur); see above.

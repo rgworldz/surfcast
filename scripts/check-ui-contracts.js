@@ -39,6 +39,21 @@ check("find section rest contains the find-input rule (#i caret)",
 check("ui section has no lowercase-class selectors", !/^\.[a-z]/m.test(ui), "legacy prefix-rewrite breaks on these");
 check("ui section has no attribute selectors", !ui.includes("["), "legacy prefix-rewrite breaks on these");
 check("ui section has no lowercase #id selectors", !/^#[a-z]/m.test(ui), "legacy prefix-rewrite breaks on these");
+check("Liquid Glass a11y media precede forced-colors (FF HC string surgery keeps forced-colors last)",
+    ui.indexOf("prefers-reduced-transparency:reduce") > 0
+    && ui.indexOf("prefers-reduced-transparency:reduce") < ui.indexOf("@media(forced-colors:active)")
+    && ui.indexOf("prefers-contrast:more") > 0
+    && ui.indexOf("prefers-contrast:more") < ui.indexOf("@media(forced-colors:active)"),
+    "surfcast.css media order vs ui_css.ts Firefox forced-colors path");
+check("find container HUD pill suppressed (single .r pill, no duplicate outline)",
+    ui.includes(".HUD:has(>.Find):after{background:transparent")
+    && ui.indexOf(".HUD:has(>.Find)") > ui.indexOf("prefers-contrast:more")
+    && ui.indexOf(".HUD:has(>.Find)") < ui.indexOf("@media(forced-colors:active)"),
+    "surfcast.css .HUD:has(>.Find):after placement");
+check("Vomnibar + find bar honour reduced transparency/contrast",
+    vomnibarHtml.includes("prefers-reduced-transparency") && css.includes("prefers-reduced-transparency:reduce){.r{")
+    && (css.match(/\.LH\.MH\{background:linear-gradient\(var\(--sc-active-a\)/g) || []).length >= 2,
+    "vomnibar.html + surfcast.css find section + active-hint veil exemption");
 
 const pixel = (name) => {
   const m = surfcastDts.match(new RegExp(name + "\\s*=\\s*(\\d+)"));
@@ -112,6 +127,17 @@ check("key-mappings GUI has no Raw/Expand/Collapse buttons (structured-only)",
     !read("pages/options.html").includes("kmExpandAll")
     && !read("pages/options.html").includes("data-km-mode"),
     "structured rows only; textarea stays hidden source of truth");
+check("options narrow layout hides nav groups + clears the top bar, km empty state styled",
+    /@media \(max-width: 860px\)[\s\S]*?\.nav-group \{\s+display: none/.test(optionsCss)
+    && optionsCss.includes("margin-top: 164px")
+    && optionsCss.includes("#kmRows:empty::after"),
+    "pages/options.css responsive sidebar + key-mappings empty state");
+check("sidebar nav anchors target pane heads (click lands on the heading, not a deep control)",
+    (() => { const h = read("pages/options.html");
+      return /href="#paneSearch"/.test(h) && /id="paneSearch"/.test(h)
+        && /href="#paneBehavior"/.test(h) && /id="paneBehavior"/.test(h)
+        && !/nav-item" href="#smoothScroll"/.test(h); })(),
+    "pages/options.html nav hrefs -> pane-head ids");
 check("options.html has no td[rowspan] (init strips them; following rows need own caption cells)",
     !/<td[^>]*\browspan\b/.test(read("pages/options.html")),
     "a following row without its own caption cell lands its control in the caption column");

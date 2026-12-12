@@ -484,7 +484,7 @@ void ready_.then((): void => {
         : (!OnChrome || CurCVer_ > BrowserVer.MinUsableCSS$All - 1)
           && (!OnEdge || "all" in ((globalThis as MaybeWithWindow).document!.body as HTMLElement).style)
         ? "a" : "")
-      + ";c10" // c10: ::selection themed ink + HUD count/query contrast; c9 find mode tint
+      + ";c13" // c13: which-key smaller type/spacing; c12 WK two-column layout
   set_innerCSS_(storageCache_.get("innerCSS") || "")
   if (innerCSS_ && !innerCSS_.startsWith(StyleCacheId_)) {
     storageCache_.set("vomnibarPage_f", "")

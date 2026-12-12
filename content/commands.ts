@@ -5,7 +5,7 @@ import {
   inherited_, findOptByHost, splitEntries_
 } from "../lib/utils"
 import {
-  isHTML_, hasTag_, createElement_, querySelectorAll_unsafe_, SafeEl_not_ff_, docEl_unsafe_, MDW, CLK, derefInDoc_,
+  isHTML_, hasTag_, createElement_, querySelectorAll_unsafe_, SafeEl_not_ff_, docEl_unsafe_, CLK, derefInDoc_,
   querySelector_unsafe_, DAC, removeEl_s, appendNode_s, setClassName_s, INP, contains_s, toggleClass_s, modifySel,
   focus_, testMatch, docHasFocus_, deepActiveEl_unsafe_, getEditableType_, textOffset_, fullscreenEl_unsafe_, IsAInB_,
   inputSelRange, dispatchAsync_, isSafeEl_, activeEl_unsafe_, isIFrameElement, elFromPoint_, isStyleVisible_, kDispatch,
@@ -578,7 +578,13 @@ set_contentCommands_([
       box = outerBox.lastChild as SafeHTMLElement
     }
     box.onclick = (box as WithOnAuxclick).onauxclick = Stop_
-    suppressCommonEvents(box, MDW)
+    const filterInput = querySelector_unsafe_("#helpFilter", box) as HTMLInputElement | null
+    suppressCommonEvents(box, "")
+    // Let mousedown reach the filter input so it can take focus (the capture-phase
+    // stopImmediatePropagation below would otherwise swallow it at the box).
+    filterInput && setupEventListener(box, "mousedown", (event: MouseEvent): void => {
+      if ((event.target as Element) !== filterInput!) { event.stopImmediatePropagation() }
+    })
     if (!OnChrome || Build.MinCVer >= BrowserVer.MinMayNoDOMActivateInClosedShadowRootPassedToFrameDocument
         || chromeVer_ > BrowserVer.MinMayNoDOMActivateInClosedShadowRootPassedToFrameDocument - 1) {
       setupEventListener(box, OnChrome ? DAC : CLK, onActivate)
@@ -620,6 +626,31 @@ set_contentCommands_([
       toggleAdvanced()
       post_({ H: kFgReq.setSetting, k: 0, v: shouldShowAdvanced })
     }
+    filterInput && filterInput.addEventListener("input", (): void => {
+      const q = filterInput.value.trim().toLowerCase(), advShown = box.classList.contains("HelpDA"),
+      tables = box.querySelectorAll(".HelpTable")
+      let pendingTitle: HTMLElement | null = null, pendingVisible = false
+      const flush = (): void => {
+        if (pendingTitle) { pendingTitle.style.display = pendingVisible || !q ? "" : "none" }
+      }
+      for (let ti = 0; ti < tables.length; ti++) {
+        pendingTitle = null; pendingVisible = false
+        const rows = tables[ti].querySelectorAll("tr")
+        for (let ri = 0; ri < rows.length; ri++) {
+          const el = rows[ri] as HTMLElement
+          if (el.querySelector(".HelpSectionTitle")) {
+            flush()
+            pendingTitle = el; pendingVisible = false; el.style.display = ""
+            continue
+          }
+          const show = (!q || (el.textContent || "").toLowerCase().includes(q))
+            && (!el.classList.contains("HelpAdv") || advShown)
+          el.style.display = show ? "" : "none"
+          if (show) { pendingVisible = true }
+        }
+        flush()
+      }
+    })
     shouldShowAdvanced && toggleAdvanced()
     ensureBorder() // safe to skip `getZoom_`
     addUIElement(outerBox, AdjustType.Normal, true)
@@ -632,10 +663,17 @@ set_contentCommands_([
         removeSelection(ui_root) || hideHelp!()
         return HandlerResult.Prevent
       }
+      // Typing in the filter must not run page commands: insert-lock cannot
+      // see the shadow input, so consume here (Suppress = stop commands,
+      // still let the key default into the input).
+      if (filterInput && deepActiveEl_unsafe_() === filterInput) {
+        return HandlerResult.Suppress
+      }
       return HandlerResult.Nothing
     }, kHandler.helpDialog)
     // if no [tabindex=0], `.focus()` works if :exp and since MinElement$Focus$MayMakeArrowKeySelectIt or on Firefox
-    timeout_((): void => { focus_(box) }, 17)
+    // Land in the filter (insert mode) so typing filters instead of running commands.
+    timeout_((): void => { filterInput ? focus_(filterInput) : focus_(box) }, 17)
   }) as (options: CmdOptions[kFgCmd.showHelpDialog]) => void,
   /* kFgCmd.framesGoBack: */ (options: CmdOptions[kFgCmd.framesGoBack], rawStep: number): void => {
     const maxStep = min_(abs_(rawStep), history.length - 1),

@@ -541,7 +541,10 @@ export const waitAndRunKeyReq = (request: FgReq[kFgReq.nextKey], port: Port | nu
 
 export const initHelpDialog = (): Promise<typeof import("./help_dialog") | void> => {
   const curHData = helpDialogData_ || []
-  return _helpDialogModule ? Promise.resolve(_helpDialogModule) : Promise.all([
+  // ui_css nulls helpDialogData_ on settings rebuild; the cached module alone
+  // is not enough — render_ dereferences the data array.
+  return _helpDialogModule && curHData[0] != null && curHData[1] != null
+    ? Promise.resolve(_helpDialogModule) : Promise.all([
     import2<typeof import("./help_dialog")>(CONST_.HelpDialogJS),
     curHData[0] != null ? null : BgUtils_.fetchFile_("help_dialog.html"),
     curHData[1] != null ? null : getI18nJson("help_dialog")

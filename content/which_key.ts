@@ -65,8 +65,11 @@ const entriesFor_ = (prefix: string): Array<[string, Entry]> => {
     }
   }
   return Object.keys(map).map(k => [k, map[k]] as [string, Entry]).sort((a, b) => {
-    const ga = a[1].group ? 1 : 0, gb = b[1].group ? 1 : 0
-    return ga - gb || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)
+    const ga = a[1].group ? 1 : 0, gb = b[1].group ? 1 : 0,
+    ka = a[0].toLowerCase(), kb = b[0].toLowerCase()
+    // Case-insensitive primary order so same-letter pairs sit together,
+    // lowercase first (e.g. g Top of page, then G Bottom of page below it).
+    return ga - gb || (ka < kb ? -1 : ka > kb ? 1 : a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0)
   })
 }
 
@@ -76,12 +79,12 @@ const render_ = (prefix: string): void => {
   const entries = entriesFor_(prefix)
   if (!entries.length) { return }
   box_ = createElement_("div")
-  setClassName_s(box_, "R WK" + fgCache.d)
+  setClassName_s(box_, "R WK" + (entries.length > 7 ? " WK2" : "") + fgCache.d)
   const title = createElement_("div")
   setClassName_s(title, "WKT")
   appendNode_s(title, new Text(prefix + " …"))
   appendNode_s(box_, title)
-  const maxRows = 14
+  const maxRows = 30
   for (const [stroke, entry] of entries.slice(0, maxRows)) {
     const row = createElement_("div")
     setClassName_s(row, "WKR")

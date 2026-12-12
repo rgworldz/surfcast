@@ -186,7 +186,7 @@ const parseFindCSS_ = (find2: string): FindCSS => {
    ihBg, ihBorder, ihsBg, ihsBorder, panelBg, panelInk, panelBorder,
    hudBg, hudBgD, wkTitle, wkKey, wkLabel, wkFoot. Mirrors examples/themes/. */
 const themeVarSets_: { [token: string]: string[] } = {
-  "theme-mocha": ["#f9e2af", "rgba(249,226,175,.55)", "rgba(203,166,247,.96)", "rgba(166,123,235,.96)", "#1e1e2e", "#6c4ab0", "rgba(30,30,46,.88)", "rgba(24,24,37,.90)", "rgba(30,30,46,.92)", "rgba(17,17,27,.92)", "#cdd6f4", "rgba(205,214,244,.35)", "rgba(203,166,247,.16)", "rgba(203,166,247,.75)", "rgba(203,166,247,.38)", "#cba6f7", "rgba(24,24,37,.88)", "#cdd6f4", "rgba(205,214,244,.18)", "rgba(24,24,37,.85)", "rgba(17,17,27,.88)", "#cba6f7", "#f9e2af", "#cdd6f4", "rgba(205,214,244,.55)"],
+  "theme-mocha": ["#f9e2af", "rgba(249,226,175,.55)", "rgba(203,166,247,.96)", "rgba(166,123,235,.96)", "#1e1e2e", "#6c4ab0", "rgba(90,78,116,.90)", "rgba(78,67,100,.92)", "rgba(76,64,97,.92)", "rgba(72,60,91,.94)", "#cdd6f4", "rgba(203,166,247,.65)", "rgba(203,166,247,.16)", "rgba(203,166,247,.75)", "rgba(203,166,247,.38)", "#cba6f7", "rgba(24,24,37,.88)", "#cdd6f4", "rgba(205,214,244,.18)", "rgba(24,24,37,.85)", "rgba(17,17,27,.88)", "#cba6f7", "#f9e2af", "#cdd6f4", "rgba(205,214,244,.55)"],
   "theme-latte": ["#b06f0a", "rgba(223,142,29,.50)", "rgba(136,57,239,.96)", "rgba(114,38,214,.96)", "#eff1f5", "#ffd479", "rgba(239,241,245,.90)", "rgba(230,233,239,.92)", "rgba(239,241,245,.94)", "rgba(230,233,239,.94)", "#4c4f69", "rgba(76,79,105,.28)", "rgba(136,57,239,.12)", "rgba(136,57,239,.60)", "rgba(136,57,239,.30)", "#8839ef", "rgba(239,241,245,.90)", "#4c4f69", "rgba(76,79,105,.20)", "rgba(239,241,245,.88)", "rgba(230,233,239,.90)", "#8839ef", "#8839ef", "#4c4f69", "rgba(76,79,105,.60)"],
   "theme-onedark": ["#e5c07b", "rgba(229,192,123,.55)", "rgba(97,175,239,.96)", "rgba(67,152,224,.96)", "#21252b", "#1c4e7a", "rgba(40,44,52,.88)", "rgba(33,37,43,.90)", "rgba(40,44,52,.92)", "rgba(28,31,38,.92)", "#abb2bf", "rgba(171,178,191,.35)", "rgba(97,175,239,.16)", "rgba(97,175,239,.75)", "rgba(97,175,239,.36)", "#61afef", "rgba(33,37,43,.90)", "#abb2bf", "rgba(171,178,191,.18)", "rgba(33,37,43,.87)", "rgba(28,31,38,.90)", "#61afef", "#e5c07b", "#abb2bf", "rgba(171,178,191,.55)"],
   "theme-tokyonight": ["#e0af68", "rgba(224,175,104,.55)", "rgba(122,162,247,.96)", "rgba(96,140,235,.96)", "#16161e", "#33477a", "rgba(26,27,38,.88)", "rgba(22,22,30,.90)", "rgba(26,27,38,.92)", "rgba(20,20,27,.92)", "#c0caf5", "rgba(192,202,245,.32)", "rgba(122,162,247,.16)", "rgba(122,162,247,.75)", "rgba(122,162,247,.36)", "#7aa2f7", "rgba(22,22,30,.90)", "#c0caf5", "rgba(192,202,245,.18)", "rgba(22,22,30,.87)", "rgba(20,20,27,.90)", "#7aa2f7", "#e0af68", "#c0caf5", "rgba(192,202,245,.55)"],
@@ -484,7 +484,7 @@ void ready_.then((): void => {
         : (!OnChrome || CurCVer_ > BrowserVer.MinUsableCSS$All - 1)
           && (!OnEdge || "all" in ((globalThis as MaybeWithWindow).document!.body as HTMLElement).style)
         ? "a" : "")
-      + ";c7" // c7: hide HUD pill behind find bar (duplicate-pill fix) + c6 Liquid Glass rim/media
+      + ";c10" // c10: ::selection themed ink + HUD count/query contrast; c9 find mode tint
   set_innerCSS_(storageCache_.get("innerCSS") || "")
   if (innerCSS_ && !innerCSS_.startsWith(StyleCacheId_)) {
     storageCache_.set("vomnibarPage_f", "")

@@ -132,6 +132,11 @@ check("options narrow layout hides nav groups + clears the top bar, km empty sta
     && optionsCss.includes("margin-top: 164px")
     && optionsCss.includes("#kmRows:empty::after"),
     "pages/options.css responsive sidebar + key-mappings empty state");
+check("action popup footer wraps (meta line above buttons, nothing clipped at 495px)",
+    (() => { const a = read("pages/action.html");
+      return a.includes("flex-wrap: wrap") && a.includes("#exclusionAddButton, #saveOptions")
+        && !a.includes("height: 36px"); })(),
+    "pages/action.html popup layout");
 check("sidebar nav anchors target pane heads (click lands on the heading, not a deep control)",
     (() => { const h = read("pages/options.html");
       return /href="#paneSearch"/.test(h) && /id="paneSearch"/.test(h)

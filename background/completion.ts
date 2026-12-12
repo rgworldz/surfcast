@@ -257,6 +257,21 @@ const bookmarkEngine = {
         results.length = offset + bookmarkLimit;
       }
     }
+    let pathPrefix = ""
+    if (isPath && results.length > 1) {
+      // Path-mode titles are full bookmark paths; strip the folder path they
+      // all share so each row shows its own title, not the same prefix again.
+      let prefix = arr[results[0][1]].path_
+      for (const [, ind] of results) {
+        const p = arr[ind].path_
+        let j = 0
+        while (j < prefix.length && prefix.charAt(j) === p.charAt(j)) { j++ }
+        prefix = prefix.slice(0, j)
+        if (!prefix) { break }
+      }
+      const cut = prefix.lastIndexOf("/")
+      cut > 0 && (pathPrefix = prefix.slice(0, cut + 1))
+    }
     const results2: Suggestion[] = folderSugs,
     /** inline of {@link #recencyScore_} */
     fakeTimeScore = !(otherFlags & CompletersNS.QueryFlags.PreferBookmarks) ? 0
@@ -267,14 +282,15 @@ const bookmarkEngine = {
         /** inline of {@link #ComputeRelevancy} */
         score = score < fakeTimeScore ? score : (score + fakeTimeScore) / 2;
       }
-      const sug = new Suggestion("bookm", i.u, i.t, isPath ? i.path_ : i.title_, get2ndArg, -score);
+      const title1 = pathPrefix && i.path_.startsWith(pathPrefix) ? i.path_.slice(pathPrefix.length) : isPath ? i.path_ : i.title_
+      const sug = new Suggestion("bookm", i.u, i.t, title1, get2ndArg, -score);
       const historyIdx = otherFlags & CompletersNS.QueryFlags.ShowTime
           && HistoryManager_.sorted_ ? HistoryManager_.binarySearch_(i.u) : -1
       sug.visit = historyIdx < 0 ? 0 : historyCache_.history_![historyIdx].time_
       results2.push(sug);
       if (i.jsUrl_ === null) { continue; }
       (sug as CompletersNS.WritableCoreSuggestion).u = (i as CompletersNS.JSBookmark).jsUrl_
-      sug.title = cutTitle(isPath ? i.path_ : i.title_)
+      sug.title = cutTitle(title1)
       sug.textSplit = "javascript: \u2026";
       sug.t = (i as CompletersNS.JSBookmark).jsText_
     }

@@ -722,7 +722,10 @@ const logInactive_ = (prefix: string | string[], suffix: string | ReadonlyChildK
       v === KeyAction.cmd ? arr.push(k) : toStr(k, v as ReadonlyChildKeyFSM)
     }
   }
-  prefix = typeof prefix !== "string" ? prefix.map(wrapKey_).join("") : prefix
+  // Array prefixes are raw key units (already in "<space>v" display form), so
+  // they must not go through wrapKey_ again (that yielded "<<space>>v") and
+  // the suffix must be sliced by the raw prefix length, not the wrapped one.
+  prefix = typeof prefix !== "string" ? prefix.join("") : prefix
   suffix = typeof suffix !== "string" ? (toStr("", suffix), arr.join(", ")) : suffix.slice(prefix.length)
   logError_('Inactive suffixes: %o under "%s"', suffix, prefix)
 }

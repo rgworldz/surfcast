@@ -83,6 +83,27 @@ let findCSS: FindCSS = null as never
 let styleSelColorIn: HTMLStyleElement | null | undefined
 let styleSelColorOut: HTMLStyleElement | null | undefined
 let styleSelectable: HTMLStyleElement | null | undefined
+let selVarSaved_: Array<[string, string]> | null = null
+/** The ::selection style lives in the SurfcastUI shadow root, so its theme
+ * variables (defined on that shadow's :host) never reach page elements —
+ * var(--sc-match-soft) in ::selection always hit the amber fallback.
+ * Mirror the themed values onto the page root while highlighting is on. */
+const applySelThemeVars_ = (on: boolean): void => {
+  const style = (docEl_unsafe_() as HTMLElement).style
+  if (on) {
+    if (selVarSaved_) { return }
+    selVarSaved_ = []
+    for (const name of ["--sc-match", "--sc-match-soft", "--sc-active-ink"]) {
+      selVarSaved_.push([name, style.getPropertyValue(name)])
+      const idx = findCSS.i.lastIndexOf(name + ":")
+      const val = idx >= 0 ? findCSS.i.slice(idx + name.length + 1).split(/[;}]/)[0].trim() : ""
+      val && style.setProperty(name, val)
+    }
+  } else if (selVarSaved_) {
+    for (const [name, old] of selVarSaved_) { old ? style.setProperty(name, old) : style.removeProperty(name) }
+    selVarSaved_ = null
+  }
+}
 let styleInHUD: HTMLStyleElement | null = null
 let onUnexpectedBlur: ((this: unknown, event?: Event) => void) | null = null
 let doesCheckAlive: BOOL = 0
@@ -1055,6 +1076,7 @@ const toggleStyle = (disable: BOOL | boolean | Event): void => {
     if (!sout) { return; }
     hookSel(1)
     disable = !!disable;
+    applySelThemeVars_(!disable)
     // Note: `<doc/root>.adoptedStyleSheets` should not be modified in an extension world
     if (!isActive && disable) {
       toggleSelectableStyle()

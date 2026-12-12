@@ -23,7 +23,7 @@ body{
 	--vc-accent:#5e5ce6;
 	--vc-accent-soft:rgba(94,92,230,.14);
 	--vc-accent-border:rgba(94,92,230,.20);
-	--vc-bg:linear-gradient(160deg,rgba(255,255,255,.72),rgba(255,255,255,.60));
+	--vc-bg:linear-gradient(160deg,rgba(255,255,255,0.60),rgba(255,255,255,0.51));
 	--vc-bg-solid:rgba(250,250,252,.92);
 	--vc-blur:blur(54px) saturate(1.9);
 	--vc-border:rgba(255,255,255,.75);
@@ -38,9 +38,9 @@ body{
 	--vc-sel-border:rgba(20,20,40,.09);
 	--vc-hover:rgba(20,20,40,.05);
 	--vc-match:rgba(255,190,60,.50);
-	--vc-shadow:0 18px 50px rgba(15,15,35,.20),0 2px 8px rgba(15,15,35,.10),inset 0 1px 0 rgba(255,255,255,.85);
+	--vc-shadow:0 4px 12px rgba(15,15,35,.16),0 1px 4px rgba(15,15,35,.08),inset 0 1px 0 rgba(255,255,255,.85);
 	animation:vc-in 170ms cubic-bezier(.2,.9,.25,1);
-	background:var(--vc-bg);
+	background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,0) 42%),var(--vc-bg);
 	backdrop-filter:var(--vc-blur);
 	-webkit-backdrop-filter:var(--vc-blur);
 	border-radius:20px;
@@ -60,7 +60,7 @@ body::after{border:.5px solid var(--vc-edge);border-radius:20px;bottom:0;box-sha
 .inactive{opacity:.72;transition:opacity 167ms 33ms;}
 #bar{
 	background:transparent;
-	border-bottom:1px solid var(--vc-line);
+	border-bottom:1px solid transparent;
 	border-radius:19px 19px 0 0;
 	box-sizing:content-box;
 	contain:strict;
@@ -74,9 +74,10 @@ body::after{border:.5px solid var(--vc-edge);border-radius:20px;bottom:0;box-sha
 #toolbar,.label{-webkit-user-select:none;user-select:none;}#toolbar:hover,.inactive #toolbar{opacity:1;}
 .button{border-radius:7px;contain:strict;cursor:default;display:inline-block;fill:currentColor;height:20px;margin-left:8px;
 stroke:currentColor;width:20px;}.button:hover{background:var(--vc-hover);color:var(--vc-ink);}
-#input{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888a96' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3 20 20'/%3E%3C/svg%3E") 12px center/18px no-repeat;border:none;border-radius:12px;
+#input{background:var(--vc-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888a96' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3 20 20'/%3E%3C/svg%3E") 12px center/18px no-repeat;border:.5px solid var(--vc-field-border);border-radius:12px;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30);
 box-sizing:border-box;caret-color:var(--vc-accent);color:var(--vc-ink);contain:strict;font-size:20px;font-weight:450;height:40px;outline:none;padding:0 34px 0 38px;width:100%;}
-#input:focus{border:none;box-shadow:none;}
+#input:focus{border-color:var(--vc-accent-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 0 0 2px var(--vc-accent-soft);}
 #input::placeholder{color:var(--vc-muted);font-weight:400;}
 #list{border-radius:0 0 19px 19px;contain:content;padding:2px 8px 0;scrollbar-color:rgba(120,120,130,.45) transparent;scrollbar-width:thin;}
 #list::-webkit-scrollbar{width:8px;}
@@ -87,15 +88,18 @@ box-sizing:border-box;caret-color:var(--vc-accent);color:var(--vc-ink);contain:s
 .b{border-radius:12px;height:78px;position:relative;}
 .b::after{border-top:1px solid var(--vc-line);bottom:5px;color:var(--vc-muted);content:var(--vc-foot,"↵ open · ⌘↵ new tab · esc close");font-size:11px;font-weight:500;left:8px;line-height:16px;padding:4px 2px 0 0;position:absolute;right:8px;text-align:right;}
 .item:hover{background-color:var(--vc-hover);}
-.alt .alt-index::after{background:var(--vc-tile);border:.5px solid var(--vc-line);border-radius:8px;box-shadow:0 2px 8px rgba(15,15,35,.14);color:var(--vc-ink);
+.alt .alt-index::after{background:var(--vc-bg-solid);border:.5px solid var(--vc-accent-border);border-radius:8px;box-shadow:0 2px 8px rgba(15,15,35,.18);color:var(--vc-accent);
 content:attr(data-alt-index);font-size:13px;font-weight:600;
-height:26px;line-height:26px;position:absolute;left:calc(50% - 13px);text-align:center;top:6px;width:26px}
+height:26px;line-height:26px;position:absolute;left:12px;text-align:center;top:5px;width:26px}
+.no-favicon .alt-index::after{height:22px;left:2px;line-height:22px;top:3px;width:22px}
 .p{border-color:transparent;}
 .item.s{background:var(--vc-sel);border-color:var(--vc-sel-border,var(--vc-accent-border));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(20,20,40,.06);}
+.b.s{background-repeat:no-repeat;background-size:100% 52px;border-color:transparent;}
+.b.s::after{border-top-color:color-mix(in srgb,var(--vc-ink) 16%,transparent);color:var(--vc-muted);color:color-mix(in srgb,var(--vc-ink) 72%,transparent);}
 .top{align-items:center;display:flex;gap:9px;height:24px;overflow:hidden;
 font-size:15px;font-weight:550;line-height:24px;}
 .title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.icon{background-color:var(--vc-tile);background-position:center;background-size:17px;background-repeat:no-repeat;border:.5px solid var(--vc-line);border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);box-sizing:border-box;fill:var(--vc-muted);fill:var(--vc-c,var(--vc-muted));flex:0 0 28px;height:28px;margin:0;padding:5px;width:28px;}
+.icon{background-position:center;background-size:17px;background-repeat:no-repeat;border-radius:9px;box-sizing:border-box;fill:var(--vc-muted);fill:var(--vc-c,var(--vc-muted));flex:0 0 28px;height:28px;margin:0;padding:5px;width:28px;}
 .tab,.math{stroke:var(--vc-muted);stroke:var(--vc-c,var(--vc-muted));stroke-width:4;fill:none;}
 .no-favicon .icon{display:none;}
 .no-favicon .bottom{margin-left:0;}
@@ -134,7 +138,7 @@ body{
 	--vc-accent:#a5a0ff;
 	--vc-accent-soft:rgba(122,119,255,.28);
 	--vc-accent-border:rgba(165,160,255,.34);
-	--vc-bg:linear-gradient(160deg,rgba(56,56,66,.70),rgba(30,30,38,.78));
+	--vc-bg:linear-gradient(160deg,rgba(56,56,66,0.58),rgba(30,30,38,0.66));
 	--vc-bg-solid:rgba(30,30,36,.95);
 	--vc-border:rgba(255,255,255,.14);
 	--vc-edge:rgba(255,255,255,.12);
@@ -148,11 +152,12 @@ body{
 	--vc-sel-border:rgba(255,255,255,.08);
 	--vc-hover:rgba(255,255,255,.06);
 	--vc-match:rgba(255,190,60,.42);
-	--vc-shadow:0 22px 60px rgba(0,0,0,.48),0 2px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);
+	--vc-shadow:0 4px 12px rgba(0,0,0,.42),0 1px 4px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.12);
 	color-scheme:dark;
 }
 #toolbar{color:var(--vc-muted);opacity:.8;}
 .top,match{color:var(--vc-ink);}a{color:var(--vc-muted);}
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 </style>
 	<style id="theme-mocha">
 /* Catppuccin Mocha. Enable via vomnibarOptions.styles token "theme-mocha"; pair with examples/themes/catppuccin-mocha.css. */
@@ -160,7 +165,7 @@ body{
 	--vc-accent:#cba6f7;
 	--vc-accent-soft:rgba(203,166,247,.18);
 	--vc-accent-border:rgba(203,166,247,.35);
-	--vc-bg:linear-gradient(135deg,rgba(30,30,46,.86),rgba(24,24,37,.90));
+	--vc-bg:linear-gradient(135deg,rgba(30,30,46,0.74),rgba(24,24,37,0.78));
 	--vc-bg-solid:rgba(24,24,37,.95);
 	--vc-border:rgba(205,214,244,.16);
 	--vc-edge:rgba(205,214,244,.12);
@@ -173,8 +178,9 @@ body{
 	--vc-sel:linear-gradient(90deg,rgba(203,166,247,.32),rgba(203,166,247,.12));
 	--vc-hover:rgba(205,214,244,.07);
 	--vc-match:rgba(249,226,175,.38);
-	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(205,214,244,.10);
+	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
 	color-scheme:dark;
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 }
 </style>
 	<style id="theme-latte">
@@ -183,7 +189,7 @@ body{
 	--vc-accent:#8839ef;
 	--vc-accent-soft:rgba(136,57,239,.12);
 	--vc-accent-border:rgba(136,57,239,.25);
-	--vc-bg:linear-gradient(135deg,rgba(239,241,245,.88),rgba(230,233,239,.85));
+	--vc-bg:linear-gradient(135deg,rgba(239,241,245,0.76),rgba(230,233,239,0.73));
 	--vc-bg-solid:rgba(239,241,245,.96);
 	--vc-border:rgba(76,79,105,.14);
 	--vc-edge:rgba(76,79,105,.10);
@@ -206,7 +212,7 @@ body{
 	--vc-accent:#61afef;
 	--vc-accent-soft:rgba(97,175,239,.18);
 	--vc-accent-border:rgba(97,175,239,.32);
-	--vc-bg:linear-gradient(135deg,rgba(40,44,52,.87),rgba(33,37,43,.92));
+	--vc-bg:linear-gradient(135deg,rgba(40,44,52,0.75),rgba(33,37,43,0.80));
 	--vc-bg-solid:rgba(33,37,43,.96);
 	--vc-border:rgba(171,178,191,.16);
 	--vc-edge:rgba(171,178,191,.12);
@@ -219,8 +225,9 @@ body{
 	--vc-sel:linear-gradient(90deg,rgba(97,175,239,.30),rgba(97,175,239,.12));
 	--vc-hover:rgba(171,178,191,.07);
 	--vc-match:rgba(229,192,123,.38);
-	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(171,178,191,.10);
+	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
 	color-scheme:dark;
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 }
 </style>
 	<style id="theme-tokyonight">
@@ -229,7 +236,7 @@ body{
 	--vc-accent:#7aa2f7;
 	--vc-accent-soft:rgba(122,162,247,.18);
 	--vc-accent-border:rgba(122,162,247,.34);
-	--vc-bg:linear-gradient(135deg,rgba(26,27,38,.87),rgba(22,22,30,.92));
+	--vc-bg:linear-gradient(135deg,rgba(26,27,38,0.75),rgba(22,22,30,0.80));
 	--vc-bg-solid:rgba(22,22,30,.96);
 	--vc-border:rgba(192,202,245,.15);
 	--vc-edge:rgba(192,202,245,.11);
@@ -242,8 +249,9 @@ body{
 	--vc-sel:linear-gradient(90deg,rgba(122,162,247,.30),rgba(122,162,247,.12));
 	--vc-hover:rgba(192,202,245,.07);
 	--vc-match:rgba(224,175,104,.38);
-	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(192,202,245,.10);
+	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
 	color-scheme:dark;
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 }
 </style>
 	<style id="theme-osaka-jade">
@@ -252,7 +260,7 @@ body{
 	--vc-accent:#509475;
 	--vc-accent-soft:rgba(80,148,117,.18);
 	--vc-accent-border:rgba(80,148,117,.34);
-	--vc-bg:linear-gradient(135deg,rgba(17,28,24,.88),rgba(12,21,18,.90));
+	--vc-bg:linear-gradient(135deg,rgba(17,28,24,0.76),rgba(12,21,18,0.78));
 	--vc-bg-solid:rgba(12,21,18,.96);
 	--vc-border:rgba(193,196,151,.16);
 	--vc-edge:rgba(193,196,151,.12);
@@ -265,8 +273,9 @@ body{
 	--vc-sel:linear-gradient(90deg,rgba(80,148,117,.32),rgba(80,148,117,.12));
 	--vc-hover:rgba(193,196,151,.07);
 	--vc-match:rgba(247,232,178,.38);
-	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
 	color-scheme:dark;
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 }
 </style>
 	<style id="theme-nord">
@@ -275,7 +284,7 @@ body{
 	--vc-accent:#81a1c1;
 	--vc-accent-soft:rgba(129,161,193,.18);
 	--vc-accent-border:rgba(129,161,193,.34);
-	--vc-bg:linear-gradient(135deg,rgba(46,52,64,.88),rgba(38,44,54,.90));
+	--vc-bg:linear-gradient(135deg,rgba(46,52,64,0.76),rgba(38,44,54,0.78));
 	--vc-bg-solid:rgba(38,44,54,.96);
 	--vc-border:rgba(216,222,233,.16);
 	--vc-edge:rgba(216,222,233,.12);
@@ -288,8 +297,9 @@ body{
 	--vc-sel:linear-gradient(90deg,rgba(129,161,193,.32),rgba(129,161,193,.12));
 	--vc-hover:rgba(216,222,233,.07);
 	--vc-match:rgba(235,203,139,.38);
-	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
 	color-scheme:dark;
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 }
 </style>
 	<style id="theme-gruvbox">
@@ -298,7 +308,7 @@ body{
 	--vc-accent:#7daea3;
 	--vc-accent-soft:rgba(125,174,163,.18);
 	--vc-accent-border:rgba(125,174,163,.34);
-	--vc-bg:linear-gradient(135deg,rgba(40,40,40,.88),rgba(31,31,31,.90));
+	--vc-bg:linear-gradient(135deg,rgba(40,40,40,0.76),rgba(31,31,31,0.78));
 	--vc-bg-solid:rgba(31,31,31,.96);
 	--vc-border:rgba(212,190,152,.16);
 	--vc-edge:rgba(212,190,152,.12);
@@ -311,8 +321,9 @@ body{
 	--vc-sel:linear-gradient(90deg,rgba(125,174,163,.32),rgba(125,174,163,.12));
 	--vc-hover:rgba(212,190,152,.07);
 	--vc-match:rgba(216,166,87,.38);
-	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
 	color-scheme:dark;
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 }
 </style>
 	<style id="theme-rose-pine">
@@ -321,7 +332,7 @@ body{
 	--vc-accent:#56949f;
 	--vc-accent-soft:rgba(86,148,159,.16);
 	--vc-accent-border:rgba(86,148,159,.28);
-	--vc-bg:linear-gradient(135deg,rgba(250,244,237,.88),rgba(242,233,225,.90));
+	--vc-bg:linear-gradient(135deg,rgba(250,244,237,0.76),rgba(242,233,225,0.78));
 	--vc-bg-solid:rgba(242,233,225,.97);
 	--vc-border:rgba(87,82,121,.14);
 	--vc-edge:rgba(87,82,121,.10);
@@ -344,7 +355,7 @@ body{
 	--vc-accent:#7e9cd8;
 	--vc-accent-soft:rgba(126,156,216,.18);
 	--vc-accent-border:rgba(126,156,216,.34);
-	--vc-bg:linear-gradient(135deg,rgba(31,31,40,.88),rgba(24,24,32,.90));
+	--vc-bg:linear-gradient(135deg,rgba(31,31,40,0.76),rgba(24,24,32,0.78));
 	--vc-bg-solid:rgba(24,24,32,.96);
 	--vc-border:rgba(220,215,186,.16);
 	--vc-edge:rgba(220,215,186,.12);
@@ -357,8 +368,9 @@ body{
 	--vc-sel:linear-gradient(90deg,rgba(126,156,216,.32),rgba(126,156,216,.12));
 	--vc-hover:rgba(220,215,186,.07);
 	--vc-match:rgba(230,195,132,.38);
-	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
 	color-scheme:dark;
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 }
 </style>
 	<style id="theme-everforest">
@@ -367,7 +379,7 @@ body{
 	--vc-accent:#7fbbb3;
 	--vc-accent-soft:rgba(127,187,179,.18);
 	--vc-accent-border:rgba(127,187,179,.34);
-	--vc-bg:linear-gradient(135deg,rgba(45,53,59,.88),rgba(37,45,51,.90));
+	--vc-bg:linear-gradient(135deg,rgba(45,53,59,0.76),rgba(37,45,51,0.78));
 	--vc-bg-solid:rgba(37,45,51,.96);
 	--vc-border:rgba(211,198,170,.16);
 	--vc-edge:rgba(211,198,170,.12);
@@ -380,8 +392,9 @@ body{
 	--vc-sel:linear-gradient(90deg,rgba(127,187,179,.32),rgba(127,187,179,.12));
 	--vc-hover:rgba(211,198,170,.07);
 	--vc-match:rgba(219,188,127,.38);
-	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
 	color-scheme:dark;
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 }
 </style>
 	<style id="theme-solarized">
@@ -390,7 +403,7 @@ body{
 	--vc-accent:#b58900;
 	--vc-accent-soft:rgba(181,137,0,.18);
 	--vc-accent-border:rgba(181,137,0,.34);
-	--vc-bg:linear-gradient(135deg,rgba(0,43,54,.88),rgba(7,54,66,.90));
+	--vc-bg:linear-gradient(135deg,rgba(0,43,54,0.76),rgba(7,54,66,0.78));
 	--vc-bg-solid:rgba(7,54,66,.96);
 	--vc-border:rgba(147,161,161,.16);
 	--vc-edge:rgba(147,161,161,.12);
@@ -403,8 +416,9 @@ body{
 	--vc-sel:linear-gradient(90deg,rgba(181,137,0,.32),rgba(181,137,0,.12));
 	--vc-hover:rgba(147,161,161,.07);
 	--vc-match:rgba(203,75,22,.45);
-	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
 	color-scheme:dark;
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 }
 </style>
 	<style id="theme-ayu">
@@ -413,7 +427,7 @@ body{
 	--vc-accent:#ffb454;
 	--vc-accent-soft:rgba(255,180,84,.18);
 	--vc-accent-border:rgba(255,180,84,.34);
-	--vc-bg:linear-gradient(135deg,rgba(11,14,20,.88),rgba(17,21,28,.90));
+	--vc-bg:linear-gradient(135deg,rgba(11,14,20,0.76),rgba(17,21,28,0.78));
 	--vc-bg-solid:rgba(17,21,28,.96);
 	--vc-border:rgba(191,189,182,.16);
 	--vc-edge:rgba(191,189,182,.12);
@@ -426,8 +440,9 @@ body{
 	--vc-sel:linear-gradient(90deg,rgba(255,180,84,.30),rgba(255,180,84,.12));
 	--vc-hover:rgba(191,189,182,.07);
 	--vc-match:rgba(231,197,71,.40);
-	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
 	color-scheme:dark;
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 }
 </style>
 	<style id="theme-dracula">
@@ -436,7 +451,7 @@ body{
 	--vc-accent:#ff79c6;
 	--vc-accent-soft:rgba(255,121,198,.18);
 	--vc-accent-border:rgba(255,121,198,.34);
-	--vc-bg:linear-gradient(135deg,rgba(40,42,54,.88),rgba(33,34,44,.90));
+	--vc-bg:linear-gradient(135deg,rgba(40,42,54,0.76),rgba(33,34,44,0.78));
 	--vc-bg-solid:rgba(33,34,44,.96);
 	--vc-border:rgba(248,248,242,.16);
 	--vc-edge:rgba(248,248,242,.12);
@@ -449,8 +464,9 @@ body{
 	--vc-sel:linear-gradient(90deg,rgba(255,121,198,.30),rgba(255,121,198,.12));
 	--vc-hover:rgba(248,248,242,.07);
 	--vc-match:rgba(241,250,140,.42);
-	--vc-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
 	color-scheme:dark;
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 }
 </style>
 	<style id="time">.time{border-radius:999px;}.time:hover{color:var(--vc-ink)}</style>

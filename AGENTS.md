@@ -7,7 +7,7 @@ Never add dated session-summary or archive files to git — git log + issues are
 ## Build & verify
 
 - Typecheck: `npm run tsc` · Debug build: `npm run debug` → `dist/`
-- Production: `npm run rebuild`; coexisting copy: `dist-chrome/` recipe in MODERN_UI.md
+- Production: `npm run rebuild`; coexisting copy: `scripts/make-dist-chrome.sh`
 - Gates (CI `.github/workflows/check.yml`): `node scripts/check-ui-contracts.js`,
   `node scripts/check-docs.js`, `npm run tsc`
 - After rebuilding: Reload the extension card, then hard-refresh open tabs

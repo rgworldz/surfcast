@@ -7,28 +7,24 @@ not here.
 
 ## `background/ui_css.ts` does string surgery on `front/surfcast.css`
 
-- File must start with `:host{`, followed by `:host:before,:host:after{display:none…}`.
-- `.R{…}` keeps `all:initial` before `display:` (`indexOf("all:")` / `indexOf("display:")`).
-- `.LH{` stays the first link-hint rule, verbatim: `border:0.01px` (DPI token) and
-  `box-shadow:0 3px 5px …`.
-- No `#id`, attribute, or lowercase-class selectors in the UI section (the legacy
-  non-ShadowDOM path prefix-rewrites `\.[A-Z]…` selectors).
-- The `/*#find*/` section keeps its exact 3-part line structure for `parseFindCSS_`:
-  line 1 `::selection`, line 2 selectable-page CSS, rest = find-bar CSS.
+Exact required forms (`:host{` first, `.R` all-before-display order, verbatim `.LH{`
+with the `0.01px` DPI token, 3-part `/*#find*/` section) are checked in
+`check-ui-contracts.js`. Why they matter: `ui_css.ts` locates rules by `indexOf`
+and `parseFindCSS_` splits the find section by line; the legacy non-ShadowDOM
+path prefix-rewrites `\.[A-Z]…` selectors, hence no `#id`/attribute/lowercase
+selectors in the UI section.
 
 ## Geometry mirror (TS ↔ CSS, changed together or not at all)
 
-`PixelData` in `typings/surfcast.d.ts` mirrors hard-coded CSS numbers:
-`Item` ↔ `.item{height}` in `front/vomnibar.html`, `InputBar` ↔ `#bar` (40px + 10px×2),
-`MaxWidthInPixel` ↔ `.Omnibar` width in `front/surfcast.css`. Verified mechanically.
+`PixelData` (`typings/surfcast.d.ts`) mirrors `.item{height}` + `#bar` metrics in
+`front/vomnibar.html` and `.Omnibar` width in `front/surfcast.css` — checked mechanically.
 
 ## CSS cache epoch trap
 
 Stored `innerCSS` is keyed by extension version + the `;cN` suffix on `StyleCacheId_`
 in `background/ui_css.ts`. On MV3 `installation_` is null, so the cache is never rebuilt
 on reload — **bump `cN` whenever `surfcast.css` changes**, or same-version rebuilds keep
-serving the old UI. Already-open tabs also keep the old content script: reload the
-extension card and hard-refresh tabs after rebuilding.
+serving the old UI.
 
 ## Themes & mode tints
 
@@ -37,32 +33,28 @@ the `theme-*` token in `vomnibarOptions.styles`. The HUD mode tint (`.M` in
 `front/surfcast.css`, applied by `applyHudMode_` in `content/hud.ts`) is derived there
 too: one shared colour from the theme's main `ihsBorder` accent, mixed toward the theme
 HUD background — insert and visual modes intentionally use the same tint (see
-`modeVarsFor_`). The fixed `--sc-mode-*` values in CSS are only a pre-JS fallback. Surfcast's Options has no custom-CSS editor; the
-built-in glass theme is the look (`userDefinedCss` still merges if present in storage).
+`modeVarsFor_`). The fixed `--sc-mode-*` values in CSS are only a pre-JS fallback.
+There is no custom-CSS editor and no `userDefinedCss` merge — built-in themes only.
 
 ## Liquid Glass (web approximation)
 
 Modelled on Apple's Regular Liquid Glass variant (WWDC25 "Meet Liquid Glass"):
-lensing at the edge, not just blur scatter. CSS cannot refract a backdrop
-(no portable displacement), so the rim is simulated: a stronger top inset
-specular + side/bottom inset hairlines on every floating surface (`.LH`,
-`.HUD:after`, `.WK`, find `.r`, Vomnibar `body::after`, help `#HDlg`), plus
-`brightness(1.05)` in the backdrop filter of the larger panels. Do not add
-SVG `url()` displacement filters — Chrome-only and a repaint risk.
+edge lensing, not just blur scatter. CSS cannot refract a backdrop (no portable
+displacement; do not add SVG `url()` filters — Chrome-only, repaint risk), so
+the rim is simulated with inset specular hairlines in `surfcast.css` /
+`vomnibar.html` / `help_dialog.html`, and panels lean on translucency.
+The Vomnibar coincidence to know: it is an iframe, so its `backdrop-filter`
+cannot blur the host page — simulated translucency is all that exists there.
 
 - Glass is only the floating layer above page content (hints, HUD, which-key,
-  find bar, Vomnibar panel, help dialog). Content sitting on glass uses flat
-  fills (icon tiles, key chips), never a second glass layer.
-- Tint stays selective: mode HUD and the active link hint only.
-- Accessibility modifiers (checked in `check-ui-contracts.js`): under
-  `prefers-reduced-transparency` / `prefers-contrast: more` the backdrop
-  blur is dropped and a grey veil raises effective opacity theme-agnostically
-  (Vomnibar/help/Options switch to their solid tokens instead). These media
-  blocks must stay *before* the `forced-colors` block in `surfcast.css` —
-  the Firefox high-contrast path in `ui_css.ts` string surgery assumes
-  `forced-colors` is last in the UI section.
-- Reduced motion keeps the existing behaviour (`vc-in` off, HUD transition
-  off). No enter animations on `.WK`/`.LH`: both are rebuilt per keystroke.
+  find bar, Vomnibar panel, help dialog); content on glass uses flat fills,
+  never a second glass layer. Tint stays selective (mode HUD, active hint).
+- `prefers-reduced-transparency` / `prefers-contrast: more` drop the backdrop
+  blur and veil/solid-token the fills (presence checked in
+  `check-ui-contracts.js`). Ordering trap: those media blocks must stay
+  *before* `forced-colors` in `surfcast.css` — the Firefox high-contrast
+  string surgery in `ui_css.ts` assumes `forced-colors` is last.
+- No enter animations on `.WK`/`.LH`: both are rebuilt per keystroke.
 
 ## Enum append trap
 
@@ -81,26 +73,9 @@ exports carry `"name": "Surfcast"`; legacy `"Surfcast"`/`"Surfcast++"` imports s
 
 `manifest.json` contains upstream's `key`, pinning the official Web Store ID
 (`hfjbmagddngcpeloejdejnfgbamkjaeg`); loading `dist/` beside official Vimium C collides.
-For a personal build with its own ID:
-
-```sh
-rm -rf dist .build && npm run rebuild
-rm -rf dist-chrome && cp -R dist dist-chrome
-rm -rf dist-chrome/.build dist-chrome/MODERN_UI.md dist-chrome/.snapshot.sh
-python3 - <<'PY'
-import json
-p = 'dist-chrome/manifest.json'; m = json.load(open(p))
-for k in ('key', 'update_url'): m.pop(k, None)
-for f in ('optional_host_permissions', 'optional_permissions'):
-    if m.get(f):
-        kept = [x for x in m[f] if not x.startswith('chrome://') and x != 'downloads.shelf']
-        if kept: m[f] = kept
-        else: del m[f]
-json.dump(m, open(p, 'w'), indent=2)
-PY
-```
-
-Then: chrome://extensions → Developer mode → Load unpacked → `dist-chrome/`
+Personal build with its own ID: `scripts/make-dist-chrome.sh` (production rebuild +
+manifest strip; `chrome://` optional entries are deleted, not remapped — see script).
+Then chrome://extensions → Developer mode → Load unpacked → `dist-chrome/`
 (disable official Vimium C first, or both content scripts fight on every page).
 
 ## Known limitations
@@ -109,5 +84,5 @@ Then: chrome://extensions → Developer mode → Load unpacked → `dist-chrome/
   simulated translucency. In-page surfaces are Shadow-DOM overlays, so their blur is real.
 - The `#filtered` Vomnibar mode (Firefox `d` option) intentionally drops the shadow.
 - Forced-colors mode disables blur/shadows/radii via existing media queries.
-- `prefers-reduced-transparency` / `prefers-contrast: more` are honoured on
-  all glass surfaces (solid/veiled fills, no backdrop blur); see above.
+- MV2/legacy-browser compat surface is retained pending an explicit Tier-2
+  decision (raise MinCVer floor, drop MV2 path) — tracked as issue #1.

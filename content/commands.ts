@@ -654,7 +654,7 @@ set_contentCommands_([
     shouldShowAdvanced && toggleAdvanced()
     ensureBorder() // safe to skip `getZoom_`
     addUIElement(outerBox, AdjustType.Normal, true)
-    options.e && setupExitOnClick(kExitOnClick.helpDialog)
+    setupExitOnClick(kExitOnClick.helpDialog)
     docHasFocus_() || vApi.f()
     setNewScrolling(box)
     set_helpBox(box)

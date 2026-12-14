@@ -620,6 +620,7 @@ const populateKeyMap_ = (value: string | null): void => {
       // parsing the raw value here would leave the live FSM switching
       // straight to the exact tab until the next service-worker restart.
       value = /*#__NOINLINE__*/ migrateRecorderLines_(value!)
+      value = repairJunkLeaderLines_(value)
       /*#__NOINLINE__*/ parseKeyMappings_(value)
     }
     const orderedKeys = BgUtils_.keys_(keyToCommandMap_),
@@ -1068,10 +1069,38 @@ const migrateRecorderLines_ = (value: string): string => {
   return migrated ?? value
 }
 
+/** Rows corrupted by an earlier bad leader rewrite: junk 1-2 letter prefix glued before
+ * an angled former-leader token, e.g. `map cs<space>va …` (so `sv…` never matches).
+ * Strip the junk + angled token and re-prefix with the current leader, keeping the
+ * `v…` tail. Pure: callers persist the result (see upgradeKeyMappings) and parse it. */
+const repairJunkLeaderLines_ = (value: string): string => {
+  const leader = leaderKey_()
+  let repaired: string | null = null
+  for (const line of value.split("\n")) {
+    let replacement: string | null = null
+    const siteM = (<RegExpOne> /^(map!?\s+)(\S+)(\s+Vomnibar\.activateTabSelection(?:\s+[\s\S]*)?)$/).exec(line)
+    if (siteM && !siteM[2].startsWith(leader)) {
+      /* Site-shortcut rows are machine-generated as `<leader>v<key>` (by the <leader>vA
+       * recorder); whatever junk/corrupt prefix they carry, they follow the leader:
+       * keep only the `v<key>` tail (second-to-last unit must be `v`). */
+      const units = siteM[2].match(keyRe_)
+      if (units && units.length >= 2 && units[units.length - 2] === "v") {
+        replacement = `${siteM[1]}${leader}v${units[units.length - 1]}${siteM[3]}`
+      }
+    }
+    if (!replacement) {
+      const m = (<RegExpOne> /^(map!?\s+)([a-z]{1,2})<[^>]+>(v\S+)([\s\S]*)$/).exec(line)
+      if (m && m[2] !== leader) { replacement = `${m[1]}${leader}${m[3]}${m[4]}` }
+    }
+    if (replacement) { repaired = (repaired ?? value).replace(line, (): string => replacement!) }
+  }
+  return repaired ?? value
+}
+
 const upgradeKeyMappings = (value: string): void => {
   let newFlags = "", prefix = `${kMappingsFlag.char0}${kMappingsFlag.char1}`
   if (!errors_ && flagDoesCheck_) { newFlags = `${prefix}${kMappingsFlag.noCheck}\n` }
-  const upgraded = migrateRecorderLines_(value)
+  const upgraded = repairJunkLeaderLines_(migrateRecorderLines_(value))
   const rewritten = newFlags && !upgraded.startsWith(prefix) ? newFlags + upgraded : upgraded
   if (rewritten !== value) {
     const old = updateHooks_.keyMappings

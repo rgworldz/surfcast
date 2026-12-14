@@ -74,7 +74,8 @@ exports carry `"name": "Surfcast"`; legacy `"Surfcast"`/`"Surfcast++"` imports s
 `manifest.json` contains upstream's `key`, pinning the official Web Store ID
 (`hfjbmagddngcpeloejdejnfgbamkjaeg`); loading `dist/` beside official Vimium C collides.
 Personal build with its own ID: `scripts/make-dist-chrome.sh` (production rebuild +
-manifest strip; `chrome://` optional entries are deleted, not remapped — see script).
+manifest strip; `chrome://` optional entries are deleted, not remapped — see
+`scripts/make-dist-chrome.sh` and the gulp manifest transform in `gulpfile.js`).
 Then chrome://extensions → Developer mode → Load unpacked → `dist-chrome/`
 (disable official Vimium C first, or both content scripts fight on every page).
 

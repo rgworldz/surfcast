@@ -562,10 +562,6 @@ declare const enum GlobalConsts {
   LengthOfMarkAcrossJSWorlds = 10,
   ExtendClick_EndTimeOfAutoReloadLinkHints = 600,
   ExtendClick_DelayToStartIteration = 666,
-  SYNC_QUOTA_BYTES = 102_400, // QUOTA_BYTES of storage.sync in https://developer.chrome.com/extensions/storage
-  SYNC_QUOTA_BYTES_PER_ITEM = 8192,
-  /** ceil(102_400 / (8192 - (12 + 16) * 4)) ; 12 and 16 is inner consts in {@link ../background/others.ts} */
-  MaxSyncedSlices = 13,
   LOCAL_QUOTA_BYTES = 5_242_880, // 5MB ; no QUOTA_BYTES_PER_ITEM for local
   LOCAL_STORAGE_BYTES = 10_485_760, // 10MB
   MaxTabTreeIndent = 5,

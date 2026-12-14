@@ -41,7 +41,13 @@ type OnEventSetter = (this: HTMLElement, handler: (this: HTMLElement, event: Mou
 const V = /** verifier */ (maybeSecret: string): void | boolean => {
     I = GlobalConsts.MarkAcrossJSWorlds + Build.RandomClick === maybeSecret
 },
-doc0 = document, SetProp = Object.setPrototypeOf as <T extends object>(object: T, proto: null) => T,
+doc0 = document,
+/** Chrome logs (and blames on this script, via the hook below) a Permissions-Policy
+ * violation when a page registers an `unload` listener in a document that disallows it
+ * (e.g. music.youtube.com); Chrome ignores such registrations anyway, so don't forward them. */
+docPolicy = (doc0 as Document & { featurePolicy?: { allowsFeature(feature: string): boolean } }).featurePolicy,
+UnloadBlocked = docPolicy && !docPolicy.allowsFeature("unload") ? 1 : 0,
+SetProp = Object.setPrototypeOf as <T extends object>(object: T, proto: null) => T,
 kAEL = "addEventListener", kToS = "toString", kProto = "prototype", kByTag = "getElementsByTagName",
 ETP = EventTarget[kProto], _listen = ETP[kAEL],
 toRegister: Element[] = [],
@@ -121,6 +127,7 @@ hooks = {
       , listener: EventListenerOrEventListenerObject): void {
     let a = this, args = arguments
     const ret = args.length === 4 && type === GlobalConsts.MarkAcrossJSWorlds ? checkIsNotVerifier(args[3])
+        : type === "unload" && UnloadBlocked ? void 0
         : (typeof type === "string" && type < "DOMSv" && (type > "DOMCi" ? type > "DOMNo" : type > "DOMCh")
            ? (tryEval && tryEval(), evaledApply) : apply)(_listen, a, args)
     if (type === "click" || type === "mousedown" || type === "pointerdown" || type === "dblclick"

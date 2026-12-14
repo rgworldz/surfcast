@@ -339,7 +339,10 @@ var Tasks = {
     } else if (optional && minVer >= /* MinNoDownloadBubbleFlag */ 117) {
       optional = optional.filter(i => i !== "downloads.shelf")
     }
-    if (!getBuildItem("OnBrowserNativePages")) {
+    /* MV3 Chrome rejects chrome:// host-permission patterns as invalid schemes
+     * (logged as extension errors on load), so drop them there like make-dist-chrome
+     * does; the runtime permission watch then simply reports them as not granted. */
+    if (!getBuildItem("OnBrowserNativePages") || mv3 && (browser & BrowserType.Chrome)) {
       optional = optional.filter(i => { return !i.includes("chrome:") })
       let hosts = manifest.host_permissions
       hosts && (hosts = hosts.filter(i => { return !i.includes("chrome:") }),

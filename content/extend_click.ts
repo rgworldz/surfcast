@@ -279,6 +279,11 @@ EnsuredGetRootNode = !(Build.BTypes & BrowserType.Edge)
     && (!(Build.BTypes & BrowserType.Chrome) || Build.MinCVer >= BrowserVer.Min$Node$$getRootNode),
 MayNoSetProto = !!(Build.BTypes & BrowserType.Chrome && Build.MinCVer < BrowserVer.Min$Object$$setPrototypeOf),
 doc0 = document,
+/** Chrome logs (and blames on this script, via the hook below) a Permissions-Policy
+ * violation when a page registers an `unload` listener in a document that disallows it
+ * (e.g. music.youtube.com); Chrome ignores such registrations anyway, so don't forward them. */
+docPolicy = (doc0 as Document & { featurePolicy?: { allowsFeature(feature: string): boolean } }).featurePolicy,
+UnloadBlocked = docPolicy && !docPolicy.allowsFeature("unload") ? 1 : 0,
 SetProp = MayNoSetProto ? null : Object.setPrototypeOf,
 kAEL = "addEventListener", kToS = "toString", kProto = "prototype", kByTag = "getElementsByTagName",
 ETP = EventTarget[kProto], _listen = ETP[kAEL],
@@ -370,7 +375,7 @@ hooks = {
       , listener: EventListenerOrEventListenerObject): void {
     const a = this, args = arguments
     const ret = args.length === 4 && type === GlobalConsts.MarkAcrossJSWorlds ? checkIsNotVerifier(args[3])
-        : apply(_listen, a, args)
+        : type === "unload" && UnloadBlocked ? void 0 : apply(_listen, a, args)
     if (type === "click" || type === "mousedown" || type === "pointerdown" || type === "dblclick"
         ? a instanceof ElCls && a !== toRegister[toRegister.length - 1]
         : type === kEventName2 && !isReRegistering

@@ -17,18 +17,18 @@
 	color: var(--sc-panel-ink, #1c1c22);
 	box-sizing: border-box;
 	contain: content;
-	left: max(20px, calc(50% - 479px));
-	line-height: 130%;
+	left: max(20px, calc(50% - 420px));
+	line-height: 125%;
 	max-height: calc(100% - 114px);
 	min-height: 25px;
 	overflow-x: hidden;
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	padding: 8px 6px 0 18px;
+	padding: 6px 4px 0 14px;
 	top: 52px;
 	-webkit-user-select: auto;
 	user-select: auto;
-	width: min(958px, calc(100vw - 40px));
+	width: min(840px, calc(100vw - 40px));
 }
 #HDlg:focus {
 	outline: none;
@@ -37,12 +37,12 @@
 	width: auto;
 }
 #HelpBanner {
-	height: 26px;
+	min-height: 24px;
 	padding: 3px;
 }
 #HelpTitle {
-	font-size: 20px;
-	line-height: 130%;
+	font-size: 17px;
+	line-height: 125%;
 }
 #HelpLinks {
 	float: right;
@@ -125,7 +125,7 @@
 	padding: 1px 6px 0;
 }
 .HelpCommandInfo {
-	font-size: 14px;
+	font-size: 13px;
 	word-break: break-word;
 	overflow-wrap: anywhere;
 	width: 100%;
@@ -202,8 +202,8 @@
 }
 @media (max-width: 999.9px) {
 	#HDlg {
-		left: max(20px, calc(50% - 419px));
-		width: min(838px, calc(100vw - 40px));
+		left: max(20px, calc(50% - 380px));
+		width: min(760px, calc(100vw - 40px));
 	}
 	#HelpContent, .HelpTables {
 		width: 100%;
@@ -231,7 +231,7 @@
 /* Cheatsheet redesign: aligned key column, quiet command names, glass filter. */
 .title2 {
 	color: var(--sc-panel-ink, #1c1c22);
-	font-size: 14px;
+	font-size: 13px;
 	font-weight: 400;
 	opacity: .62;
 }
@@ -245,10 +245,10 @@
 	box-sizing: border-box;
 	color: inherit;
 	font: inherit;
-	font-size: 14px;
-	height: 34px;
-	margin: 8px 0 6px;
-	padding: 6px 12px;
+	font-size: 13px;
+	height: 30px;
+	margin: 6px 0 4px;
+	padding: 4px 10px;
 	width: 100%;
 }
 #helpFilter:focus {
@@ -260,15 +260,24 @@
 	color: color-mix(in srgb, currentColor 55%, transparent);
 }
 .HelpTd {
-	padding: 2px 8px 2px 0;
+	padding: 1px 6px 1px 0;
 	vertical-align: top;
 }
 .HelpKeys {
+	overflow: hidden;
 	width: 36%;
+}
+.HelpLongKeys {
+	white-space: normal;
+}
+.HelpLongKeys .HelpKey {
+	margin: 1px 2px 1px 0;
 }
 .HelpKey {
 	display: inline-block;
-	min-width: 22px;
+	font-size: 11px;
+	font-weight: 600;
+	min-width: 20px;
 	text-align: center;
 }
 .HelpCommandName {
@@ -277,8 +286,8 @@
 }
 .HelpSectionTitle {
 	color: var(--sc-wk-title, #4440c8);
-	font-size: 15px;
-	padding: 16px 8px 4px 0;
+	font-size: 14px;
+	padding: 12px 8px 3px 0;
 }
 .HelpTable tbody tr:first-child .HelpSectionTitle {
 	padding-top: 2px;

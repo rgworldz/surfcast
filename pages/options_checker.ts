@@ -1,5 +1,5 @@
 import { browser_, OnFirefox, post_ } from "./async_bg"
-import { bgSettings_, Option_, AllowedOptions, oTrans_ } from "./options_base"
+import { bgSettings_, Option_, oTrans_ } from "./options_base"
 import { CssSelectorOption_, TextOption_ } from "./options_defs"
 import { kPgReq } from "../background/page_messages"
 
@@ -211,23 +211,6 @@ Option_.all_.newTabUrl.checker_ = {
       ) ? bgSettings_.defaults_.newTabUrl : value
   })
 }
-
-Option_.all_.vimSync.allowToSave_ = function (): boolean {
-  const newlyEnableSyncing = !this.saved_ && this.readValueFromElement_() === true;
-  if (newlyEnableSyncing) {
-    const arr = Option_.all_;
-    let delta = 0;
-    for (const i in arr) {
-      arr[i as keyof AllowedOptions].saved_ || ++delta;
-    }
-    let tooMany = delta > 1;
-    setTimeout(alert, 100, oTrans_(tooMany ? "changedBeforeSync" : "warningForSync"));
-    if (tooMany) {
-      return false;
-    }
-  }
-  return true;
-};
 
 Option_.all_.keyboard.checker_ = {
   status_: 0,

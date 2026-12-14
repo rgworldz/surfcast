@@ -125,19 +125,24 @@
       </tr>
       <tr class="pane-head" data-pane="keymappings" id="paneKeymappings"><td colspan="3"><h2>Key mappings</h2><p class="pane-desc">Remap keys and commands; the editor is saved with the rest of Options.</p></td></tr>
       <tr data-pane="keymappings">
-        <td class="caption" data-i="16">Custom key mappings</td>
-        <td>
+        <td colspan="2">
           <div class="km-gui" id="kmGui">
             <div class="gui-row km-toolbar">
               <label class="km-leader-label" title="Prefix key for the built-in leader shortcuts (e.g. <space>o for the Launcher). Changing it moves only built-in leader defaults; your own map <space>… lines stay as written.">Leader
-                <input id="leaderKey" type="text" data-model="NonEmptyText" class="code km-leader-input" autocomplete="off"
+                <input id="leaderKey" type="text" data-model="Text" class="code km-leader-hidden" autocomplete="off"
                   placeholder="&lt;space&gt;" />
               </label>
               <span class="km-spacer"></span>
+              <span class="km-leader-field" id="leaderKeyField">
+                <button type="button" id="leaderKeyRecord" class="km-leader-value" aria-pressed="false"
+                  title="Click, then press the shortcut to use as the leader key, e.g. Ctrl+Space">Space</button>
+                <button type="button" id="leaderKeyClear" class="km-leader-clear" aria-label="Clear leader key"
+                  title="Clear leader (falls back to Space)">×</button>
+              </span>
+              <span id="leaderKeyHint" class="km-leader-hint" role="status"></span>
             </div>
             <div id="kmBody">
-              <div id="kmRows" class="km-rows"></div>
-              <div class="gui-row"><button type="button" class="km-add" id="kmAdd">+ Add mapping</button></div>
+              <div id="kmRows"></div>
             </div>
             <datalist id="kmCommands"></datalist>
           </div>
@@ -270,6 +275,35 @@ key: https://c.com/$s/space=\s\ space_end
         </div></td>
       </tr>
         <tr class="pane-head" data-pane="advanced"><td colspan="3"><header id="advanced" data-i="39">Advanced Options</header></td></tr>
+        <tr data-pane="advanced">
+          <td class="caption">Settings sync</td>
+          <td>
+            <label><select id="syncProviderSel" class="sync-provider-sel" aria-label="Settings sync provider">
+                <option value="off">Off</option>
+                <option value="folder">Sync folder (iCloud, Drive, …)</option>
+              </select>
+            </label>
+            <div id="folderSyncBox" class="folder-sync-box" hidden>
+              <div class="gui-row">
+                <button type="button" class="km-add" id="folderPickBtn">Choose folder…</button>
+                <button type="button" class="km-add" id="folderReconnectBtn" hidden>Reconnect folder</button>
+                <button type="button" class="km-add" id="folderSyncNowBtn">Sync now</button>
+                <button type="button" class="km-add" id="folderDisconnectBtn">Disconnect</button>
+              </div>
+              <div id="folderSyncStatus" class="folder-sync-status" role="status"></div>
+              <div id="folderSyncChoice" class="folder-sync-choice" hidden>
+                <p id="folderSyncChoiceText"></p>
+                <div class="gui-row">
+                  <button type="button" class="km-add" id="folderUseRemoteBtn">Use sync file's settings</button>
+                  <button type="button" class="km-add" id="folderUseLocalBtn">Overwrite sync file with mine</button>
+                </div>
+              </div>
+            </div>
+          </td>
+          <td class="help"><div class="help-inner line-2x" data-i="66">
+            Need to reload Surfcast manually.
+          </div></td>
+        </tr>
         <tr id="optionalPermissionsBox" data-pane="advanced">
           <td class="caption" data-i="103_2">Optional permissions</td>
           <td id="optionalPermissions" data-model="">
@@ -591,20 +625,6 @@ key: https://c.com/$s/space=\s\ space_end
             </label>
           </td>
         </tr>
-        <tr data-pane="behavior">
-          <td class="caption"></td>
-          <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="vimSync" type="checkbox" tabindex="-1" aria-hidden="true"
-                  data-model="Boolean" data-allow-null="true" data-permission="storage" data-check="" />
-              <span data-i="65" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
-                >Synchronize settings with your current account for this browser</span>
-            </label>
-          </td>
-          <td class="help"><div class="help-inner line-2x" data-i="66">
-            Need to reload Surfcast manually.
-          </div></td>
-        </tr>
         <tr data-pane="search">
           <td class="caption" data-i="25">New tab URL</td>
           <td>
@@ -857,6 +877,7 @@ so only the default inner version will be used on them"
             <img class="about-icon" alt="" src="../icons/icon128.png" />
             <h2>Surfcast</h2>
             <p class="about-version-line"><span class="about-version"></span></p>
+            <p class="about-tagline">Keyboard-driven browsing for Chromium-based browsers, with a modern glass-material UI.</p>
           </div>
           <div class="about-card">
             <div class="about-row"><span>Version</span><span class="about-version"></span></div>
@@ -864,6 +885,7 @@ so only the default inner version will be used on them"
             <div class="about-row"><span>Documentation</span><a href="https://github.com/rgworldz/surfcast" target="_blank" rel="noopener">GitHub</a></div>
             <div class="about-row"><span>Shortcuts</span><a href="#keyMappings">Key mappings</a></div>
           </div>
+          <p class="about-credit">Inspired by Vim keybindings — open source, runs entirely locally with no server or analytics.</p>
         </div>
       </td></tr>
       </tbody>

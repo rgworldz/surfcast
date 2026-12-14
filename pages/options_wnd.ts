@@ -8,7 +8,7 @@ import {
   bgSettings_, type KnownOptionsDataset, showI18n_, setupBorderWidth_, Option_, AllowedOptions, oTrans_,
   delayBinding_, didBindEvent_, getSettingsCache_
 } from "./options_base"
-import { savedStatus_, markSaved_, onKeyMappingsError_ } from "./options_defs"
+import { savedStatus_, markSaved_, onKeyMappingsError_, isValidLeaderKeyOption_ } from "./options_defs"
 import { manifest_ } from "./options_permissions"
 
 interface ElementWithHash extends HTMLElement {
@@ -45,7 +45,7 @@ const onClickBrowserLink = (event: EventToPrevent): void => {
 let optionsInit1_ = function (): void {
   Option_.suppressPopulate_ = false
   if (Build.NDEBUG) {
-    for (let key in Option_.all_) { void Option_.all_[key as "vimSync"].fetch_() }
+    for (let key in Option_.all_) { void Option_.all_[key as keyof AllowedOptions].fetch_() }
   } else {
     const fetching = Object.values(Option_.all_).map(i => i.fetch_() && i.field_).filter(i => i)
     if (fetching.length > 0) {
@@ -434,12 +434,17 @@ nextTick_((el0): void => {
   const uaFork = ua.includes("Helium") ? "Helium" : ua.includes("Brave") ? "Brave"
     : ua.includes("Vivaldi") ? "Vivaldi" : ua.includes("YaBrowser") ? "Yandex Browser"
     : ua.includes("Whale") ? "Whale" : ""
+  /* Own brand wins over the generic labels (even though these browsers are
+     Chromium-based): known forks first, then any non-Chrome/Chromium brand,
+     then Google Chrome, then whatever remains. */
   const brand = uaFork ? null
-    : OnChrome && brands.find(i => (<RegExpOne> /\b(Edge|Opera|Helium|Brave|Vivaldi|Arc|YaBrowser|Whale)\b/i).test(i.brand)) || brands[0]
+    : brands.find(i => (<RegExpOne> /\b(Edge|Opera|Helium|Brave|Vivaldi|Arc|YaBrowser|Whale|DuckDuckGo)\b/i).test(i.brand))
+      || brands.find(i => i.brand !== "Google Chrome" && i.brand !== "Chromium" && !i.brand.startsWith("Not"))
+      || brands.find(i => i.brand === "Google Chrome") || brands[0]
   const nameFallback = OnFirefox ? "Firefox" : IsEdg_ ? "MS Edge" : ""
-  // Many Chromium forks (Helium, Brave, ...) send a "Google Chrome" brand indistinguishable from real Chrome;
-  // only claim it when a fork token/brand says otherwise above.
-  name = uaFork || (brand ? (brand.brand === "Google Chrome" ? "Chromium" : brand.brand) : data ? nameFallback || "Chromium"
+  // Forks that spoof the "Google Chrome" brand are indistinguishable from real Chrome;
+  // display the reported brand as-is (known forks are caught by uaFork/brand names above).
+  name = uaFork || (brand ? brand.brand : data ? nameFallback || "Chromium"
       : OnChrome && ((<RegExpOne> /\bChromium\b/).exec(navigator.userAgent!) || [""])[0] || nameFallback || "Chrome")
     if (brand) { version = parseInt(brand.version) }
   }
@@ -592,10 +597,12 @@ nextTick_((): void => {
   /* Rowspans would land on the next visible row when panes hide rows and
      shift its cells a column right; following rows have empty captions. */
   for (const td of $$("#wrapper td[rowspan]")) { td.removeAttribute("rowspan") }
-  /* rows without a help cell: span the control cell so card backgrounds align */
+  /* rows without a help cell: span the control cell so card backgrounds align
+   * (skip rows whose first cell already spans, e.g. the key-mappings editor) */
   for (const row of $$("#wrapper tr[data-pane]")) {
     const cells = row.children
-    cells.length === 2 && !cells[1].getAttribute("colspan") && cells[1].setAttribute("colspan", "2")
+    cells.length === 2 && !cells[0].getAttribute("colspan") && !cells[1].getAttribute("colspan")
+        && cells[1].setAttribute("colspan", "2")
   }
   !curPane_ && activatePane_("search") // land on Search (first General pane) when opened without a hash
   update()
@@ -782,7 +789,8 @@ nextTick_((): void => {
   const ta = $("#keyMappings") as (HTMLTextAreaElement & { value: string }) | null
   const rowsEl = $("#kmRows") as HTMLElement | null, bodyEl = $("#kmBody") as HTMLElement | null
   if (!ta || !rowsEl || !bodyEl || !$("#kmGui")) { return }
-  type KmRow = { kind: "map", keys: string, cmd: string, args: string } | { kind: "raw", text: string }
+  type KmRow = { kind: "map", keys: string, cmd: string, args: string }
+    | { kind: "unmap", keys: string } | { kind: "raw", text: string }
   let model: KmRow[] = [], trailingNL = false, guiEdited = false, suppressed = false
   const collapsed = new Set!<string>()
   const unitsOf = (keys: string): string[] => keys.match(<RegExpG> /<[^>]+>|\S/g) || (keys ? [keys] : [])
@@ -814,6 +822,12 @@ nextTick_((): void => {
         if (parts[0] === "map" && parts.length >= 3) {
           return { kind: "map", keys: parts[1], cmd: parts[2], args: parts.slice(3).join(" ") }
         }
+        /* Plain `unmap <seq>` gets a structured row (a remap/move upstream is
+           `unmap <old>` + `map <new> <cmd>`); conditional/commented unmaps stay
+           raw so nothing is lost in serialize. */
+        if (parts[0] === "unmap" && parts.length === 2) {
+          return { kind: "unmap", keys: parts[1] }
+        }
       }
       return { kind: "raw", text: line }
     })
@@ -821,10 +835,11 @@ nextTick_((): void => {
   const serialize = (): string => {
     // Incomplete draft rows (just added, nothing typed yet) stay GUI-only: writing
     // them would produce `map  ` lines the key checker rejects as empty sequences.
-    const lines = model.filter(r => r.kind === "raw" || (r.keys.trim() && r.cmd.trim()))
+    const lines = model.filter(r => r.kind === "raw"
+        || (r.kind === "unmap" ? r.keys.trim() : r.keys.trim() && r.cmd.trim()))
         .map(r => r.kind === "map"
             ? `map ${r.keys} ${r.cmd}` + (r.args ? " " + r.args : "")
-            : r.text)
+            : r.kind === "unmap" ? `unmap ${r.keys}` : r.text)
     return lines.join("\n") + (trailingNL && lines.length ? "\n" : "")
   }
   const writeBack = (): void => {
@@ -853,6 +868,49 @@ nextTick_((): void => {
     chip.className = cls; chip.textContent = text
     return chip
   }
+  /* Website name shown before the key on keyword=/url= rows, e.g.
+   * `Arcus  a  Vomnibar.activateTabSelection  keyword="https://app.arcus.xyz/…"`.
+   * The args field itself always keeps the full raw URL — this label is derived
+   * from it (known hosts first, else the capitalised main-domain label) purely
+   * so leader site rows scan at a glance. Non-site rows get an empty label. */
+  const knownSites_: Dict<string> = {
+    "gemini.google.com": "Gemini", "mail.google.com": "Gmail", "legend.coinglass.com": "CoinGlass"
+    , "jup.ag": "Jupiter", "x.com": "X", "twitter.com": "X", "youtube.com": "YouTube"
+    , "github.com": "GitHub", "reddit.com": "Reddit", "google.com": "Google", "gmail.com": "Gmail"
+    , jup: "Jupiter", x: "X", youtube: "YouTube", github: "GitHub", reddit: "Reddit"
+    , coinglass: "CoinGlass", google: "Google", gmail: "Gmail", twitter: "X"
+  }
+  const siteInfoOf_ = (args: string): { host: string, name: string } => {
+    const none = { host: "", name: "" }
+    const m = (<RegExpOne> /(?:keyword|url)="([^"]+)"/).exec(args)
+        || (<RegExpOne> /(?:keyword|url)=(\S+)/).exec(args)
+    const v = m ? m[1].trim() : ""
+    if (!v || (<RegExpOne> /\s/).test(v)) { return none }
+    const schemeEnd = v.indexOf("://")
+    let host = schemeEnd >= 0 ? v.slice(schemeEnd + 3) : v
+    let end = host.length
+    for (const sep of ["/", "?", "#"]) {
+      const i = host.indexOf(sep)
+      i >= 0 && i < end && (end = i)
+    }
+    host = host.slice(0, end)
+    const at = host.lastIndexOf("@")
+    at >= 0 && (host = host.slice(at + 1))
+    host = host.startsWith("[") ? "" : host.split(":")[0]
+    host.slice(0, 4).toLowerCase() === "www." && (host = host.slice(4))
+    if (!host || !(<RegExpOne> /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/i).test(host)) { return none }
+    host = host.toLowerCase()
+    const parts = host.split(".")
+    let sld = parts.length >= 2 ? parts[parts.length - 2] : parts[0] || ""
+    const known = knownSites_[host] || knownSites_[sld]
+    if (known) { return { host, name: known } }
+    /* co.uk-style hosts: use the label before the public suffix */
+    if (parts.length >= 3 && (<RegExpOne> /^(co|com|org|net|gov|ac)$/).test(sld)) { sld = parts[parts.length - 3] }
+    return { host, name: sld ? sld[0].toUpperCase() + sld.slice(1) : "" }
+  }
+  /* Favicon results survive re-renders (the populate-refresh loop re-creates rows):
+   * hosts that loaded show at once, hosts that failed are never retried. */
+  const faviconOk_ = new Set!<string>(), faviconBad_ = new Set!<string>()
   const renderRow = (idx: number, prefix: string): HTMLDivElement => {
     const row = document.createElement("div")
     row.className = "km-row" + (prefix ? " km-row-child" : "")
@@ -860,7 +918,38 @@ nextTick_((): void => {
     const r = model[idx]
     if (r.kind === "raw") {
       row.appendChild(mkInput("km-raw", "raw", r.text, "raw line — comment, unmap, run, shortcut…"))
+    } else if (r.kind === "unmap") {
+      const site = document.createElement("span")
+      site.className = "km-site"
+      row.appendChild(site)
+      row.appendChild(mkInput("km-keys", "keys", r.keys, "key to unmap"))
+      row.appendChild(mkChip("unmap", "km-chip"))
     } else {
+      const site = document.createElement("span")
+      site.className = "km-site"
+      const info = siteInfoOf_(r.args)
+      site.title = info.name ? r.args : ""
+      if (info.name && info.host && !faviconBad_.has(info.host)) {
+        const img = document.createElement("img")
+        img.className = "km-favicon"
+        img.alt = ""
+        img.setAttribute("aria-hidden", "true")
+        img.src = "https://www.google.com/s2/favicons?domain=" + info.host + "&sz=64"
+        if (faviconOk_.has(info.host)) {
+          img.style.display = ""
+        } else {
+          img.style.display = "none"
+          img.addEventListener("load", (): void => {
+            faviconOk_.add(info.host); img.style.display = ""
+          })
+        }
+        img.addEventListener("error", (): void => {
+          faviconBad_.add(info.host); img.remove()
+        })
+        site.appendChild(img)
+      }
+      info.name && site.appendChild(document.createTextNode(info.name))
+      row.appendChild(site)
       if (prefix) {
         // grouped child: leaf only (shared prefix, incl. leader, shown once on the group header)
         const leaf = mkInput("km-leaf", "leaf", unitsOf(r.keys).slice(2).join(""), "key")
@@ -884,41 +973,89 @@ nextTick_((): void => {
   }
   const render = (): void => {
     rowsEl.innerHTML = ""
-    let i = 0
-    while (i < model.length) {
-      const r = model[i]
-      const prefix = r.kind === "map" ? groupPrefix(r.keys) : ""
-      if (prefix) {
-        let j = i + 1
-        while (j < model.length && model[j].kind === "map"
-            && groupPrefix((model[j] as { keys: string }).keys) === prefix) { j++ }
-        if (j - i >= 2) {
-          const grp = document.createElement("div")
-          grp.className = "km-group" + (collapsed.has(prefix) ? " collapsed" : "")
-          const head = document.createElement("button")
-          head.type = "button"; head.className = "km-group-head"; head.setAttribute("data-action", "toggle-group")
-          head.setAttribute("data-group", prefix)
-          head.appendChild(mkChip(prefix, "km-chip"))
-          const cnt = document.createElement("span")
-          cnt.className = "km-group-count"; cnt.textContent = String(j - i)
-          const chev = document.createElement("span")
-          chev.className = "km-chev"; chev.textContent = collapsed.has(prefix) ? "▸" : "▾"
-          head.appendChild(cnt); head.appendChild(chev)
-          grp.appendChild(head)
-          const body = document.createElement("div")
-          body.className = "km-group-body"
-          for (let k = i; k < j; k++) { body.appendChild(renderRow(k, prefix)) }
-          grp.appendChild(body)
-          rowsEl.appendChild(grp)
-          i = j
-          continue
+    /* Sections: rows starting with the leader token render in their own
+       "Leader mappings" card; every other row (incl. freshly added drafts)
+       renders in a separate "Other mappings" card, never inside the leader
+       group. The partition is display-only — model order (and thus the saved
+       textarea) is unchanged. */
+    const leaderToken_ = lastLeaderToken_ || "<space>"
+    const leaderIdx_: number[] = [], otherIdx_: number[] = []
+    model.forEach((r, idx): void => {
+      if ((r.kind === "map" || r.kind === "unmap") && r.keys.startsWith(leaderToken_)) { leaderIdx_.push(idx) } else { otherIdx_.push(idx) }
+    })
+    const renderRun_ = (indices: number[], container: HTMLElement): void => {
+      let i = 0
+      while (i < indices.length) {
+        const idx = indices[i], r = model[idx]
+        const prefix = r.kind === "map" ? groupPrefix(r.keys) : ""
+        if (prefix) {
+          let j = i + 1
+          while (j < indices.length && model[indices[j]].kind === "map"
+              && groupPrefix((model[indices[j]] as { keys: string }).keys) === prefix) { j++ }
+          if (j - i >= 2) {
+            const grp = document.createElement("div")
+            grp.className = "km-group" + (collapsed.has(prefix) ? " collapsed" : "")
+            const head = document.createElement("button")
+            head.type = "button"; head.className = "km-group-head"; head.setAttribute("data-action", "toggle-group")
+            head.setAttribute("data-group", prefix)
+            head.appendChild(mkChip(prefix, "km-chip"))
+            const cnt = document.createElement("span")
+            cnt.className = "km-group-count"; cnt.textContent = String(j - i)
+            const chev = document.createElement("span")
+            chev.className = "km-chev"; chev.textContent = collapsed.has(prefix) ? "▸" : "▾"
+            head.appendChild(cnt); head.appendChild(chev)
+            grp.appendChild(head)
+            const body = document.createElement("div")
+            body.className = "km-group-body"
+            for (let k = i; k < j; k++) { body.appendChild(renderRow(indices[k], prefix)) }
+            grp.appendChild(body)
+            container.appendChild(grp)
+            i = j
+            continue
+          }
+        }
+        container.appendChild(renderRow(idx, ""))
+        i++
+      }
+    }
+    const renderSection_ = (title: string, indices: number[], addButtons: [string, string][] | null
+        , always = false): void => {
+      if (!indices.length && !always) { return }
+      const sec = document.createElement("div")
+      sec.className = "km-section"
+      const head = document.createElement("div")
+      head.className = "km-section-head"; head.textContent = title
+      const card = document.createElement("div")
+      card.className = "km-rows"
+      renderRun_(indices, card)
+      if (!model.length) {
+        const note = document.createElement("div")
+        note.className = "km-empty-note"
+        note.textContent = "No custom mappings yet — built-in defaults (including the leader profile) stay active."
+        card.appendChild(note)
+      }
+      sec.appendChild(head); sec.appendChild(card)
+      if (addButtons) {
+        for (const [label_, action_] of addButtons) {
+          const addBtn_ = document.createElement("button")
+          addBtn_.type = "button"; addBtn_.className = "km-add"; addBtn_.textContent = label_
+          addBtn_.setAttribute("data-action", action_)
+          card.appendChild(addBtn_)
         }
       }
-      rowsEl.appendChild(renderRow(i, ""))
-      i++
+      rowsEl.appendChild(sec)
     }
+    renderSection_("Leader mappings", leaderIdx_, [["+ Add leader mapping", "add-leader"]])
+    /* Other always renders (even empty) so its add/unmap buttons have a box to live in. */
+    renderSection_("Other mappings", otherIdx_, [["+ Add mapping", "add-other"], ["+ Unmap a key", "add-unmap"]], true)
   }
-  const refresh = (): void => { model = parse(ta.value); render() }
+  const refresh = (): void => {
+    model = parse(ta.value)
+    /* Repair junk-prefixed leader rows on every refresh too, so the pass lands whenever
+     * the model populates (leader/textarea populates race each other on cold start). */
+    if (lastLeaderToken_) { repairJunkLeaderPrefix_(lastLeaderToken_) }
+    render()
+  }
   const focusRow = (idx: number): void => {
     const inp = rowsEl.querySelector(`[data-idx="${idx}"] input`) as HTMLInputElement | null
     inp && inp.focus()
@@ -934,6 +1071,8 @@ nextTick_((): void => {
       if (target.dataset["field"] === "raw") { r.text = target.value }
     } else if (target.dataset["field"] === "leaf") {
       r.keys = (target.getAttribute("data-prefix") || "") + target.value
+    } else if (r.kind === "unmap") {
+      r.keys = target.value
     } else if (r.kind === "map") {
       r[target.dataset["field"] as "keys" | "cmd" | "args"] = target.value
     }
@@ -951,6 +1090,19 @@ nextTick_((): void => {
       chev && (chev.textContent = collapsed.has(g) ? "▸" : "▾")
       return
     }
+    /* Per-section add buttons (inside their cards): the leader draft starts with
+       the leader token already in place, so it renders (and stays) in the Leader
+       card; the Other card's buttons create blank map/unmap drafts there. Upstream
+       remap = `unmap <old>` + `map <new> <cmd>`; structured unmap rows make the
+       move expressible in the GUI (previously raw-lines only, no way to create one). */
+    if (action === "add-leader" || action === "add-other" || action === "add-unmap") {
+      guiEdited = true
+      model.push(action === "add-leader"
+        ? { kind: "map", keys: lastLeaderToken_ || "<space>", cmd: "", args: "" }
+        : action === "add-unmap" ? { kind: "unmap", keys: "" } : { kind: "map", keys: "", cmd: "", args: "" })
+      writeBack(); render(); focusRow(model.length - 1)
+      return
+    }
     const rowEl = btn.closest!("[data-idx]") as HTMLElement | null
     if (!rowEl) { return }
     const idx = +rowEl.getAttribute("data-idx")!
@@ -962,16 +1114,70 @@ nextTick_((): void => {
     } else { return }
     writeBack(); render(); focusRow(idx)
   })
-  const addBtn = $("#kmAdd")
-  addBtn && addBtn.addEventListener("click", (): void => {
-    guiEdited = true
-    model.push({ kind: "map", keys: "", cmd: "", args: "" })
-    writeBack(); render()
-    focusRow(model.length - 1)
-  })
   ta.hidden = true // structured GUI only; textarea stays the hidden source of truth
   ta.addEventListener("input", (): void => {
     if (!suppressed && !guiEdited) { refresh() }
+  })
+
+  /* When the leader token changes (recorder pill / × flow), custom mappings
+   * below that start with the previous leader pick up the new one automatically,
+   * e.g. `map <space>va …` re-prefixes when the leader becomes <c-j>. The ×-clear
+   * intermediate (empty) and cancelled recordings leave the last token untouched,
+   * so no rewrite happens for them. Built-in defaults are re-prefixed separately
+   * by the background on the leader setting itself. */
+  const leaderEl_ = $("#leaderKey") as HTMLInputElement | null
+  let lastLeaderToken_ = leaderEl_ ? leaderEl_.value.trim() : ""
+  /* Repair rows corrupted by an earlier bad rewrite (junk 1-2 letter prefix glued before
+   * an angled former-leader token, e.g. `cs<space>va`): strip the junk + angled token,
+   * keep the `v…` tail, and re-prefix with the current leader. */
+  const repairJunkLeaderPrefix_ = (targetToken: string): void => {
+    if (!targetToken || !isValidLeaderKeyOption_(targetToken)) { return }
+    let repaired = false
+    for (const r of model) {
+      if (r.kind !== "map" || r.keys.startsWith(targetToken)) { continue }
+      const units = unitsOf(r.keys)
+      if (r.cmd === "Vomnibar.activateTabSelection" && units.length >= 2 && units[units.length - 2] === "v") {
+        r.keys = targetToken + "v" + units[units.length - 1]
+        repaired = true
+        continue
+      }
+      const m = (<RegExpOne> /^[a-z]{1,2}(<[^>]+>)(v[\s\S]+)$/).exec(r.keys)
+      if (m) { r.keys = targetToken + m[2]; repaired = true }
+    }
+    if (repaired) { guiEdited = true; writeBack(); render() }
+  }
+  const syncLastLeaderToken_ = (): void => {
+    if (leaderEl_ && leaderEl_.value.trim()) { lastLeaderToken_ = leaderEl_.value.trim() }
+  }
+  syncLastLeaderToken_()
+  /* settings + row model populate async at slightly different times; retry for the
+   * full window, repairing on every tick once the leader value has landed. */
+  let leaderTries_ = 0
+  const leaderTimer_ = setInterval((): void => {
+    syncLastLeaderToken_()
+    if (lastLeaderToken_) { repairJunkLeaderPrefix_(lastLeaderToken_) }
+    if (++leaderTries_ > 25) { clearInterval(leaderTimer_) }
+  }, 200)
+  leaderEl_ && leaderEl_.addEventListener("input", (): void => {
+    const newToken = leaderEl_.value.trim()
+    if (!newToken || newToken === lastLeaderToken_ || !isValidLeaderKeyOption_(newToken)) { return }
+    const oldToken = lastLeaderToken_
+    lastLeaderToken_ = newToken
+    if (!oldToken || !isValidLeaderKeyOption_(oldToken)) { return }
+    let changed = false
+    for (const r of model) {
+      if (r.kind === "map" || r.kind === "unmap") {
+        if (r.keys.startsWith(oldToken)) { r.keys = newToken + r.keys.slice(oldToken.length); changed = true }
+      } else {
+        const m = (<RegExpOne> /^(\s*unmap\s+)(\S+)([\s\S]*)$/).exec(r.text)
+        if (m && m[2].startsWith(oldToken)) {
+          r.text = m[1] + newToken + m[2].slice(oldToken.length) + m[3]
+          changed = true
+        }
+      }
+    }
+    if (changed) { guiEdited = true; writeBack(); render() }
+    repairJunkLeaderPrefix_(newToken)
   })
 
   /* command suggestions from the shipped help-dialog strings (free text still allowed) */
@@ -990,12 +1196,147 @@ nextTick_((): void => {
         }
       }).catch((): void => { /* suggestions are optional */ })
   refresh()
-  /* settings load async; re-render until the textarea is populated */
+  /* settings load async; re-render until the textarea is populated. Repair junk-prefixed
+   * leader rows right after each refresh, once the leader token itself has landed, so
+   * the pass cannot be missed by the two populates landing at different times. */
   let tries = 0
   const timer = setInterval((): void => {
     if (guiEdited) { clearInterval(timer); return }
     refresh()
-    if (ta.value.trim() || ++tries > 15) { clearInterval(timer) }
+    syncLastLeaderToken_()
+    if (lastLeaderToken_) { repairJunkLeaderPrefix_(lastLeaderToken_) }
+    if ((ta.value.trim() && lastLeaderToken_) || ++tries > 50) { clearInterval(timer) }
+  }, 200)
+  /* Delayed re-check: if a late populate overwrote the repaired textarea before its
+   * auto-save landed, re-parse + repair once more well after load has settled; either
+   * way, force one save of the settled text so the background registry picks it up. */
+  setTimeout((): void => {
+    if (!lastLeaderToken_) { return }
+    if ((<RegExpOne> /(?:^|\n)map [a-z]{1,2}<[^>]+>v\S+/).test(ta.value)) { refresh() }
+    ta.dispatchEvent(new Event("input", { bubbles: true }))
+  }, 6000)
+})
+
+/* Settings-sync GUI: provider select (Off / Sync folder).
+   Folder picking happens here (needs a user gesture); the background owns the
+   actual file reads/writes via the folderSync page request. */
+nextTick_((): void => {
+  const sel = $("#syncProviderSel") as HTMLSelectElement | null
+  const box = $("#folderSyncBox") as HTMLElement | null
+  if (!sel || !box) { return }
+  const statusEl = $("#folderSyncStatus") as HTMLElement | null
+  const choiceEl = $("#folderSyncChoice") as HTMLElement | null
+  const choiceText = $("#folderSyncChoiceText") as HTMLElement | null
+  const reconnectBtn = $("#folderReconnectBtn") as HTMLButtonElement | null
+  const picker_: any = (window as any).showDirectoryPicker
+  let curProvider_ = "off"
+  const fmtTime_ = (ts: number): string => ts ? new Date(ts).toLocaleString() : ""
+  const renderStatus_ = (st: any): void => {
+    if (!statusEl || !choiceEl || !choiceText || !reconnectBtn) { return }
+    reconnectBtn.hidden = st.state !== "permission"
+    if (st.state === "needs-choice") {
+      choiceEl.hidden = false
+      choiceText.textContent = "The sync file already has settings"
+        + (st.remoteEnvironment ? ` (${st.remoteEnvironment})` : "")
+        + (st.remoteUpdatedAt ? ` from ${fmtTime_(st.remoteUpdatedAt)}` : "")
+        + ". Use them, or overwrite the file with this machine's settings?"
+      statusEl.textContent = "Waiting for your choice…"
+    } else {
+      choiceEl.hidden = true
+      statusEl.textContent = st.state === "ok"
+        ? `Synced ${fmtTime_(st.lastSyncAt)}${st.folderName ? ` · ${st.folderName}` : ""}`
+        : st.state === "permission" ? "Folder permission needed — reconnect to resume syncing."
+        : st.state === "error" ? `Sync failed: ${st.lastError || "unknown error"}`
+        : st.folderName ? `Folder: ${st.folderName} — not synced yet`
+        : "No folder chosen yet — pick a dedicated subfolder (in iCloud Drive, use New Folder in the picker; Chrome rejects the iCloud Drive root itself)."
+    }
+  }
+  const req_ = async (q: any): Promise<any> => post_(kPgReq.folderSync, q)
+  const idbFolder_ = async (mode: string, value?: any): Promise<any> => {
+    const idb: any = (window as any).indexedDB
+    if (!idb) { throw new Error("IndexedDB unavailable") }
+    const db = await new Promise<any>((resolve, reject): void => {
+      const r = idb.open("surfcast-sync", 1)
+      r.onupgradeneeded = (): void => { r.result.createObjectStore("handles") }
+      r.onsuccess = (): void => { resolve(r.result) }
+      r.onerror = (): void => { reject(r.error) }
+    })
+    const tx = db.transaction("handles", mode === "get" ? "readonly" : "readwrite")
+    const rq = mode === "get" ? tx.objectStore("handles").get("folder") : tx.objectStore("handles").put(value, "folder")
+    const result = await new Promise<any>((resolve, reject): void => {
+      rq.onsuccess = (): void => { resolve(rq.result) }
+      rq.onerror = (): void => { reject(rq.error) }
+    })
+    db.close()
+    return result
+  }
+  const applyProvider_ = (p: string): void => {
+    void bgSettings_.set_("syncProvider", p === "folder" ? "folder" : "off")
+    curProvider_ = p; sel.value = p; box.hidden = p !== "folder"
+  }
+  const refresh_ = async (): Promise<void> => {
+    try { renderStatus_(await req_({ action: "status" })) } catch { /* background may still be starting */ }
+  }
+  const ensureFolder_ = async (): Promise<boolean> => {
+    if (typeof picker_ !== "function") {
+      statusEl && (statusEl.textContent = "Sync folders need Chrome/Chromium.")
+      return false
+    }
+    try {
+      let handle: any = await idbFolder_("get").catch((): any => null)
+      if (handle) {
+        const perm = await handle.requestPermission({ mode: "readwrite" }).catch((): string => "denied")
+        if (perm === "granted") { return true }
+      }
+      handle = await picker_({ mode: "readwrite", startIn: "documents", id: "surfcast-sync-folder" })
+      await idbFolder_("put", handle)
+      return true
+    } catch (e: any) {
+      // Chrome's picker rejects folders containing system files (and silently
+      // aborts on Cancel); say so in-page instead of just reverting the select.
+      if (e?.name !== "AbortError" && statusEl) {
+        statusEl.textContent = "Couldn't open that folder — choose a dedicated folder without system files, e.g. a new empty folder."
+      }
+      return false
+    }
+  }
+  const connectFolder_ = (): void => {
+    void ensureFolder_().then(async (ok): Promise<void> => {
+      if (!ok) { sel.value = curProvider_; return }
+      applyProvider_("folder")
+      renderStatus_(await req_({ action: "syncNow" }))
+    })
+  }
+  sel.addEventListener("change", (): void => {
+    sel.value === "folder" ? connectFolder_() : applyProvider_(sel.value)
+  })
+  const bindClick = (id: string, fn: () => void): void => {
+    const btn = $(id) as HTMLButtonElement | null
+    btn && btn.addEventListener("click", fn)
+  }
+  const syncNow_ = (): void => { void req_({ action: "syncNow" }).then(renderStatus_) }
+  bindClick("#folderPickBtn", connectFolder_)
+  reconnectBtn && reconnectBtn.addEventListener("click", syncNow_)
+  bindClick("#folderSyncNowBtn", syncNow_)
+  bindClick("#folderDisconnectBtn", (): void => {
+    void req_({ action: "disconnect" }).then((): void => { applyProvider_("off") })
+  })
+  bindClick("#folderUseRemoteBtn", (): void => {
+    void req_({ action: "resolve", useRemote: true }).then(renderStatus_)
+  })
+  bindClick("#folderUseLocalBtn", (): void => {
+    void req_({ action: "resolve", useRemote: false }).then(renderStatus_)
+  })
+  /* settings load async; sync the select once the cache lands, then fetch status */
+  let tries = 0
+  const timer = setInterval((): void => {
+    const cache: any = getSettingsCache_()
+    if (cache) {
+      const p = cache.syncProvider === "folder" ? "folder" : "off"
+      curProvider_ = p; sel.value = p; box.hidden = p !== "folder"
+      clearInterval(timer)
+      p === "folder" && void refresh_()
+    } else if (++tries > 25) { clearInterval(timer) }
   }, 200)
 })
 

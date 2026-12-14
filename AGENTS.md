@@ -22,16 +22,26 @@ Never add dated session-summary or archive files to git — git log + issues are
   `front/surfcast.css`: change both sides together → `check-ui-contracts.js`.
 - CSS cache: bump `;cN` on `StyleCacheId_` in `background/ui_css.ts` when
   `surfcast.css` changes (MV3 never rebuilds cached `innerCSS` on reload).
-- New bg/fg commands: append before `END` in `kBgCmd`/`kFgCmd` (typings/messages.d.ts)
-  AND at the same index in the `Info` arrays + `set_bgC_` handlers, or every following
-  command shifts → `check-ui-contracts.js` (END-last only; index alignment is manual).
+- New bg/fg/page commands: append before `END` in `kBgCmd`/`kFgCmd`
+  (typings/messages.d.ts) AND at the same index in the `Info` arrays + `set_bgC_`
+  handlers; page requests likewise append in `kPgReq` + the `PgReq` map
+  (`background/page_messages.d.ts`) and the handler array
+  (`background/page_handlers.ts`), or every following command shifts →
+  `check-ui-contracts.js` (END-last + counts; index alignment is manual).
 - HUD mode tint: `applyHudMode_`/`hudModeClass_` in `content/hud.ts`;
   colours derived per theme in `modeVarsFor_` (`background/ui_css.ts`) — do not hardcode.
 - Theme tokens/palettes: `themeVarSets_`/`themeVarsBlock_` in `background/ui_css.ts`;
   user reference in `examples/README.md`.
 - Leader defaults: `defaultKeyMappings_()` in `background/key_mappings.ts`;
   built-in bindings are additive over upstream Vimium C (verify with
-  `git diff origin/master -- background/key_mappings.ts`).
+  `git diff origin/master -- background/key_mappings.ts`). Recorder pill:
+  hidden `#leaderKey` input is the source of truth (`leaderKeyFromEvent_` in
+  `pages/options_defs.ts`).
+- Folder-sync handle: picked-folder handle lives in IndexedDB
+  (`surfcast-sync`/`handles`/`folder`), duplicated in `background/sync.ts`
+  (`idbHandle_`) and `pages/options_wnd.ts` (`idbFolder_`) — literals must match
+  → `check-ui-contracts.js`. (chrome.storage cannot hold handles; the picker
+  needs a user gesture, so it lives in Options.)
 - Do not rename wire identifiers: `surfcast://`, `#SurfcastUI`, `__Surfcast__`,
   `front/surfcast.css` (see MODERN_UI.md "Naming").
 

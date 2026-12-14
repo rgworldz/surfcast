@@ -105,7 +105,6 @@ interface ExportedSettings extends Dict<any> {
     platform?: string;
   };
   findModeRawQueryList?: never;
-  vimSync: SettingsNS.BackendSettings["vimSync"]
 }
 
 let _lastBlobURL = "";
@@ -133,7 +132,7 @@ const buildExportedFile = (now: Date, want_static: boolean): { text: string, opt
   omniBlockListRe = null
   for (const key of storedKeys) {
     const storedVal = storage[key] as string, defaultVal = all[key]
-    if (storedVal === defaultVal) { continue }
+    if (storedVal === defaultVal || key === "syncProvider") { continue }
     if (typeof defaultVal !== "string") {
       exported_object[key] = storedVal;
     } else {
@@ -305,16 +304,6 @@ async function _importSettings(time: number, new_data: ExportedSettings, is_reco
         : "chromium" in new_data ? "chromium" : "chrome"]
     dict2 && typeof dict2 === "object" && Object.assign(new_data, dict2)
   }
-  if (new_data.vimSync == null) {
-    const curSync = <boolean | null> bgSettings_.get_("vimSync"), keep = curSync && confirm(oTrans_("keepSyncing"));
-    new_data.vimSync = keep || (curSync != null ? false : null)
-    if (curSync) {
-      console.log("Before importing: You chose to", keep ? "keep settings synced." : "stop syncing settings.");
-    }
-    // if `new_data.vimSync` was undefined, then now it's null
-    // this is useful, in case the below "iterating over local storage and setting-null" was changed
-  }
-
   const logUpdate = function (method: string, key: string, a2: string | any, a3?: any): any {
     let hasA3 = arguments.length > 3, val = hasA3 ? a3 : a2, args: any[] = ["%s %c%s", method, "color:darkred", key]
     val = typeof val !== "string" || val.length <= 72 ? val : val.slice(0, 71).trimRight() + " \u2026"
@@ -364,7 +353,7 @@ async function _importSettings(time: number, new_data: ExportedSettings, is_reco
     }
   }
   delKeys(`findModeRawQueryList innerCSS findCSS omniCSS newTabUrl_f vomnibarPage_f
-      focusNewTabContent dialogMode`)
+      focusNewTabContent dialogMode syncProvider vimSync`)
   if (OnFirefox) {
     delKeys("i18n_f");
   }
@@ -395,11 +384,6 @@ async function _importSettings(time: number, new_data: ExportedSettings, is_reco
     }
   }
   for (const key2 of kSettingsToUpgrade_) { delete new_data[key2] }
-  if (new_data.vimSync !== <boolean> bgSettings_.get_("vimSync")) {
-    logUpdate("import", "vimSync", new_data.vimSync);
-    await bgSettings_.set_("vimSync", new_data.vimSync)
-    await _ref.vimSync.fetch_()
-  }
   { // delay the update of keyMappings
     const tmp1 = _ref.keyMappings;
     if (tmp1 !== undefined) {
@@ -520,7 +504,7 @@ fileInput.onchange = function (this: HTMLInputElement): void {
   const file = (this.files as FileList)[0];
   this.value = "";
   if (!file) { return; }
-  const max_size = Option_.all_.vimSync.previous_ ? GlobalConsts.SYNC_QUOTA_BYTES : GlobalConsts.LOCAL_STORAGE_BYTES;
+  const max_size = GlobalConsts.LOCAL_STORAGE_BYTES;
   if (file.size && file.size > max_size) {
     alert(oTrans_("JSONTooLarge", [file.name, max_size / 1024]));
     return;

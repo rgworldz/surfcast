@@ -1316,7 +1316,8 @@ body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-
 }
 .about-tagline {
   color: var(--vc-item-caption-color);
-  margin: 0;
+  margin: 10px auto 0;
+  max-width: 560px;
 }
 .about-version-line {
   color: var(--vc-item-caption-color);
@@ -1570,10 +1571,30 @@ html.dark .gui-segmented button.active {
 .km-spacer {
   flex: 1;
 }
-.km-rows {
+.sync-provider-sel {
+  margin-left: 8px;
+}
+.folder-sync-box {
+  margin-top: 10px;
+}
+.folder-sync-box .gui-row {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.folder-sync-status {
+  color: var(--vc-help-color);
+  font-size: 12px;
+  margin-top: 8px;
+}
+.folder-sync-choice p {
+  font-size: 12.5px;
+  margin: 10px 0 8px;
+}
+.km-rows, #kmRows:empty {
   /* macOS Settings grouped-card material: solid fill, hairline border, minimal shadow
      (no vibrancy/glass on content boxes). Colours via --vc-km-* vars for
-     light / media-dark / forced-dark. */
+     light / media-dark / forced-dark. One card per section (Leader / Other);
+     the empty state keeps the shared card material. */
   background: var(--vc-km-panel-bg);
   border: 0.5px solid var(--vc-km-border);
   border-radius: 12px;
@@ -1595,6 +1616,28 @@ html.dark .gui-segmented button.active {
   line-height: 1.5;
   padding: 4px 2px;
 }
+#kmRows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.km-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.km-section-head {
+  color: var(--vc-help-color);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 2px;
+}
+.km-empty-note {
+  color: var(--vc-help-color);
+  font-size: 12.5px;
+  line-height: 1.5;
+  padding: 4px 2px;
+}
 .km-row {
   align-items: center;
   border-bottom: 0.5px solid var(--vc-km-separator);
@@ -1608,9 +1651,6 @@ html.dark .gui-segmented button.active {
 }
 .km-row:hover {
   background: rgba(127,127,140,.10);
-}
-.km-row-child {
-  margin-left: 62px; /* align leaf boxes under the group chip */
 }
 .km-row input {
   background: var(--vc-km-field-bg);
@@ -1635,6 +1675,25 @@ html.dark .gui-segmented button.active {
   text-align: center;
   width: 56px;
 }
+.km-site {
+  color: var(--vc-item-caption-color);
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+  padding-right: 8px;
+  text-align: left;
+  text-overflow: ellipsis;
+  width: 106px;
+  white-space: nowrap;
+}
+.km-favicon {
+  border-radius: 4px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  width: 16px;
+}
 .km-cmd {
   flex: 1.15;
 }
@@ -1652,11 +1711,64 @@ html.dark .gui-segmented button.active {
   font-size: 12.5px;
   gap: 6px;
 }
-.km-leader-input {
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-  height: 28px;
-  text-align: center;
-  width: 78px;
+.km-leader-hidden {
+  display: none;
+}
+.km-leader-field {
+  align-items: stretch;
+  background: var(--vc-button-background-color);
+  border: 0.5px solid rgba(127,127,140,.35);
+  border-radius: 99px;
+  display: inline-flex;
+  flex: none;
+  height: 29px;
+  min-width: 180px;
+  overflow: hidden;
+}
+.km-leader-field:has(.recording) {
+  border-color: var(--vc-input-focus-border-color);
+}
+.km-leader-value {
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--vc-item-caption-color);
+  display: inline-flex;
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 600;
+  justify-content: center;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.km-leader-value:hover {
+  background: var(--vc-button-hover-background-color, rgba(127,127,140,.20));
+}
+.km-leader-value.is-placeholder {
+  color: var(--vc-help-color);
+}
+.km-leader-value.recording {
+  color: var(--vc-input-focus-border-color);
+}
+.km-leader-clear {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  border-left: 0.5px solid rgba(127,127,140,.35);
+  color: var(--vc-help-color);
+  flex: none;
+  font-size: 14px;
+  padding: 0;
+  width: 34px;
+}
+.km-leader-clear:hover {
+  background: var(--vc-button-hover-background-color, rgba(127,127,140,.20));
+  color: var(--vc-item-caption-color);
+}
+.km-leader-hint {
+  color: var(--vc-help-color);
+  font-size: 12px;
 }
 .km-chip {
   background: rgba(127,127,140,.16);

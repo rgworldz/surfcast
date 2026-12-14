@@ -216,6 +216,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
   _canvas: null as HTMLCanvasElement | null,
   input_: null as never as HTMLInputElement & Ensure<HTMLInputElement
       , "selectionDirection" | "selectionEnd" | "selectionStart">,
+  hint_: null as never as HTMLElement,
   docSt_: null as never as CSSStyleDeclaration,
   bodySt_: null as never as CSSStyleDeclaration,
   inputBar_: null as never as HTMLElement,
@@ -498,6 +499,19 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     document.body!.style.setProperty("--vc-foot", sel && sel.folderPath
         ? `"↵ open folder · ${mod} open all in new tab · esc close"`
         : `"↵ open · ${mod} new tab · esc close"`)
+    /* right-side search-bar hint, shown only while the query is empty.
+     * Enter's target follows the mode's newtab default (b/o: current tab,
+     * B/O: new tab, where Shift+Enter flips back to the current tab). */
+    const mode = a.mode_.o, hintEl = a.hint_
+    if (hintEl) {
+      const text = mode === "bookm" || mode === "omni" || mode === "bomni"
+          ? sel && sel.folderPath ? `↵ open folder · ${mod} open all in new tab`
+            : a.options_ && a.options_.newtab ? "↵ open in new tab · ⇧↵ current tab"
+            : `↵ open in current tab · ${mod} new tab`
+          : ""
+      hintEl.textContent = text
+      hintEl.hidden = !text || !!a.input_.value
+    }
   },
   _keyNames: [kChar.space, kChar.pageup, kChar.pagedown, kChar.end, kChar.home,
         kChar.left, kChar.up, kChar.right, kChar.down,
@@ -1470,6 +1484,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     listen = addEventListener,
     input = a.input_ = document.getElementById("input") as typeof Vomnibar_.input_;
     a.inputBar_ = document.getElementById("bar") as HTMLElement
+    a.hint_ = document.getElementById("hint") as HTMLElement
     a.barCls_ = (input.parentElement as HTMLElement).classList;
     list.onmouseover = list.oncontextmenu = a.OnMenu_;
     (document.getElementById("close") as HTMLElement).onclick = function (): void { return Vomnibar_.hide_(); };
@@ -1724,7 +1739,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     let str: string | undefined;
     for (const item of items) {
       item.r = Vomnibar_.showRelevancy_ ? `\n\t\t\t<span class="relevancy">${item.r}</span>` : "";
-      (str = item.label) && (item.label = ` <span class="label">${str}</span>`);
+      (str = item.label) && (item.label = ` <span class="label">${str.replace(<RegExpG> /\*\*([^*]+)\*\*/g, "<strong>$1</strong>")}</span>`);
       if (!(Build.BTypes & BrowserType.Firefox)
           || (Build.BTypes !== BrowserType.Firefox as number && Vomnibar_.browser_ !== BrowserType.Firefox)) {
         (item.e === "history" || item.e === "tab" || item.v ? arr1 : arr2).push(item)

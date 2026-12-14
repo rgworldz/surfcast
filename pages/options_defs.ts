@@ -73,7 +73,6 @@ Option_.saveOptions_ = async function (skipConfirm?: boolean): Promise<boolean> 
     }
   }
   enableNextTick_(kReadyInfo.LOCK)
-  arr.vimSync.saved_ || await arr.vimSync.save_()
   arr.exclusionRules.saved_ || await arr.exclusionRules.save_()
   const q: Promise<void>[] = []
   for (const i in arr) {
@@ -201,7 +200,7 @@ export class BooleanOption_<T extends keyof AllowedOptions> extends Option_<T> {
     let map = el.dataset.map
     this.map_ = map ? JSON.parse(map) : el.dataset.allowNull ? BooleanOption_.map_for_3_ : BooleanOption_.map_for_2_
     this.true_index_ = (this.map_.length - 1) as 2 | 1
-    if (this.true_index_ > 1 && this.field_ !== "vimSync") {
+    if (this.true_index_ > 1) {
       delayBinding_(el, "input", this.onTripleStatusesClicked.bind(this), true)
     }
     delayBinding_(el, "change", this.onUpdated_)
@@ -666,7 +665,7 @@ export const createNewOption_ = ((): <T extends keyof AllowedOptions> (_element:
 }
 
 const keyMappingsOption_ = Option_.all_.keyMappings
-const normalizeKeyMappings = (value: string): string => {
+const normalizeKeyMappings = (value: string, leaderNow?: string): string => {
   const re = new RegExp(`^${kMappingsFlag.char0}${kMappingsFlag.char1}[^\\n]*|^[^]`
       , "gm" as "g") as RegExpG & RegExpSearchable<0>
   let arr: RegExpExecArray | null
@@ -683,15 +682,29 @@ const normalizeKeyMappings = (value: string): string => {
     }
   }
   value = value.replace(<RegExpG> /\.activateMode(?:To)?/g, ".activate")
+  /* Repair rows corrupted by an earlier bad leader rewrite (junk 1-2 letter prefix glued
+   * before an angled former-leader token, e.g. `map cs<space>va …`): re-prefix them with
+   * the current leader on every fetch/save normalization, so the stored text the
+   * background builds its registry (and which-key labels) from is clean. */
+  if (typeof leaderNow === "string" && leaderNow && isValidLeaderKeyOption_(leaderNow)) {
+    value = value.replace(<RegExpG & RegExpSearchable<3>> /(^|\n)(map )(?:[a-z]{1,2})<[^>]+>(v\S+)/g
+        , (_full, pre, mapKw, tail): string => pre + mapKw + leaderNow + tail)
+  }
   return value
 }
 keyMappingsOption_.innerFetch_ = function (): Promise<string> | string {
   const val = (Option_.prototype as Option_<"keyMappings">).innerFetch_.call(this)
-  return val instanceof Promise ? val.then(normalizeKeyMappings) : normalizeKeyMappings(val)
+  const leaderNow = (((leaderKeyOption_.previous_ as string | null) || "")).trim()
+  return val instanceof Promise
+      ? val.then(v => normalizeKeyMappings(v, leaderNow))
+      : normalizeKeyMappings(val, leaderNow)
 }
+/* Synchronous (the save path must not depend on another option's fetch/cache state):
+ * repair target is the live leader field value, falling back to the saved leader. */
 keyMappingsOption_.normalize_ = function (value: string): string {
-  value = normalizeKeyMappings(value)
-  return Option_.prototype.normalize_.call(this, value)
+  const domLeader = (leaderKeyOption_.element_ as HTMLInputElement).value.trim()
+  const prevLeader = (((leaderKeyOption_.previous_ as string | null) || "")).trim()
+  return Option_.prototype.normalize_.call(this, normalizeKeyMappings(value, domLeader || prevLeader))
 }
 export const onKeyMappingsError_ = (err: string | true): void => {
   err === true ? keyMappingsOption_.showError_(oTrans_("ignoredNonEN"), null)
@@ -718,7 +731,7 @@ filterLinkHintsOption_.onSave_ = function (): void {
 delayBinding_(filterLinkHintsOption_.element_, "change", filterLinkHintsOption_.onSave_, true)
 
 const leaderKeyOption_ = Option_.all_.leaderKey
-const isValidLeaderKeyOption_ = (value: string): boolean => {
+export const isValidLeaderKeyOption_ = (value: string): boolean => {
   const v = value.trim()
   return v.length === 1 ? !(<RegExpOne> /[0-9\- \t]/).test(v)
     : (<RegExpOne> /^<(?!<)(?:.-){0,4}.\w*?(?::i)?>$/).test(v) && !(<RegExpI> /^<esc(ape)?>$/).test(v)
@@ -727,8 +740,229 @@ leaderKeyOption_.normalize_ = function (value: string): string {
   return value.trim()
 }
 leaderKeyOption_.onSave_ = function (): void {
-  this.showError_(isValidLeaderKeyOption_(this.previous_ as string)
+  const previous = (this.previous_ as string).trim()
+  /* Empty is the deliberate cleared state (pill placeholder + <space> fallback), not an error. */
+  this.showError_(!previous || isValidLeaderKeyOption_(previous)
     ? "" : "Invalid leader key: enter one key, e.g. <space>, , or <c-/> (falling back to <space>)")
+}
+
+/** Map a keydown to the surfcast token for that stroke (`<c-space>` for Ctrl+Space),
+ * mirroring `getMappedKey` in content/key_handler: `a-`/`c-`/`m-` prefixes, an `s-`
+ * only with a base modifier and a cased key (or a long key name), long names lowercased.
+ * Returns "" for modifier-only/dead keydowns, which never complete a shortcut alone. */
+export const leaderKeyFromEvent_ = (event: { key?: string, code?: string, altKey: boolean, ctrlKey: boolean, metaKey: boolean, shiftKey: boolean }): string => {
+  /* Some macOS/Chrome combos report Ctrl+Space with an unusable key ("\u0000"/"Unidentified");
+   * fall back to the physical code for Space in that case. */
+  const rawKey = event.key
+  const key = !rawKey || rawKey === "\u0000" || rawKey === "Dead" || rawKey === "Unidentified" || rawKey === "AltGraph"
+      ? (event.code === "Space" || rawKey === "\u0000" ? " " : rawKey) : rawKey
+  if (!key || key === "Dead" || key === "Unidentified" || key === "AltGraph"
+      || key === "Control" || key === "Shift" || key === "Alt" || key === "Meta" || key === "OS") { return "" }
+  const name = key === " " || key === "Spacebar" ? "space"
+      : key === "Escape" ? "esc"
+      : key.length > 1 ? (key.startsWith("Arrow") ? key.slice(5) : key).toLowerCase() : key
+  const isLong = name.length > 1
+  const baseMod = `${event.altKey ? "a-" : ""}${event.ctrlKey ? "c-" : ""}${event.metaKey ? "m-" : ""}`
+  const mod = event.shiftKey && (isLong || baseMod && name.toUpperCase() !== name.toLowerCase())
+      ? baseMod + "s-" : baseMod
+  return !isLong && !mod ? name : `<${mod}${name.toLowerCase()}>`
+}
+
+/** Human label for a leader token for the pill field: `<c-space>` -> "Ctrl+Space"
+ * (or "⌃ Space" when `useSymbols`). Empty/invalid falls back to the raw token / "Space". */
+export const formatLeaderKey_ = (token: string, useSymbols: boolean): string => {
+  const value = token.trim()
+  if (!value) { return "Space" }
+  if (value.length === 1) { return value === " " ? "Space" : value }
+  const inner = value.startsWith("<") && value.endsWith(">") ? value.slice(1, -1) : value
+  const modLabels: string[] = []
+  let rest = inner
+  for (;;) {
+    const prefix = rest.slice(0, 2)
+    if (prefix === "a-") { modLabels.push(useSymbols ? "⌥" : "Alt") }
+    else if (prefix === "c-") { modLabels.push(useSymbols ? "⌃" : "Ctrl") }
+    else if (prefix === "m-") { modLabels.push(useSymbols ? "⌘" : "Meta") }
+    else if (prefix === "s-") { modLabels.push(useSymbols ? "⇧" : "Shift") }
+    else { break }
+    rest = rest.slice(2)
+  }
+  const keyLabels: Dict<string> = {
+    space: "Space", esc: "Esc", escape: "Esc", enter: "Enter", tab: "Tab", backspace: "Backspace",
+    delete: "Delete", insert: "Insert", left: "←", right: "→", up: "↑", down: "↓",
+    pageup: "Page Up", pagedown: "Page Down", home: "Home", end: "End"
+  }
+  const keyLabel = keyLabels[rest.toLowerCase()]
+      || (rest.length === 1 || (<RegExpOne> /^f\d+$/i).test(rest) ? rest.toUpperCase() : rest)
+  return modLabels.length ? (useSymbols ? modLabels.join("") + " " + keyLabel : [...modLabels, keyLabel].join("+")) : keyLabel
+}
+
+/* Leader pill field (macOS-style shortcut recorder over the hidden #leaderKey input,
+ * which stays the source of truth): the pill shows the formatted current leader,
+ * clicking it enters a waiting/recording state and the next keydown's token is written
+ * into the input and auto-saved; the × segment clears it (falling back to <space>). */
+{
+  const recordBtn_ = $("#leaderKeyRecord") as HTMLButtonElement | null
+  const clearBtn_ = $("#leaderKeyClear") as HTMLButtonElement | null
+  const hintEl_ = $("#leaderKeyHint") as HTMLElement | null
+  const leaderInput_ = leaderKeyOption_.element_ as HTMLInputElement
+  if (recordBtn_ && hintEl_) {
+    const useSymbols_ = (<RegExpOne> /Mac|iPhone|iPad/).test(navigator.platform || "")
+    let recording_ = false
+    const syncLeaderPill_ = (): void => {
+      if (recording_) { return }
+      const token = leaderInput_.value.trim()
+      recordBtn_.textContent = formatLeaderKey_(token, useSymbols_)
+      recordBtn_.classList.toggle("is-placeholder", !token)
+      recordBtn_.title = token
+          ? `Leader key: ${token} — click, then press a shortcut to change it`
+          : "Click, then press the shortcut to use as the leader key, e.g. Ctrl+Space"
+      /* Right segment: idle = × (clear, always beside the current leader incl. the
+       * cleared/fallback Space state); recording = ↺ (cancel recording). */
+      if (clearBtn_) {
+        clearBtn_.hidden = false
+        clearBtn_.textContent = "×"
+        clearBtn_.title = "Clear leader (falls back to Space)"
+        clearBtn_.setAttribute("aria-label", "Clear leader key")
+      }
+    }
+    leaderInput_.addEventListener("input", syncLeaderPill_)
+    const populateLeader_ = leaderKeyOption_.populateElement_.bind(leaderKeyOption_)
+    leaderKeyOption_.populateElement_ = (value, enableUndo): void => {
+      populateLeader_(value, enableUndo)
+      syncLeaderPill_()
+    }
+    syncLeaderPill_()
+    /* × click: clear the current leader and immediately switch the pill into the
+     * Type Shortcut recording state, so the next chord pressed replaces it (auto-saved
+     * via the input dispatch). The pre-clear token is remembered so cancelling the
+     * recording (↺ segment, Esc, or clicking the pill again) restores it unchanged. */
+    let preClearToken_: string | null = null
+    const cancelRecording_ = (): void => {
+      if (preClearToken_ !== null) {
+        leaderInput_.value = preClearToken_
+        leaderInput_.dispatchEvent(new Event("input", { bubbles: true }))
+        preClearToken_ = null
+      }
+      stopRecording_("Recording cancelled — leader unchanged.")
+    }
+    clearBtn_ && clearBtn_.addEventListener("click", (): void => {
+      if (recording_) { /* ↺ segment while recording: cancel, keep current leader */
+        cancelRecording_()
+        return
+      }
+      preClearToken_ = leaderInput_.value
+      leaderInput_.value = ""
+      leaderInput_.dispatchEvent(new Event("input", { bubbles: true }))
+      startRecording_()
+    })
+    const stopRecording_ = (hint: string): void => {
+      recording_ = false
+      recordBtn_.classList.remove("recording")
+      recordBtn_.setAttribute("aria-pressed", "false")
+      hintEl_.textContent = hint
+      removeEventListener("keydown", onLeaderKeydown_, true)
+      removeEventListener("keyup", onLeaderKeyup_, true)
+      removeEventListener("blur", onLeaderBlur_)
+      leaderWaitTimer_ && clearTimeout(leaderWaitTimer_)
+      leaderWaitTimer_ = null
+      syncLeaderPill_()
+      /* Drop focus so the Space keyup ending a capture cannot re-activate the pill
+       * as a click and restart recording. */
+      recordBtn_.blur()
+    }
+    /* Do not cancel on window blur: OS-reserved chords (e.g. ⌘Space/⌃Space on macOS)
+     * blur the window without ever delivering a keydown; keep waiting so another
+     * chord can still be captured when focus returns. If no keydown arrived at all
+     * since recording started, the OS almost certainly swallowed the chord itself. */
+    let sawKeydown_ = false
+    const interceptedHint_ = "macOS intercepted that shortcut before Chrome saw it (e.g. ⌃Space switches input source, ⌘Space opens Spotlight). "
+        + "Disable it in System Settings → Keyboard → Shortcuts, or press a different chord."
+    const onLeaderBlur_ = (): void => {
+      hintEl_.textContent = sawKeydown_
+          ? "Recording paused — macOS may have intercepted that shortcut (e.g. ⌘Space opens Spotlight). "
+            + "Press a different chord here, or disable it in System Settings → Keyboard → Shortcuts."
+          : "Recording paused — " + interceptedHint_
+    }
+    /* If only modifiers arrive and no main key follows, macOS is likely swallowing the
+     * main key (Ctrl/Cmd+Space); say so instead of waiting silently forever. */
+    let leaderWaitTimer_: ReturnType<typeof setTimeout> | null = null
+    const armLeaderWaitTimer_ = (): void => {
+      leaderWaitTimer_ && clearTimeout(leaderWaitTimer_)
+      leaderWaitTimer_ = setTimeout((): void => {
+        if (recording_ && !sawKeydown_) { hintEl_.textContent = interceptedHint_ }
+      }, 1500)
+    }
+    const completeLeaderCapture_ = (token: string): void => {
+      leaderInput_.value = token
+      leaderInput_.dispatchEvent(new Event("input", { bubbles: true }))
+      preClearToken_ = null
+      stopRecording_(`Leader set to ${formatLeaderKey_(token, useSymbols_)} — built-in leader shortcuts now start with it.`)
+    }
+    const onLeaderKeydown_ = (event: KeyboardEventToPrevent): void => {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        cancelRecording_()
+        return
+      }
+      const token = leaderKeyFromEvent_(event)
+      if (token) { sawKeydown_ = true }
+      if (!token) { /* modifier (or dead) key alone: show the partial chord, keep waiting */
+        event.preventDefault()
+        const parts: string[] = []
+        event.ctrlKey && parts.push("Ctrl")
+        event.metaKey && parts.push("⌘")
+        event.altKey && parts.push("Alt")
+        event.shiftKey && parts.push("Shift")
+        hintEl_.textContent = `Waiting… ${parts.join("+")}${parts.length ? "+" : ""}— press the main key (e.g. Ctrl+Space).`
+        armLeaderWaitTimer_()
+        return
+      }
+      event.preventDefault()
+      event.stopPropagation()
+      if (!isValidLeaderKeyOption_(token)) {
+        hintEl_.textContent = `"${token}" can't be a leader (digits, − and Esc aren't allowed) — press another key, or Esc to cancel.`
+        return
+      }
+      completeLeaderCapture_(token)
+    }
+    /* Fallback for OS-swallowed keydowns (e.g. Ctrl+Space taken by macOS input-source
+     * switching): the keyup often still reaches Chrome with modifiers intact, so a
+     * keyup for a key whose keydown never arrived completes the capture instead.
+     * Normal chords stop recording at keydown, so their keyup never reaches this. */
+    const onLeaderKeyup_ = (event: KeyboardEventToPrevent): void => {
+      if (sawKeydown_) { return }
+      const token = leaderKeyFromEvent_(event)
+      if (!token) { return }
+      event.preventDefault()
+      event.stopPropagation()
+      if (!isValidLeaderKeyOption_(token)) {
+        hintEl_.textContent = `"${token}" can't be a leader (digits, − and Esc aren't allowed) — press another key, or Esc to cancel.`
+        return
+      }
+      completeLeaderCapture_(token)
+    }
+    const startRecording_ = (): void => {
+      sawKeydown_ = false
+      recording_ = true
+      recordBtn_.classList.add("recording")
+      recordBtn_.setAttribute("aria-pressed", "true")
+      recordBtn_.textContent = "Type Shortcut"
+      if (clearBtn_) {
+        clearBtn_.hidden = false
+        clearBtn_.textContent = "↺"
+        clearBtn_.title = "Cancel recording"
+        clearBtn_.setAttribute("aria-label", "Cancel recording")
+      }
+      hintEl_.textContent = "Waiting for you to press a shortcut — e.g. Ctrl+Space (Esc cancels)."
+      addEventListener("keydown", onLeaderKeydown_, true)
+      addEventListener("keyup", onLeaderKeyup_, true)
+      addEventListener("blur", onLeaderBlur_)
+    }
+    recordBtn_.addEventListener("click", (): void => {
+      if (recording_) { cancelRecording_(); return }
+      startRecording_()
+    })
+  }
 }
 
 const keyLayout = Option_.all_.keyLayout

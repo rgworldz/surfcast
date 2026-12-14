@@ -71,6 +71,12 @@ check("PixelData.MaxWidthInPixel mirrors .Omnibar width",
     "front/surfcast.css vs typings/surfcast.d.ts");
 check("PixelData.InputBar mirrors #bar height+padding (40+10+10)",
     pixel("InputBar") === 60 && /#bar\{[^}]*height:40px/.test(vomnibarHtml), "front/vomnibar.html");
+check("bookm/omni modes show a subtle current/new-tab hint at the search bar's right side",
+    (() => { const v = read("front/vomnibar.ts");
+      return v.includes("open in current tab") && v.includes("open in new tab")
+        && v.includes("hintEl.hidden") && vomnibarHtml.includes('id="hint"')
+        && /#hint\{[^}]*opacity:\.75[^}]*right:52px/.test(vomnibarHtml); })(),
+    "front/vomnibar.ts footHint_ right-side #hint overlay (b/B/o/O modes, empty query only)");
 
 for (const enumName of ["kBgCmd", "kFgCmd"]) {
   const m = messagesDts.match(new RegExp("declare const enum " + enumName + " \\{([^}]+)\\}"));
@@ -127,6 +133,54 @@ check("key-mappings GUI has no Raw/Expand/Collapse buttons (structured-only)",
     !read("pages/options.html").includes("kmExpandAll")
     && !read("pages/options.html").includes("data-km-mode"),
     "structured rows only; textarea stays hidden source of truth");
+check("key-mappings site rows label the website before the key, args untouched",
+    (() => { const w = read("pages/options_wnd.ts"), h = read("pages/options.html");
+      const kmPane = h.slice(h.indexOf('id="paneKeymappings"'), h.indexOf('id="kmGui"'));
+      return w.includes("siteInfoOf_") && w.includes('"km-site"')
+        && w.includes('"km-favicon"') && w.includes("favicons?domain=")
+        && w.includes("site.appendChild(img)") && w.includes("createTextNode(info.name)")
+        && !w.includes("prettyArgs_") && optionsCss.includes(".km-site {")
+        && optionsCss.includes(".km-favicon {")
+        && !optionsCss.includes("margin-left: -36%")
+        && kmPane.includes('colspan="2"') && !kmPane.includes("Custom key mappings</td>")
+        && !optionsCss.includes(".km-row-child"); })(),
+    "pages/options_wnd.ts logo+site-name label before keys, editor cell spans caption+control columns");
+check("key-mappings render Leader/Other sections (global Add lands in Other; Leader section has its own add button)",
+    (() => { const w = read("pages/options_wnd.ts"), h = read("pages/options.html");
+      return w.includes("leaderIdx_") && w.includes("otherIdx_")
+        && w.includes('renderSection_("Leader mappings", leaderIdx_, [["+ Add leader mapping", "add-leader"]])')
+        && w.includes('renderSection_("Other mappings", otherIdx_, [["+ Add mapping", "add-other"], ["+ Unmap a key", "add-unmap"]], true)')
+        && w.includes('"add-leader"') && w.includes('lastLeaderToken_ || "<space>"')
+        && w.includes("card.appendChild(addBtn_)") && !h.includes('id="kmAdd"')
+        && w.includes("r.keys.startsWith(leaderToken_)")
+        && w.includes('sec.className = "km-section"') && w.includes('card.className = "km-rows"')
+        && h.includes('<div id="kmRows"></div>')
+        && optionsCss.includes(".km-section-head") && optionsCss.includes("#kmRows:empty"); })(),
+    "pages/options_wnd.ts section partition by leader-token prefix; per-section cards in pages/options.css");
+check("key-mappings GUI has structured unmap rows (upstream remap = unmap old + map new)",
+    (() => { const w = read("pages/options_wnd.ts"), h = read("pages/options.html");
+      return w.includes('{ kind: "unmap", keys: parts[1] }')
+        && w.includes("`unmap ${r.keys}`")
+        && w.includes('kind: "unmap", keys: ""')
+        && w.includes('r.kind === "unmap" ? r.keys.trim()')
+        && w.includes('mkChip("unmap", "km-chip")')
+        && w.includes('"add-unmap"') && !h.includes('id="kmAddUnmap"'); })(),
+    "pages/options_wnd.ts plain-unmap parse/serialize/render + in-card add-unmap button");
+check("folder-sync IDB handle store names match in background and Options (surfcast-sync/handles/folder)",
+    (() => { const sy = read("background/sync.ts"), w = read("pages/options_wnd.ts");
+      const names = ['"surfcast-sync"', '"handles"', '"folder"'];
+      return names.every(n => sy.includes(n) && w.includes(n)); })(),
+    "background/sync.ts idbHandle_ + pages/options_wnd.ts idbFolder_ must share DB/store/key literals");
+check("folder-sync UI + kPgReq handler index-aligned (enum/PgReq/handler counts match)",
+    (() => { const w = read("pages/options_wnd.ts"), h = read("pages/options.html")
+      , pm = read("background/page_messages.d.ts"), ph = read("background/page_handlers.ts"), sy = read("background/sync.ts");
+      const handlers = (ph.match(/\*\* kPgReq\./g) || []).length
+      const reqs = (pm.match(/\[kPgReq\.\w+\]:/g) || []).length
+      return handlers === reqs && pm.includes("[kPgReq.folderSync]")
+        && ph.includes("kPgReq.folderSync") && sy.includes("folderSyncNow_")
+        && w.includes("showDirectoryPicker") && w.includes("syncProviderSel")
+        && h.includes('id="syncProviderSel"') && h.includes('id="folderSyncNowBtn"'); })(),
+    "background/page_messages.d.ts + page_handlers.ts folderSync at the same appended index; pages UI picker");
 check("options narrow layout hides nav groups + clears the top bar, km empty state styled",
     /@media \(max-width: 860px\)[\s\S]*?\.nav-group \{\s+display: none/.test(optionsCss)
     && optionsCss.includes("margin-top: 164px")
@@ -146,6 +200,29 @@ check("sidebar nav anchors target pane heads (click lands on the heading, not a 
 check("options.html has no td[rowspan] (init strips them; following rows need own caption cells)",
     !/<td[^>]*\browspan\b/.test(read("pages/options.html")),
     "a following row without its own caption cell lands its control in the caption column");
+check("extend_click hook does not forward blocked unload registrations (Permissions-Policy violation blamed on injected script)",
+    (() => { const s = read("content/extend_click.ts"), s2 = read("content/extend_click_sc.ts");
+      return s.includes('allowsFeature("unload")') && s.includes('type === "unload" && UnloadBlocked')
+        && s2.includes('allowsFeature("unload")') && s2.includes('type === "unload" && UnloadBlocked'); })(),
+    "content/extend_click.ts hooks.addEventListener unload guard");
+check("MV3 Chrome manifest strips chrome:// optional host permissions (invalid scheme errors)",
+    read("gulpfile.js").includes('mv3 && (browser & BrowserType.Chrome)'),
+    "gulpfile.js manifest transform");
+check("leader change auto-rewrites custom mappings below to the new leader",
+    (() => { const w = read("pages/options_wnd.ts"), b = read("background/key_mappings.ts");
+      return w.includes("lastLeaderToken_") && w.includes("isValidLeaderKeyOption_")
+        && b.includes("repairJunkLeaderLines_"); })(),
+    "pages/options_wnd.ts leader-change rewrite of custom mappings below");
+check("leader key is a recorder pill (formatted shortcut, Record Shortcut waiting state, clear segment)",
+    (() => { const h = read("pages/options.html"), d = read("pages/options_defs.ts");
+      return h.includes('id="leaderKeyRecord"') && h.includes('id="leaderKeyHint"')
+        && h.includes('id="leaderKeyClear"') && h.includes('id="leaderKeyField"') && !h.includes('id="leaderKeyType"')
+        && d.includes("macOS may have intercepted")
+        && /id="leaderKey"[^>]*data-model="Text"/.test(h)
+        && d.includes("leaderKeyFromEvent_") && d.includes("formatLeaderKey_")
+        && d.includes('"Type Shortcut"') && d.includes("↺") && d.includes("Waiting for you to press a shortcut")
+        && d.includes("before Chrome saw it") && d.includes("onLeaderKeyup_"); })(),
+    "pages/options.html #leaderKeyField/#leaderKeyRecord/#leaderKeyClear + recorder in pages/options_defs.ts");
 
 console.log(failures ? `\n${failures} contract failure(s)` : "\nall UI contracts satisfied");
 process.exit(failures ? 1 : 0);

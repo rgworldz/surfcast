@@ -381,8 +381,8 @@ saladict@crimx.com`
     localeEncoding: "gbk",
     mouseReachable: true,
     /** mutable */ newTabUrl: "",
-    nextPatterns: "\u4e0b\u4e00\u5c01,\u4e0b\u9875,\u4e0b\u4e00\u9875,\u4e0b\u4e00\u7ae0,\u540e\u4e00\u9875\
-,\u4e0b\u4e00\u5f20,next,more,newer,>,\u203a,\u2192,\xbb,\u226b,>>",
+    nextPatterns: "next,more,newer,\u2192,>,\u203a,\xbb,>>,\u4e0b\u4e00\u9875\
+,\u4e0b\u9875,\u540e\u4e00\u9875,\u4e0b\u4e00\u7ae0,\u4e0b\u4e00\u5f20",
     notifyUpdate: true,
     omniBlockList: "",
     passEsc: GlobalConsts.kCssDefault as const
@@ -393,8 +393,8 @@ saladict@crimx.com`
         + ",.monaco-inputbox>div>textarea[style]" // Monaco find input
         ,
     preferBrowserSearch: true,
-    previousPatterns: "\u4e0a\u4e00\u5c01,\u4e0a\u9875,\u4e0a\u4e00\u9875,\u4e0a\u4e00\u7ae0,\u524d\u4e00\u9875\
-,\u4e0a\u4e00\u5f20,prev,previous,back,older,<,\u2039,\u2190,\xab,\u226a,<<",
+    previousPatterns: "previous,prev,back,older,\u2190,<,\u2039,\xab,<<,\u4e0a\u4e00\u9875\
+,\u4e0a\u9875,\u524d\u4e00\u9875,\u4e0a\u4e00\u7ae0,\u4e0a\u4e00\u5f20",
     regexFindMode: false,
     scrollStepSize: 100,
     searchUrl: UseZhLang_ ? "https://www.baidu.com/s?ie=utf-8&wd=%s \u767e\u5ea6"
@@ -516,7 +516,7 @@ js\\:|Js: javascript:\\ $S; JavaScript`,
       styles: "mono-url",
       exitOnClick: true
     },
-    vimSync: null,
+    syncProvider: "",
     vomnibarPage: "front/vomnibar.html",
     waitForEnter: true
 }

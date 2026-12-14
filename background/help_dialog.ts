@@ -179,6 +179,13 @@ const renderGroup = (group: string, commandToKeys: Map<string, [string, Commands
         }
       }
       if (keys && keys.length > 0) {
+        /* Long binding lists truncate at 42 chars below; registry order puts
+           custom sequences first and builtin defaults last (e.g. activateTabs:
+           ten <leader>v<site> customs hide `T`/`<leader>t` in "+ N …").
+           Show shortest first when the list would overflow. */
+        if (keys.reduce((n, item) => n + item[0].length + 2, -2) > 42) {
+          keys = [...keys].sort((a, b) => a[0].length - b[0].length);
+        }
         bindings = '\n\t\t<span class="HelpKey">';
         for (let i = 0; i < keys.length; i++) {
           if (keyLen > 42 && i < keys.length - 1) {

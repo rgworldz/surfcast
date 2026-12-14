@@ -79,6 +79,7 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.30);
 box-sizing:border-box;caret-color:var(--vc-accent);color:var(--vc-ink);contain:strict;font-size:20px;font-weight:450;height:40px;outline:none;padding:0 34px 0 38px;width:100%;}
 #input:focus{border-color:var(--vc-accent-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 0 0 2px var(--vc-accent-soft);}
 #input::placeholder{color:var(--vc-muted);font-weight:400;}
+#hint{color:var(--vc-muted);font-size:13px;font-weight:500;opacity:.75;pointer-events:none;position:absolute;right:52px;top:50%;transform:translateY(-50%);user-select:none;-webkit-user-select:none;white-space:nowrap;}
 #list{border-radius:0 0 19px 19px;contain:content;padding:2px 8px 0;scrollbar-color:rgba(120,120,130,.45) transparent;scrollbar-width:thin;}
 #list::-webkit-scrollbar{width:8px;}
 #list::-webkit-scrollbar-thumb{background:rgba(120,120,130,.38);border-radius:99px;}
@@ -479,6 +480,7 @@ body::after{content:"";}body{box-shadow:none;}
 <div id="bar">
 	<input type="text" id="input" spellcheck="false" autocomplete="off" autocapitalize="off"
 			inputmode="search" enterkeyhint="Go" />
+	<div id="hint" hidden></div>
 	<div id="toolbar">
 		<span role="button" class="button" id="close" title="Close"><svg class="btn_svg" viewBox="0 0 20 20">
 			<path d="M6 6l8 8zM6 14L14 6"></path></svg></span>

@@ -1,7 +1,7 @@
 import {
   contentPayload_, evalSurfcastUrl_, keyFSM_, keyToCommandMap_, mappedKeyRegistry_, newTabUrls_, restoreSettings_,
   CONST_, settingsCache_, shownHash_, substitute_, framesForTab_, curTabId_, extAllowList_, OnChrome, reqH_, OnEdge,
-  storageCache_, os_, framesForOmni_, updateHooks_, Origin2_, CurCVer_, omniConfVer_
+  storageCache_, os_, framesForOmni_, Origin2_, CurCVer_, omniConfVer_
 } from "./store"
 import { deferPromise_, isIPHost_, protocolRe_, safeObj_, safeParseURL_ } from "./utils"
 import {
@@ -18,6 +18,7 @@ import { runNextOnTabLoaded } from "./run_commands"
 import { checkHarmfulUrl_, focusOrLaunch_ } from "./open_urls"
 import { focusFrame, initHelp } from "./frame_commands"
 import { kPgReq, PgReq, Req2 } from "./page_messages"
+import { folderDisconnect_, folderResolveChoice_, folderStatus_, folderSyncNow_ } from "./sync"
 
 import PagePort = Frames.PagePort
 type OrPromise<T> = T | Promise<T>
@@ -290,7 +291,7 @@ const pageRequestHandlers_: {
     omniPort && omniPort.postMessage({ N: kBgReq.omni_updateOptions, d: { [key]: val }, v: omniConfVer_ })
   },
   /** kPgReq.saveToSyncAtOnce: */ (): void => {
-    settingsCache_.vimSync && updateHooks_.vimSync!(true, "vimSync")
+    settingsCache_.syncProvider === "folder" && void folderSyncNow_()
   },
   /** kPgReq.showInit: */ (): PgReq[kPgReq.showInit][1] => {
     return { os: os_ }
@@ -305,6 +306,16 @@ const pageRequestHandlers_: {
     }), OnEdge ? false : new Promise<boolean>((resolve): void => {
       browser_.extension.isAllowedFileSchemeAccess((allowed): void => { resolve(allowed) })
     })])
+  },
+  /** kPgReq.folderSync: */ async (req): Promise<PgReq[kPgReq.folderSync][1]> => {
+    if (req.action === "syncNow") {
+      await folderSyncNow_()
+    } else if (req.action === "resolve") {
+      await folderResolveChoice_(req.useRemote)
+    } else if (req.action === "disconnect") {
+      await folderDisconnect_()
+    }
+    return folderStatus_() as Promise<PgReq[kPgReq.folderSync][1]>
   }
 ]
 

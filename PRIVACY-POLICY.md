@@ -1,12 +1,12 @@
 How Surfcast Respects Your Privacy
 ==================================
 
-Surfcast supports both export and cloud-based synchronization of your settings (including key mappings and search
+Surfcast supports both export and folder-based synchronization of your settings (including key mappings and search
 engines). None of your browsing behavior is included.
 
-By default, Surfcast only downloads synced settings during the first installation, and if no synced settings are found,
-it will never sync with your browser account. However, if you do wish to enable this behavior, you may enable the
-advanced `Synchronize settings with your current account for this browser` setting.
+Sync is off by default. If you enable Sync folder in Advanced Options, Surfcast keeps a `surfcast-settings.json`
+file current inside a folder you pick (e.g. an iCloud Drive, Google Drive for Desktop, or Dropbox folder); that
+folder's own client performs the transfer. Surfcast never syncs settings through your browser account.
 
 All information handled by Surfcast, including history, bookmarks, page titles and URLs, will only be used locally.
 
@@ -30,9 +30,7 @@ Surfcast requires these permissions:
   on selected websites.
 * **`notifications`**: to show a notification whenever Surfcast is upgraded.
 * **`sessions`**: to allow you to restore closed tabs. This functionality requires Chrome 37+ or Firefox.
-* **`storage`**: its syncing functionality is **not in use** by default. However, if you enable "`Sync settings with
-  your current account for this browser`", Surfcast will require **`storage.sync`**, to sync your settings items with
-  the browser account servers.
+* **`storage`**: used for local settings storage (`storage.local`) only; the `storage.sync` area is not used.
 * **`tabGroups`**: to follow and keep current tab groups during `moveTab*` commands and so on
 * **`cookies`**: (on Firefox only) to follow tab containers during moving tabs and opening URLs
 * **`downloads`**: to let your browser directly download some links

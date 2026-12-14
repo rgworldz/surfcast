@@ -29,6 +29,8 @@ Surfcast requires these permissions:
 * **`contentSettings`**: to toggle your browser's content settings. For example, turn on/off images, or JavaScript,
   on selected websites.
 * **`notifications`**: to show a notification whenever Surfcast is upgraded.
+* **`offscreen`**: (Chrome MV3) to run clipboard copy/paste tasks in an offscreen document, which the background
+  service worker cannot do directly.
 * **`sessions`**: to allow you to restore closed tabs. This functionality requires Chrome 37+ or Firefox.
 * **`storage`**: used for local settings storage (`storage.local`) only; the `storage.sync` area is not used.
 * **`tabGroups`**: to follow and keep current tab groups during `moveTab*` commands and so on

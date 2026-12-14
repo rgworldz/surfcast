@@ -566,13 +566,13 @@ key: https://c.com/$s/space=\s\ space_end
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
               <input id="autoDarkMode" type="checkbox" tabindex="-1" aria-hidden="true"
-                  data-model="Boolean" data-map="[0,1,2]" data-permission="C76,(prefers-color-scheme)" />
+                  data-model="Boolean" data-map="[0,2]" data-permission="C76,(prefers-color-scheme)" />
               <span data-i="59" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
                 >Auto switch between light and dark mode</span>
             </label>
           </td>
           <td class="help"><div class="help-inner line-help" data-i="60">
-            Make UI follow your system's dark mode. If partially selected, UI will always be dark.
+            Make the UI follow your system's light or dark mode.
           </div></td>
         </tr>
         <tr data-pane="behavior">
@@ -580,13 +580,13 @@ key: https://c.com/$s/space=\s\ space_end
           <td>
             <label class="booleanOption" tabindex="-1" aria-hidden="true">
               <input id="autoReduceMotion" type="checkbox" tabindex="-1" aria-hidden="true"
-                  data-model="Boolean" data-map="[0,1,2]" data-permission="C74,(prefers-reduced-motion)" />
+                  data-model="Boolean" data-map="[0,2]" data-permission="C74,(prefers-reduced-motion)" />
               <span data-i="61" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
                 >Auto reduce UI motions following your system settings</span>
             </label>
           </td>
           <td class="help"><div class="help-inner" data-i="62">
-            Affect some animation of HUD and Launcher. If partially selected, it will always reduce motion.
+            Affect some animations of the HUD and the Launcher.
           </div></td>
         </tr>
         <tr data-pane="behavior">
@@ -884,6 +884,13 @@ so only the default inner version will be used on them"
             <div class="about-row"><span>Browser</span><span class="about-browser"></span></div>
             <div class="about-row"><span>Documentation</span><a href="https://github.com/rgworldz/surfcast" target="_blank" rel="noopener">GitHub</a></div>
             <div class="about-row"><span>Shortcuts</span><a href="#keyMappings">Key mappings</a></div>
+            <div class="about-row about-row-donate"><span>Support me</span>
+              <span class="about-donate"><span class="about-donate-net">Solana</span
+                ><button type="button" class="about-donate-addr" id="solanaAddress"
+                  title="Click to copy the address"
+                  >6YuwBp9eyFKK79nDTSvGv9CTNeX8EGksKCsycjmjoZUu</button
+                ><span class="about-donate-done" aria-live="polite"></span></span>
+            </div>
           </div>
           <p class="about-credit">Inspired by Vim keybindings — open source, runs entirely locally with no server or analytics.</p>
         </div>

@@ -201,8 +201,10 @@ const themeVarSets_: { [token: string]: string[] } = {
   "theme-dracula": ["#f1fa8c", "rgba(241,250,140,.55)", "rgba(255,121,198,.96)", "rgba(255,85,150,.96)", "#282a36", "#f1fa8c", "rgba(40,42,54,.88)", "rgba(33,34,44,.90)", "rgba(40,42,54,.92)", "rgba(28,29,38,.92)", "#f8f8f2", "rgba(248,248,242,.32)", "rgba(255,121,198,.16)", "rgba(255,121,198,.75)", "rgba(255,121,198,.36)", "#ff79c6", "rgba(33,34,44,.90)", "#f8f8f2", "rgba(248,248,242,.18)", "rgba(33,34,44,.87)", "rgba(28,29,38,.90)", "#ff79c6", "#ffb86c", "#f8f8f2", "rgba(248,248,242,.55)"],
 }
 const themeVarNames_ = ["--sc-match", "--sc-match-soft", "--sc-active-a", "--sc-active-b", "--sc-active-ink", "--sc-active-match", "--sc-hint-bg1", "--sc-hint-bg2", "--sc-hint-bg1d", "--sc-hint-bg2d", "--sc-hint-ink", "--sc-hint-border", "--sc-ih-bg", "--sc-ih-border", "--sc-ihs-bg", "--sc-ihs-border", "--sc-panel-bg", "--sc-panel-ink", "--sc-panel-border", "--sc-hud-bg", "--sc-hud-bg-d", "--sc-wk-title", "--sc-wk-key", "--sc-wk-label", "--sc-wk-foot"]
-/** Only indices 15 (ihsBorder) and 19 (hudBg) are read. */
-const defaultThemeVals_: string[] = ["#ffb020", "", "", "", "", "", "", "", "", "", "#fff", "", "", "", "", "#a5a0ff", "", "", "", "rgba(28,28,34,.80)"]
+/** The built-in Default palette has no theme token, so it mirrors the base
+ * fallbacks in `front/surfcast.css` and follows the effective light/dark mode. */
+const defaultDarkVals_: string[] = ["#ffb020", "rgba(255,176,32,.55)", "rgba(255,217,100,.96)", "rgba(255,157,0,.96)", "#241600", "#7a3c00", "rgba(46,46,58,.86)", "rgba(24,24,31,.88)", "rgba(56,56,68,.90)", "rgba(28,28,36,.92)", "#fff", "rgba(255,255,255,.38)", "rgba(94,92,230,.16)", "rgba(165,160,255,.75)", "rgba(94,92,230,.38)", "#a5a0ff", "rgba(28,28,34,.68)", "#f5f5f7", "rgba(255,255,255,.26)", "rgba(28,28,34,.80)", "rgba(22,22,28,.86)", "#ffb020", "#ffd964", "#e8e8ee", "rgba(235,235,245,.55)"]
+const defaultLightVals_: string[] = ["#b06f0a", "rgba(223,142,29,.50)", "rgba(255,217,100,.96)", "rgba(255,157,0,.96)", "#241600", "#7a3c00", "rgba(239,241,245,.90)", "rgba(230,233,239,.92)", "rgba(239,241,245,.94)", "rgba(230,233,239,.94)", "#1c1c22", "rgba(30,30,50,.28)", "rgba(94,92,230,.12)", "rgba(94,92,230,.60)", "rgba(94,92,230,.30)", "#5e5ce6", "rgba(239,241,245,.90)", "#1c1c22", "rgba(30,30,50,.20)", "rgba(239,241,245,.88)", "rgba(230,233,239,.90)", "#a86e00", "#b06f0a", "#2f3138", "rgba(47,49,56,.60)"]
 const parseColor_ = (s: string): [number, number, number] => {
   const hex = (<RegExpI> /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i).exec(s || "")
   if (hex) { return [+("0x" + hex[1]), +("0x" + hex[2]), +("0x" + hex[3])] }
@@ -224,26 +226,48 @@ const hslToRgb_ = (h: number, s: number, l: number): [number, number, number] =>
   return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)]
 }
 const rgbaOf_ = (rgb: [number, number, number], a: number): string => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`
+/** Theme token selected in Launcher settings, or "" for the built-in Default. */
+const selectedThemeToken_ = (): string =>
+  ((settingsCache_.vomnibarOptions && settingsCache_.vomnibarOptions.styles || "") + "")
+      .split(/\s+/).find(t => !!themeVarSets_[t]) || ""
+const isLightVals_ = (vals: string[]): boolean => {
+  const bg = parseColor_(vals[19])
+  return (bg[0] * 299 + bg[1] * 587 + bg[2] * 114) / 255000 > .6
+}
+/** null when no theme token is selected (then the browser/autoDarkMode decides). */
+const themeLight_ = (): boolean | null => {
+  const token = selectedThemeToken_()
+  return token ? isLightVals_(themeVarSets_[token]) : null
+}
+/** The one light/dark answer used by every in-page surface (D class, HUD,
+ * which-key, find and the generic palette defaults). A selected theme wins over
+ * auto dark mode, matching Options → Launcher ("overridden by a theme token"). */
+const effectiveDark_ = (): boolean => {
+  const light = themeLight_()
+  if (light !== null) { return !light }
+  const matched = MediaWatcher_.get_(MediaNS.kName.PrefersColorScheme)
+  return matched == null ? settingsCache_.autoDarkMode === 1 : matched
+}
 /** The single HUD mode tint, derived from the active theme's main accent
  * (`ihsBorder`): insert and every visual sub-mode share it — intentionally not
- * differentiated. Background is mixed toward the theme HUD background; ink/border
- * lightness flips for light themes. */
+ * differentiated. Dark themes mix the accent into the HUD background; light themes
+ * keep it a pale tint (a saturated fill would read as a dark-mode chip on paper).
+ * Ink/border lightness flips for light themes. */
 const modeVarsFor_ = (vals: string[]): string => {
   const hud = parseColor_(vals[19])
-  const light = (hud[0] * 299 + hud[1] * 587 + hud[2] * 114) / 255000 > .6
+  const light = isLightVals_(vals)
   const [hue, s0] = rgbToHsl_(...parseColor_(vals[15]))
   const sat = Math.min(Math.max(s0, .5), .85)
-  const c = hslToRgb_(hue, sat, light ? .62 : .3), t = light ? .45 : .35
+  const c = hslToRgb_(hue, sat, light ? .55 : .3), t = light ? .14 : .35
   const bg: [number, number, number] = [0, 1, 2].map(i => Math.round(c[i] * t + hud[i] * (1 - t))) as never
-  return `--sc-mode-bg:${rgbaOf_(bg, .9)};--sc-mode-border:${rgbaOf_(hslToRgb_(hue, sat, light ? .45 : .68), .85)};--sc-mode-ink:${rgbaOf_(hslToRgb_(hue, Math.min(sat, .7), light ? .3 : .86), 1)}`
+  return `--sc-mode-bg:${rgbaOf_(bg, light ? .92 : .9)};--sc-mode-border:${rgbaOf_(hslToRgb_(hue, sat, light ? .5 : .68), light ? .55 : .85)};--sc-mode-ink:${rgbaOf_(hslToRgb_(hue, Math.min(sat, light ? .6 : .7), light ? .3 : .86), 1)}`
 }
 const themeVarsBlock_ = (): string => {
-  const styles = (settingsCache_.vomnibarOptions && settingsCache_.vomnibarOptions.styles || "") + ""
-  const token = styles.split(/\s+/).find(t => !!themeVarSets_[t]) || ""
-  const vals = token ? themeVarSets_[token] : defaultThemeVals_, mode = modeVarsFor_(vals)
-  return token
-      ? "\n:host{" + themeVarNames_.map((name, i) => name + ":" + vals[i]).join(";") + ";" + mode + "}"
-      : "\n:host{" + mode + "}"
+  const token = selectedThemeToken_()
+  const vals = token ? themeVarSets_[token]
+      : effectiveDark_() ? defaultDarkVals_ : defaultLightVals_
+  return "\n:host{" + themeVarNames_.map((name, i) => name + ":" + vals[i]).join(";")
+      + ";" + modeVarsFor_(vals) + "}"
 }
 
 export const mergeCSS = (css2Str: string, action: MergeAction
@@ -427,6 +451,9 @@ export const MediaWatcher_ = {
 export const setMediaState_ = (key: MediaNS.kName, matched: boolean
     , broadcast: 0 | 1 | 2 | 9, omni_port?: Port): void => {
   const payloadKey = key ? "d" : "m"
+  const themeLight = key ? themeLight_() : null
+  if (themeLight !== null) { matched = !themeLight }
+  const oldPayloadVal = contentPayload_[payloadKey]
   const newPayloadVal = updatePayload_(payloadKey, matched)
   let styles: string = omniPayload_.t
   {
@@ -434,6 +461,11 @@ export const setMediaState_ = (key: MediaNS.kName, matched: boolean
     const extSt = styles && ` ${styles} `, exists = extSt.includes(toggled)
     styles = matched ? exists ? styles : styles + toggled : extSt.replace(toggled, " ")
     styles = styles.trim().replace(spacesRe_, " ")
+  }
+  /* The Default palette follows the effective mode; a theme token's palette is
+     fixed, so only the Default one needs a CSS rebuild when the mode flips. */
+  if (key && themeLight === null && oldPayloadVal !== newPayloadVal && broadcast !== 9) {
+    reloadCSS_(MergeAction.rebuildAndBroadcast)
   }
   if (broadcast === 9) {
     for (const content_port of getFrames_(omni_port!)?.ports_ || []) {
@@ -484,7 +516,7 @@ void ready_.then((): void => {
         : (!OnChrome || CurCVer_ > BrowserVer.MinUsableCSS$All - 1)
           && (!OnEdge || "all" in ((globalThis as MaybeWithWindow).document!.body as HTMLElement).style)
         ? "a" : "")
-      + ";c13" // c13: which-key smaller type/spacing; c12 WK two-column layout
+      + ";c15" // c15: HUD ink + WK key chip follow the palette (light mode was white-on-white); c14: Default palette follows light/dark + softer light mode tint; c13: which-key smaller type/spacing; c12 WK two-column layout
   set_innerCSS_(storageCache_.get("innerCSS") || "")
   if (innerCSS_ && !innerCSS_.startsWith(StyleCacheId_)) {
     storageCache_.set("vomnibarPage_f", "")
@@ -498,6 +530,10 @@ void ready_.then((): void => {
       ((options: SettingsNS.BackendSettings["vomnibarOptions"] | null) => void) | undefined
   updateHooks_.vomnibarOptions = (options: SettingsNS.BackendSettings["vomnibarOptions"] | null): void => {
     prevVomnibarHook_ && prevVomnibarHook_(options)
+    /* contentPayload_.d is the dark-mode class shared by every in-page surface;
+       a theme change may flip it (a light theme forces light), so resync it and
+       let setMediaState_ rebuild the Default palette / broadcast as needed. */
+    MediaWatcher_.update_(MediaNS.kName.PrefersColorScheme, 0)
     reloadCSS_(MergeAction.rebuildAndBroadcast)
   }
   if (!Build.MV3 && OnFirefox && Build.MinFFVer < FirefoxBrowserVer.MinMediaQueryListenersWorkInBg) {

@@ -400,7 +400,11 @@ override populateElement_ (rules: ExclusionsNS.StoredRule[]): void {
     (this.$list_ as HTMLElement).innerText = "";
   }
   this.list_ = [];
-  if (rules.length <= 0) { /* empty */ }
+  if (rules.length <= 0) {
+    /* keep one blank editable row by default: the pane opens ready for input,
+       and the empty-state hint hides itself while a `.exclusionRule` exists */
+    this.appendRuleTo_(this.$list_, { passKeys: "", pattern: "" })
+  }
   else if (rules.length === 1) {
     this.appendRuleTo_(this.$list_, rules[0]);
   } else {
@@ -408,7 +412,7 @@ override populateElement_ (rules: ExclusionsNS.StoredRule[]): void {
     rules.forEach(this.appendRuleTo_.bind(this, frag));
     this.$list_.appendChild(frag);
   }
-  return this.onRowChange_(rules.length);
+  return this.onRowChange_(rules.length || 1);
 }
 checkNodeVisible_ (_vnode: ExclusionBaseVirtualNode): boolean { return true }
 appendRuleTo_ (this: ExclusionRulesOption_

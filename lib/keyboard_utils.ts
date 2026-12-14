@@ -23,6 +23,8 @@ const handler_stack: Array<HandlerNS.Handler | kHandler> = []
 let getMappedKey: (this: void, event: HandlerNS.Event, mode: kModeId) => string
 
 export { keyNames_, getMappedKey, handler_stack, DEL, BSP, SP as SPC }
+/** A bare modifier keydown (Shift, Control, Alt, Meta, AltGraph): never a command. */
+export const isModifierKey_ = (event: Pick<KeyboardEvent, "key">): boolean => !!_modifierKeys[event.key!]
 export function set_getMappedKey (_newGetMappedKey: typeof getMappedKey): void { getMappedKey = _newGetMappedKey }
 export function set_keyIdCorrectionOffset_old_cr_ (_newKeyIdCorrectionOffset: 185 | 300 | null): void {
   keyIdCorrectionOffset_old_cr_ = _newKeyIdCorrectionOffset

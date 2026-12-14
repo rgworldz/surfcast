@@ -8,6 +8,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf dist .build
 npm run rebuild
+# Incremental gulp copy skips "unchanged" outputs, so a truncated file from an
+# interrupted build persists forever; pages/define.js is legitimately empty
+# (dead-code elimination). Fail before replacing a known-good dist-chrome/.
+bad=$(find dist -type f -size 0 ! -path 'dist/pages/define.js' | head -20)
+if [ -n "$bad" ]; then
+  echo "empty build artifacts (truncated build?):" >&2
+  echo "$bad" >&2
+  exit 1
+fi
 rm -rf dist-chrome
 cp -R dist dist-chrome
 rm -rf dist-chrome/.build dist-chrome/MODERN_UI.md dist-chrome/.snapshot.sh

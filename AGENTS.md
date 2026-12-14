@@ -9,7 +9,10 @@ Never add dated session-summary or archive files to git — git log + issues are
 - Typecheck: `npm run tsc` · Debug build: `npm run debug` → `dist/`
 - Production: `npm run rebuild`; coexisting copy: `scripts/make-dist-chrome.sh`
 - Gates (CI `.github/workflows/check.yml`): `node scripts/check-ui-contracts.js`,
-  `node scripts/check-docs.js`, `npm run tsc`
+  `node scripts/check-docs.js`, `node tests/unit/leader-key-recorder.js`, `npm run tsc`
+- Production build is the real gate: `npm run rebuild` (gulp + custom mangler) rejects
+  TS the debug `npm run tsc` accepts, e.g. `let`/`const` inside loops captured by a
+  closure. Never pipe a build into `| tail` — it hides the exit code.
 - After rebuilding: Reload the extension card, then hard-refresh open tabs
   (tabs keep the old content script otherwise).
 

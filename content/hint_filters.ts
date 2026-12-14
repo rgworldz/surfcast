@@ -490,14 +490,14 @@ export const matchHintsByKey = (keyStatus: KeyStatus
     let lower = Lower(keybody)
     keybody = useFilter_ ? keybody : lower.toUpperCase() as kChar;
     useFilter_ && resetMode();
-    if (hintChars.includes(keybody)
-        && !(useFilter_ && key === "a-" + keybody && keybody < kChar.minNotNum && keybody > kChar.maxNotNum)) {
+    if (!useFilter_ && hintChars.includes(keybody)) {
       sequence += keybody;
-      doesDetectMatchSingle = useFilter_ || sequence.length < maxPrefixLen_ ? 1 : 2;
+      doesDetectMatchSingle = sequence.length < maxPrefixLen_ ? 1 : 2;
     } else if (useFilter_) {
-      if (keybody !== lower && hintChars !== Lower(hintChars) // ignore {Lo} in chars_
-          /** this line requires lower.length must be 1 or 0 */
-          || (nonMatchedRe_ || (nonMatchedRe_ = createRegExp(kTip.notMatchedHintText, "g") as RegExpG & RegExpOne)
+      /* in filter mode every printable character is filter text (case-insensitive):
+         an uppercase letter used to start a hint-label sequence, and a sequence
+         matching nothing closed the hint box. Labels are still reachable via Tab. */
+      if ((nonMatchedRe_ || (nonMatchedRe_ = createRegExp(kTip.notMatchedHintText, "g") as RegExpG & RegExpOne)
               ).test(lower)) {
         return 2;
       } else {

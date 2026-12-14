@@ -455,6 +455,23 @@ el0.textContent = (OnEdge ? "MS Edge (EdgeHTML)"
   for (const el of $$(".about-browser")) { el.textContent = el0.textContent }
 }, $("#browserName"));
 
+nextTick_((btn): void => {
+  const done = btn.nextElementSibling as HTMLElement | null
+  const addr = btn.textContent!.trim()
+  let timer: ReturnType<typeof setTimeout> | null = null
+  btn.addEventListener("click", (): void => {
+    const clipboard = navigator.clipboard
+    if (!clipboard || !clipboard.writeText) { return }
+    void clipboard.writeText(addr).then((): void => {
+      if (done) { done.textContent = "Copied" }
+      timer != null && clearTimeout(timer)
+      timer = setTimeout((): void => { if (done) { done.textContent = "" } }, 1400)
+    }, (): void => {
+      if (done) { done.textContent = "Copy failed" }
+    })
+  })
+}, $<HTMLButtonElement>("#solanaAddress"));
+
 document.addEventListener("keydown", (event): void => {
   if ((Build.OS === kBOS.MAC as number || Build.OS & kBOS.MAC && !PageOs_) && event.metaKey) {
     onKeyUp(event)

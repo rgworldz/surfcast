@@ -465,9 +465,22 @@ TextOption_.prototype.atomicUpdate_ = NumberOption_.prototype.atomicUpdate_ = fu
     this.locked_ = true
     newFocused = document.activeElement !== input
     newFocused && input.focus()
+    if (document.activeElement !== input) {
+      /* a hidden element (the JSON textarea behind the Launcher GUI) cannot take
+         focus, and execCommand would edit whatever is focused instead - often the
+         settings search box, which then shows the JSON text */
+      input.value = value
+      this.locked_ = false
+      return
+    }
     document.execCommand("undo")
   }
   this.locked_ = locked
+  if (document.activeElement !== input) {
+    input.value = value
+    this.locked_ = false
+    return
+  }
   if (selection == null) {
     input.select()
     document.execCommand("insertText", false, value)
@@ -723,7 +736,9 @@ filterLinkHintsOption_.onSave_ = function (): void {
     const enableFilterLinkHints = filterLinkHintsOption_.readValueFromElement_() // also used during change events
     linkHintNumbersOption_.element_.style.display = enableFilterLinkHints ? "" : "none"
     linkHintCharactersOption_.element_.style.display = enableFilterLinkHints ? "none" : ""
-    BooleanOption_.ToggleDisabled_(Option_.all_.waitForEnter.element_, !enableFilterLinkHints)
+    /* waitForEnter stays toggleable even when filtering is off: disabling it
+       made the switch look broken (it silently ignored clicks). It only has an
+       effect while filtering hints, which its help text explains. */
     void linkHintCharactersOption_.onSave_()
     void linkHintNumbersOption_.onSave_()
   })

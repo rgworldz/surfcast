@@ -69,6 +69,10 @@ const container = <true> !OnEdge && placeholder.parentElement
 const navPermissionTip = (Build.MV3 as BOOL) && OnChrome ? $<SafeHTMLElement>("#navPermissionTip") : null
 const gotoCrSC = (Build.MV3 as BOOL) && OnChrome ? $<HTMLAnchorElement>("#gotoCrSC") : null
 const shownItems: PermissionItem[] = []
+/** Set once navigator.clipboard.readText() has actually succeeded: Chrome's
+ * permissions.query() keeps reporting "prompt" for clipboard-read on extension
+ * pages, so the switch would flip back off right after a successful grant. */
+let clipboardReadVerified = false
 export const manifest_ = browser_.runtime.getManifest() as Readonly<chrome.runtime.Manifest>
 let optional_permissions = (!OnEdge && manifest_.optional_permissions || []) as readonly kBrowserPermission[]
 const navNames: kNavPermissionName[] = (Build.MV3 as BOOL) && OnChrome ? [ "clipboard-read" ] : []
@@ -118,6 +122,7 @@ export class OptionalPermissionsOption_ extends Option_<"nextPatterns"> {
         else if (wanted === 2) {
           new_nav_permissions.push(i.name_)
         } else {
+          i.name_ === "clipboard-read" && (clipboardReadVerified = false)
           gotoCrContentSettings = true
         }
       } else if (wanted) {
@@ -176,7 +181,8 @@ export class OptionalPermissionsOption_ extends Option_<"nextPatterns"> {
     if (new_nav_permissions.includes("clipboard-read")) {
         const clipboard = navigator.clipboard!
         waiting++
-        clipboard.readText!().catch((): void => {}).then(tryRefreshing)
+        clipboard.readText!().then((): void => { clipboardReadVerified = true }, (): void => {})
+            .then(tryRefreshing)
     }
     tryRefreshing()
     return Promise.resolve(wanted_value)
@@ -234,6 +240,10 @@ const initOptionalPermissions = (): void => {
 
 const doPermissionsContain_ = (item: PermissionItem): Promise<void> => {
   const {type_: type, name_: name} = item
+  if (type === 2 && name === "clipboard-read" && clipboardReadVerified) {
+    item.previous_ = 2
+    return Promise.resolve()
+  }
   return (type === 2 ? !Build.MV3 ? Promise.resolve([1, void 0] as const) : navPermissions_.query({ name })
         .then(res => [res.state === "prompt" ? 1 : res.state === "granted" ? 2 : 0, void 0] as const,
                 err => [void 0, err as unknown] as const)

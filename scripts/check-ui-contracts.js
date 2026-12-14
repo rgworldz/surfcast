@@ -92,6 +92,58 @@ const epoch = (uiCss.match(/";c(\d+)"/) || [])[1];
 check("StyleCacheId_ epoch >= c5 (no regression to a stale-cache era)",
     epoch !== undefined && +epoch >= 5, "found ;c" + epoch);
 
+// Light/dark theming: a theme's in-page palette (index 19 = hudBg) and its
+// Vomnibar color-scheme must agree, or the D class and the palette disagree.
+// The Default palette has no theme token, so it ships both variants.
+const colorVals = (s) => (s.match(/#[\da-f]{3,8}\b|rgba?\([^)]*\)/gi) || []);
+const luminance = (color) => {
+  const hex = /^#([\da-f]{3,8})$/i.exec(color || "");
+  const rgb = /rgba?\((\d+),(\d+),(\d+)/.exec(color || "");
+  let r, g, b;
+  if (hex) {
+    let h = hex[1];
+    h.length <= 4 && (h = h.split("").map(c => c + c).join(""));
+    r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16);
+  } else if (rgb) {
+    r = +rgb[1]; g = +rgb[2]; b = +rgb[3];
+  } else {
+    return null;
+  }
+  return (r * 299 + g * 587 + b * 114) / 255000;
+};
+const themeSetAt = uiCss.indexOf("const themeVarSets_");
+const themeSetBlock = themeSetAt >= 0 ? uiCss.slice(themeSetAt, uiCss.indexOf("const themeVarNames_", themeSetAt)) : "";
+const themePalettes = {};
+for (const m of themeSetBlock.matchAll(/"([^"]+)":\s*\[([^\]]*)\]/g)) {
+  themePalettes[m[1]] = colorVals(m[2]);
+}
+const vomnibarSchemes = {};
+for (const m of vomnibarHtml.matchAll(/<style id="(theme-[a-z-]+)">([\s\S]*?)<\/style>/g)) {
+  const scheme = (m[2].match(/color-scheme:(dark|light)/) || [])[1];
+  scheme && (vomnibarSchemes[m[1]] = scheme);
+}
+const themeMismatches = Object.keys(themePalettes).filter((t) => {
+  const lum = luminance(themePalettes[t][19]);
+  return lum === null || !vomnibarSchemes[t] || (vomnibarSchemes[t] === "light") !== (lum > .6);
+});
+check("in-page theme lightness matches the Vomnibar color-scheme (light theme => light D class)",
+    Object.keys(themePalettes).length >= 10 && themeMismatches.length === 0,
+    "mismatched: " + themeMismatches.join(", ") + " (ui_css.ts hudBg vs front/vomnibar.html color-scheme)");
+const defaultVals = (name) => {
+  const at = uiCss.indexOf("const " + name);
+  const line = at >= 0 ? uiCss.slice(at, uiCss.indexOf("\n", at)) : "";
+  return colorVals(line);
+};
+const lightVals = defaultVals("defaultLightVals_"), darkVals = defaultVals("defaultDarkVals_");
+check("Default palette ships both light and dark variants (25 tokens, contrasting hudBg)",
+    lightVals.length === 25 && darkVals.length === 25
+    && (luminance(lightVals[19]) || 0) > .6 && (luminance(darkVals[19]) || 1) <= .6,
+    `light: ${lightVals.length} tokens, dark: ${darkVals.length} tokens`);
+check("Default palette and D class follow the effective (theme or auto) mode",
+    uiCss.includes("effectiveDark_() ? defaultDarkVals_ : defaultLightVals_")
+    && /setMediaState_[\s\S]*?themeLight_\(\)[\s\S]*?reloadCSS_\(MergeAction\.rebuildAndBroadcast\)/.test(uiCss),
+    "background/ui_css.ts themeVarsBlock_ + setMediaState_");
+
 const optionsCss = read("pages/options.css");
 check("options textareas cannot be drag-resized (resize:none on textarea)",
     /textarea\s*\{[^}]*resize:\s*none/.test(optionsCss), "pages/options.css textarea rule");

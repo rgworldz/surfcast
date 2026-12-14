@@ -4,7 +4,7 @@ import {
 } from "../lib/utils"
 import {
   set_getMappedKey, char_, getMappedKey, isEscape_, getKeyStat_, prevent_, handler_stack, keybody_, SPC, hasShift_ff,
-  replaceOrSuppressMost_, removeHandler_, isRepeated_, consumeKey_mac, MODIFIER
+  replaceOrSuppressMost_, removeHandler_, isRepeated_, consumeKey_mac, MODIFIER, isModifierKey_
 } from "../lib/keyboard_utils"
 import {
   deepActiveEl_unsafe_, getSelection_, ElementProto_not_ff, getElDesc_, blur_unsafe, getEventPath,
@@ -226,6 +226,12 @@ export const checkKey = ((event: HandlerNS.Event, key: string
     return nextKeys ? (esc!(HandlerResult.ExitNormalMode), HandlerResult.Prevent) : j;
   }
   let key2 = key, isVirtual = key.startsWith("v-") // key may come from `a mode < kModeId.max_not_command`
+  if (nextKeys && (event.c === MODIFIER || isModifierKey_(event.e))) {
+    /* a bare modifier while a key sequence is pending is not a command: keep the
+       sequence (and the which-key box) alive instead of cancelling it */
+    curKeyTimestamp = timeStamp_(event.e)
+    return HandlerResult.Nothing
+  }
   if (!nextKeys || !(j = nextKeys[key])) {
     j = isVirtual ? keyFSM[key] || KeyAction.cmd
         : !modeType

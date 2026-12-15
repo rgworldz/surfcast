@@ -6,20 +6,17 @@ by `scripts/check-docs.js`. If a fact can be checked, put it in a script, not he
 
 ## `background/ui_css.ts` does string surgery on `front/surfcast.css`
 
-The required CSS forms (`:host{` first, `.R` all-before-display, `.LH{`, the 3-part
-`/*#find*/` section, no lowercase/attribute/`#id` selectors in the UI section) are
-checked mechanically. Why: `ui_css.ts` locates rules by `indexOf`, `parseFindCSS_`
-splits the find section by line, and the legacy non-ShadowDOM path prefix-rewrites
-`\.[A-Z]…` selectors. `PixelData` (`typings/surfcast.d.ts`) mirrors `.item{height}` and
-`#bar` metrics in `front/vomnibar.html` plus the `.Omnibar` width in `surfcast.css` —
-change both sides together (checked).
+The required CSS forms and the `PixelData` mirrors are enforced by
+`check-ui-contracts.js` (enforcer owns the list; see AGENTS.md "Traps"). Why the
+shapes matter: `ui_css.ts` locates rules by `indexOf`, `parseFindCSS_` splits the
+find section by line, and the legacy non-ShadowDOM path prefix-rewrites `\.[A-Z]…`
+selectors — a shape change breaks the surgery silently, hence the checks.
 
 ## CSS cache epoch trap
 
-Stored `innerCSS` is keyed by extension version + the `;cN` suffix on `StyleCacheId_`
-(`background/ui_css.ts`). On MV3 `installation_` is null, so the cache is never rebuilt
-on reload — **bump `cN` whenever `surfcast.css` changes**, or same-version rebuilds keep
-serving the old UI.
+Bump the `;cN` suffix on `StyleCacheId_` whenever `surfcast.css` changes (the comment
+at its definition in `background/ui_css.ts` is the operative instruction). Why: on
+MV3 `installation_` is null, so stored `innerCSS` is never rebuilt on reload.
 
 ## Themes & mode tints
 

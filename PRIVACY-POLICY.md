@@ -31,7 +31,7 @@ Surfcast requires these permissions:
 * **`notifications`**: to show a notification whenever Surfcast is upgraded.
 * **`offscreen`**: (Chrome MV3) to run clipboard copy/paste tasks in an offscreen document, which the background
   service worker cannot do directly.
-* **`sessions`**: to allow you to restore closed tabs. This functionality requires Chrome 37+ or Firefox.
+* **`sessions`**: to allow you to restore closed tabs.
 * **`storage`**: used for local settings storage (`storage.local`) only; the `storage.sync` area is not used.
 * **`tabGroups`**: to follow and keep current tab groups during `moveTab*` commands and so on
 * **`cookies`**: (on Firefox only) to follow tab containers during moving tabs and opening URLs
@@ -51,8 +51,7 @@ Other Information
 
 Surfcast formerly overrode the "newtab" browser URL, to provide a better user experience on the `chrome://newtab` page.
 That behavior was reversed in version 1.77.0, released in Sep 2019: Surfcast no longer overrides this setting. If you'd
-like to restore the previous behavior, we recommend [NewTab
-Adapter](the upstream repository-helpers/tree/master/newtab#readme).
+like the previous behavior, use a separate new-tab adapter extension.
 
 Surfcast registers a search key (`v`) for browser's [omnibox](https://developer.chrome.com/extensions/omnibox) (the
 address bar). This makes the box work just like Vomnibar in omni mode.
@@ -60,5 +59,3 @@ address bar). This makes the box work just like Vomnibar in omni mode.
 You may remove certain permissions without breaking Surfcast (note that some commands might fail as a result):
 * `webNavigation`, `contentSettings`, `notifications`, and `storage` may be removed.
 * Certain manifest fields, including `commands`, `chrome_url_overrides`, and `omnibox`, can be removed safely.
-* In versions previous to Chrome 37, no `sessions` functionality exists, so a few of Surfcast's commands won't work.
-  Most others will remain unchanged.

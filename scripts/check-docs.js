@@ -23,6 +23,57 @@ const md = files.filter(f => f.endsWith(".md") && !f.startsWith("node_modules/")
 const forbidden = /(^|\/)(plans?|archives?|handoffs|notes|adr)(\/|$)|(^|\/)\d{4}-\d{2}-\d{2}-[^/]*\.md$/;
 const badPaths = md.filter(f => forbidden.test(f));
 check("no tracked plan/archive/handoff markdown", badPaths.length === 0, badPaths.join(", "));
+const badAny = files.filter(f => /(^|\/)(plans?|archives?|handoffs|\.claude|\.agents)(\/|$)/.test(f));
+check("no tracked plan/archive/handoff/agent-local files (any extension)", badAny.length === 0, badAny.join(", "));
+
+// Relative markdown links and image sources in tracked md must resolve on disk.
+const path = require("path");
+const brokenLinks = [];
+for (const f of md) {
+  const text = read(f);
+  const targets = [...text.matchAll(/\]\(([^)]+)\)/g)].map(m => m[1].trim())
+    .concat([...text.matchAll(/<img[^>]+src="([^"]+)"/g)].map(m => m[1]));
+  for (const t of targets) {
+    if (/^(https?:|mailto:|#)/.test(t)) { continue; }
+    const rel = t.split("#")[0].split("?")[0];
+    if (rel && !fs.existsSync(path.join(path.dirname(f), rel))) { brokenLinks.push(`${f} -> ${t}`); }
+  }
+}
+check("relative links/images in tracked md resolve", brokenLinks.length === 0, brokenLinks.join(", "));
+
+// examples/leader-profile.json is user-importable: every key it binds must stay
+// documented in examples/README.md (full key, or its >=2-char suffix as a token
+// for the abbreviated `<space>gx` / `gy` / … table rows).
+try {
+  const profile = JSON.parse(read("examples/leader-profile.json"));
+  const exDoc = read("examples/README.md");
+  const undocumented = (profile.keyMappings || [])
+    .filter(l => /^map\s+\S+/.test(l)).map(l => l.trim().split(/\s+/)[1])
+    .filter(k => {
+      if (exDoc.includes(k)) { return false; }
+      const suffix = k.replace(/^<space>/, "");
+      return !(suffix.length >= 2 && new RegExp(`(^|[^A-Za-z0-9])${suffix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z0-9]|$)`).test(exDoc));
+    });
+  check("every leader-profile.json key is documented in examples/README.md",
+      undocumented.length === 0, undocumented.join(", "));
+} catch (e) {
+  check("every leader-profile.json key is documented in examples/README.md", false, String(e));
+}
+
+// Built-in leader defaults (defaultKeyMappings_ `${leader}X` entries) must stay
+// documented in README.md: `<leader>X` for 1-char suffixes, `<leader>X` or
+// backticked `suffix` for multi-char ones (the `<leader>m` group is listed by suffix).
+{
+  const km = read("background/key_mappings.ts");
+  const fnAt = km.indexOf("const defaultKeyMappings_");
+  const block = fnAt >= 0 ? km.slice(fnAt, km.indexOf("export const availableCommands_", fnAt)) : "";
+  const suffixes = [...new Set([...block.matchAll(/\$\{leader\}([A-Za-z]+)/g)].map(m => m[1]))];
+  const readme = read("README.md");
+  const undocumented = suffixes.filter(s =>
+    !(readme.includes(`<leader>${s}`) || (s.length >= 2 && readme.includes("`" + s + "`"))));
+  check("every built-in leader default is documented in README.md",
+      undocumented.length === 0, undocumented.join(", "));
+}
 
 const loc = (p) => fs.existsSync(p) ? fs.readFileSync(p, "utf8").split("\n").length : 0;
 const agents = read("AGENTS.md");

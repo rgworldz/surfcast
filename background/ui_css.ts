@@ -24,6 +24,9 @@ let StyleCacheId_: string
 let findCSS_file_old_cr: FindCSS | null
 let hasReliableWatchers: boolean = OnFirefox && Build.MinFFVer >= FirefoxBrowserVer.MinMediaQueryListenersWorkInBg
 let _mediaTimer = !Build.MV3 && hasReliableWatchers ? -1 : 0
+/** False only on MV3 until the tee first answers: the stub watcher reports
+ * matches:false (light), which must not be mistaken for a resolved OS answer. */
+let mediaResolved_mv3 = !Build.MV3
 
 export const reloadCSS_ = (action: MergeAction, knownCssStr?: string): SettingsNS.MergedCustomCSS | void => {
   if (action === MergeAction.virtual) {
@@ -193,10 +196,12 @@ const themeVarSets_: { [token: string]: string[] } = {
   "theme-osaka-jade": ["#f7e8b2", "rgba(247,232,178,.55)", "rgba(80,148,117,.96)", "rgba(66,128,99,.96)", "#0c1512", "#dcebb2", "rgba(17,28,24,.88)", "rgba(12,21,18,.90)", "rgba(17,28,24,.92)", "rgba(9,15,13,.92)", "#c1c497", "rgba(193,196,151,.35)", "rgba(80,148,117,.16)", "rgba(80,148,117,.75)", "rgba(80,148,117,.38)", "#509475", "rgba(12,21,18,.88)", "#c1c497", "rgba(193,196,151,.18)", "rgba(12,21,18,.87)", "rgba(9,15,13,.90)", "#63b07a", "#8cd3cb", "#c1c497", "rgba(193,196,151,.55)"],
   "theme-nord": ["#ebcb8b", "rgba(235,203,139,.55)", "rgba(129,161,193,.96)", "rgba(105,138,170,.96)", "#2e3440", "#4c566a", "rgba(46,52,64,.88)", "rgba(38,44,54,.90)", "rgba(46,52,64,.92)", "rgba(30,36,46,.92)", "#d8dee9", "rgba(216,222,233,.35)", "rgba(129,161,193,.16)", "rgba(129,161,193,.75)", "rgba(129,161,193,.36)", "#81a1c1", "rgba(38,44,54,.90)", "#d8dee9", "rgba(216,222,233,.18)", "rgba(38,44,54,.87)", "rgba(30,36,46,.90)", "#81a1c1", "#ebcb8b", "#d8dee9", "rgba(216,222,233,.55)"],
   "theme-gruvbox": ["#d8a657", "rgba(216,166,87,.55)", "rgba(125,174,163,.96)", "rgba(102,150,139,.96)", "#282828", "#7a5c1e", "rgba(40,40,40,.88)", "rgba(31,31,31,.90)", "rgba(40,40,40,.92)", "rgba(26,26,26,.92)", "#d4be98", "rgba(212,190,152,.35)", "rgba(125,174,163,.16)", "rgba(125,174,163,.75)", "rgba(125,174,163,.36)", "#7daea3", "rgba(31,31,31,.90)", "#d4be98", "rgba(212,190,152,.18)", "rgba(31,31,31,.87)", "rgba(26,26,26,.90)", "#7daea3", "#d8a657", "#d4be98", "rgba(212,190,152,.55)"],
+  "theme-gruvbox-light": ["#b57614", "rgba(181,118,20,.50)", "rgba(69,133,136,.96)", "rgba(7,102,120,.96)", "#fbf1c7", "#fabd2f", "rgba(251,241,199,.90)", "rgba(242,229,188,.92)", "rgba(251,241,199,.94)", "rgba(242,229,188,.94)", "#3c3836", "rgba(60,56,54,.28)", "rgba(69,133,136,.12)", "rgba(69,133,136,.60)", "rgba(69,133,136,.30)", "#458588", "rgba(242,229,188,.90)", "#3c3836", "rgba(60,56,54,.20)", "rgba(251,241,199,.88)", "rgba(242,229,188,.90)", "#076678", "#b57614", "#3c3836", "rgba(60,56,54,.60)"],
   "theme-rose-pine": ["#b4637a", "rgba(180,99,122,.50)", "rgba(86,148,159,.96)", "rgba(68,125,135,.96)", "#faf4ed", "#ffd9a8", "rgba(250,244,237,.90)", "rgba(242,233,225,.92)", "rgba(250,244,237,.94)", "rgba(242,233,225,.94)", "#575279", "rgba(87,82,121,.28)", "rgba(86,148,159,.12)", "rgba(86,148,159,.60)", "rgba(86,148,159,.30)", "#56949f", "rgba(242,233,225,.90)", "#575279", "rgba(87,82,121,.20)", "rgba(242,233,225,.87)", "rgba(230,220,210,.90)", "#40707a", "#40707a", "#575279", "rgba(87,82,121,.60)"],
   "theme-kanagawa": ["#e6c384", "rgba(230,195,132,.55)", "rgba(126,156,216,.96)", "rgba(102,132,200,.96)", "#1f1f28", "#3d4a6b", "rgba(31,31,40,.88)", "rgba(24,24,32,.90)", "rgba(31,31,40,.92)", "rgba(20,20,27,.92)", "#dcd7ba", "rgba(220,215,186,.35)", "rgba(126,156,216,.16)", "rgba(126,156,216,.75)", "rgba(126,156,216,.36)", "#7e9cd8", "rgba(24,24,32,.90)", "#dcd7ba", "rgba(220,215,186,.18)", "rgba(24,24,32,.87)", "rgba(20,20,27,.90)", "#7e9cd8", "#e6c384", "#dcd7ba", "rgba(220,215,186,.55)"],
   "theme-everforest": ["#dbbc7f", "rgba(219,188,127,.55)", "rgba(127,187,179,.96)", "rgba(103,165,157,.96)", "#2d353b", "#5c4a1f", "rgba(45,53,59,.88)", "rgba(37,44,49,.92)", "rgba(45,53,59,.92)", "rgba(32,38,43,.92)", "#d3c6aa", "rgba(211,198,170,.35)", "rgba(127,187,179,.16)", "rgba(127,187,179,.75)", "rgba(127,187,179,.36)", "#7fbbb3", "rgba(37,44,49,.90)", "#d3c6aa", "rgba(211,198,170,.18)", "rgba(37,44,49,.87)", "rgba(32,38,43,.90)", "#7fbbb3", "#dbbc7f", "#d3c6aa", "rgba(211,198,170,.55)"],
   "theme-solarized": ["#cb4b16", "rgba(203,75,22,.55)", "rgba(181,137,0,.96)", "rgba(160,120,0,.96)", "#002b36", "#fdf6e3", "rgba(0,43,54,.88)", "rgba(7,54,66,.90)", "rgba(0,43,54,.92)", "rgba(0,33,42,.92)", "#93a1a1", "rgba(147,161,161,.35)", "rgba(181,137,0,.16)", "rgba(181,137,0,.75)", "rgba(181,137,0,.38)", "#b58900", "rgba(0,33,42,.90)", "#93a1a1", "rgba(147,161,161,.18)", "rgba(0,33,42,.87)", "rgba(0,26,34,.90)", "#b58900", "#cb4b16", "#93a1a1", "rgba(147,161,161,.55)"],
+  "theme-solarized-light": ["#cb4b16", "rgba(203,75,22,.50)", "rgba(181,137,0,.96)", "rgba(160,120,0,.96)", "#002b36", "#fdf6e3", "rgba(253,246,227,.90)", "rgba(238,232,213,.92)", "rgba(253,246,227,.94)", "rgba(238,232,213,.94)", "#586e75", "rgba(88,110,117,.28)", "rgba(181,137,0,.12)", "rgba(181,137,0,.60)", "rgba(181,137,0,.30)", "#b58900", "rgba(238,232,213,.90)", "#586e75", "rgba(88,110,117,.20)", "rgba(253,246,227,.88)", "rgba(238,232,213,.90)", "#a07800", "#cb4b16", "#586e75", "rgba(88,110,117,.60)"],
   "theme-ayu": ["#e7c547", "rgba(231,197,71,.55)", "rgba(255,180,84,.96)", "rgba(255,143,64,.96)", "#0b0e14", "#6e4a12", "rgba(11,14,20,.88)", "rgba(15,20,28,.90)", "rgba(11,14,20,.92)", "rgba(9,11,17,.92)", "#bfbdb6", "rgba(191,189,182,.35)", "rgba(255,180,84,.16)", "rgba(255,180,84,.75)", "rgba(255,180,84,.36)", "#ffb454", "rgba(15,20,28,.90)", "#bfbdb6", "rgba(191,189,182,.18)", "rgba(15,20,28,.87)", "rgba(9,11,17,.90)", "#ffb454", "#e7c547", "#bfbdb6", "rgba(191,189,182,.55)"],
   "theme-dracula": ["#f1fa8c", "rgba(241,250,140,.55)", "rgba(255,121,198,.96)", "rgba(255,85,150,.96)", "#282a36", "#f1fa8c", "rgba(40,42,54,.88)", "rgba(33,34,44,.90)", "rgba(40,42,54,.92)", "rgba(28,29,38,.92)", "#f8f8f2", "rgba(248,248,242,.32)", "rgba(255,121,198,.16)", "rgba(255,121,198,.75)", "rgba(255,121,198,.36)", "#ff79c6", "rgba(33,34,44,.90)", "#f8f8f2", "rgba(248,248,242,.18)", "rgba(33,34,44,.87)", "rgba(28,29,38,.90)", "#ff79c6", "#ffb86c", "#f8f8f2", "rgba(248,248,242,.55)"],
 }
@@ -226,10 +231,47 @@ const hslToRgb_ = (h: number, s: number, l: number): [number, number, number] =>
   return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)]
 }
 const rgbaOf_ = (rgb: [number, number, number], a: number): string => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`
-/** Theme token selected in Launcher settings, or "" for the built-in Default. */
-const selectedThemeToken_ = (): string =>
+/** Paired themes: picking either variant selects the family, and the active
+ * variant follows the OS light/dark appearance (dark token <-> light token). */
+const themePairs_: { [darkToken: string]: string } = {
+  "theme-mocha": "theme-latte",
+  "theme-gruvbox": "theme-gruvbox-light",
+  "theme-solarized": "theme-solarized-light",
+}
+const themePairDarkOf_: { [lightToken: string]: string } = {
+  "theme-latte": "theme-mocha",
+  "theme-gruvbox-light": "theme-gruvbox",
+  "theme-solarized-light": "theme-solarized",
+}
+/** Theme token written in Launcher settings, or "" for the built-in Default. */
+const rawThemeToken_ = (): string =>
   ((settingsCache_.vomnibarOptions && settingsCache_.vomnibarOptions.styles || "") + "")
       .split(/\s+/).find(t => !!themeVarSets_[t]) || ""
+/** OS appearance as known right now: the media watcher when resolved, else the
+ * autoDarkMode setting (2 = follow OS, not yet resolved -> dark, the historical
+ * default palette; 1 = fixed dark; 0 = fixed light). Resolution itself is
+ * platform-independent via prefers-color-scheme (offscreen tee on MV3):
+ * macOS, Linux, and Windows report the system appearance the same way. */
+const mediaDark_ = (): boolean => {
+  const matched = MediaWatcher_.get_(MediaNS.kName.PrefersColorScheme)
+  return matched == null || Build.MV3 && !mediaResolved_mv3
+      ? settingsCache_.autoDarkMode !== 0 : matched
+}
+const pairVariant_ = (darkToken: string): string => mediaDark_() ? darkToken : themePairs_[darkToken]
+/** Concrete theme token in effect: paired families resolve to the OS variant,
+ * unpaired explicit tokens and "" (Default) pass through. */
+const selectedThemeToken_ = (): string => {
+  const raw = rawThemeToken_()
+  return themePairs_[raw] ? pairVariant_(raw)
+      : themePairDarkOf_[raw] ? pairVariant_(themePairDarkOf_[raw]) : raw
+}
+/** Resolve a styles string's paired-family token to the OS variant (the
+ * Vomnibar iframe enables style blocks by token). Other tokens pass through. */
+export const resolveThemeStyles_ = (styles: string): string =>
+  styles ? styles.split(/\s+/).filter(Boolean).map(t =>
+    themePairs_[t] ? pairVariant_(t) : themePairDarkOf_[t] ? pairVariant_(themePairDarkOf_[t]) : t)
+    .join(" ") : styles
+let lastResolvedTheme_ = ""
 const isLightVals_ = (vals: string[]): boolean => {
   const bg = parseColor_(vals[19])
   return (bg[0] * 299 + bg[1] * 587 + bg[2] * 114) / 255000 > .6
@@ -240,13 +282,12 @@ const themeLight_ = (): boolean | null => {
   return token ? isLightVals_(themeVarSets_[token]) : null
 }
 /** The one light/dark answer used by every in-page surface (D class, HUD,
- * which-key, find and the generic palette defaults). A selected theme wins over
- * auto dark mode, matching Options → Launcher ("overridden by a theme token"). */
+ * which-key, find and the generic palette defaults). An unpaired selected
+ * theme wins over auto dark mode, matching Options → Launcher ("overridden
+ * by a theme token"); paired families and the Default follow the OS. */
 const effectiveDark_ = (): boolean => {
   const light = themeLight_()
-  if (light !== null) { return !light }
-  const matched = MediaWatcher_.get_(MediaNS.kName.PrefersColorScheme)
-  return matched == null ? settingsCache_.autoDarkMode === 1 : matched
+  return light !== null ? !light : mediaDark_()
 }
 /** The single HUD mode tint, derived from the active theme's main accent
  * (`ihsBorder`): insert and every visual sub-mode share it — intentionally not
@@ -422,6 +463,8 @@ export const MediaWatcher_ = {
     }, 0)
   },
   _onAsyncResults_mv3: Build.MV3 ? (rawRet: unknown): void => {
+    if (!Array.isArray(rawRet)) { return } // tee failed: keep the unresolved fallback, retry next tick
+    mediaResolved_mv3 = true
     const ret = rawRet as boolean[]
     for (let i = 0; i < MediaWatcher_.watchers_.length; i++) {
       const watcher = MediaWatcher_.watchers_[i]
@@ -453,18 +496,22 @@ export const setMediaState_ = (key: MediaNS.kName, matched: boolean
   const payloadKey = key ? "d" : "m"
   const themeLight = key ? themeLight_() : null
   if (themeLight !== null) { matched = !themeLight }
+  const resolvedTheme = key ? selectedThemeToken_() : ""
+  const themeChanged = !!key && resolvedTheme !== lastResolvedTheme_
+  key && (lastResolvedTheme_ = resolvedTheme)
   const oldPayloadVal = contentPayload_[payloadKey]
   const newPayloadVal = updatePayload_(payloadKey, matched)
-  let styles: string = omniPayload_.t
+  let styles: string = resolveThemeStyles_(omniPayload_.t)
   {
     const toggled = key ? " dark " : " less-motion "
     const extSt = styles && ` ${styles} `, exists = extSt.includes(toggled)
     styles = matched ? exists ? styles : styles + toggled : extSt.replace(toggled, " ")
     styles = styles.trim().replace(spacesRe_, " ")
   }
-  /* The Default palette follows the effective mode; a theme token's palette is
-     fixed, so only the Default one needs a CSS rebuild when the mode flips. */
-  if (key && themeLight === null && oldPayloadVal !== newPayloadVal && broadcast !== 9) {
+  /* The Default palette and paired-family variants follow the effective mode;
+     an unpaired theme token's palette is fixed. Rebuild when the mode flips
+     the Default palette or the resolved paired variant changes. */
+  if (((key && themeLight === null && oldPayloadVal !== newPayloadVal) || themeChanged) && broadcast !== 9) {
     reloadCSS_(MergeAction.rebuildAndBroadcast)
   }
   if (broadcast === 9) {
@@ -516,7 +563,8 @@ void ready_.then((): void => {
         : (!OnChrome || CurCVer_ > BrowserVer.MinUsableCSS$All - 1)
           && (!OnEdge || "all" in ((globalThis as MaybeWithWindow).document!.body as HTMLElement).style)
         ? "a" : "")
-      + ";c15" // c15: HUD ink + WK key chip follow the palette (light mode was white-on-white); c14: Default palette follows light/dark + softer light mode tint; c13: which-key smaller type/spacing; c12 WK two-column layout
+      + ";c21" // c21: outer shadows removed from HUD/find pills (shadow silhouette at the viewport bottom read as a ghost duplicate pill); c20: HUD/find pill shadows shrunk (0 3px 9px / 0 2px 6px) to fit the gap above the viewport bottom edge (longer shadows were cut by the screen edge into a grey band); c19: find-hosting HUD container casts no shadow (its box is offset from the .r pill inside, shadow silhouette showed as duplicate pill); c18: HUD pill shadow moved from :after to .HUD itself + find container overflow visible (grey rectangular clip box around round pills); c17: HUD/find pill shadow softened (0 6px 18px .20) and inset 3px mode bar removed (thick left crescent); c16: HUD/TEE pill floats 12px above the bottom edge (was flush at -1px, clipped); c15: HUD ink + WK key chip follow the palette (light mode was white-on-white); c14: Default palette follows light/dark + softer light mode tint; c13: which-key smaller type/spacing; c12 WK two-column layout
+  MediaWatcher_.RefreshAll_() // kick OS media resolution early (tee on MV3)
   set_innerCSS_(storageCache_.get("innerCSS") || "")
   if (innerCSS_ && !innerCSS_.startsWith(StyleCacheId_)) {
     storageCache_.set("vomnibarPage_f", "")

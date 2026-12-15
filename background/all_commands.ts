@@ -15,7 +15,7 @@ import { createSearchUrl_ } from "./normalize_urls"
 import { parseSearchUrl_ } from "./parse_urls"
 import * as settings_ from "./settings"
 import { requireURL_, complainNoSession, showHUD, complainLimits, getPortUrl_, showHUDEx, getCurFrames_ } from "./ports"
-import { setMediaState_ } from "./ui_css"
+import { resolveThemeStyles_, setMediaState_ } from "./ui_css"
 import { trans_, I18nNames, extTrans_ } from "./i18n"
 import { stripKey_ } from "./key_mappings"
 import {
@@ -860,7 +860,7 @@ set_bgC_([
         setMediaState_(MediaNS.kName.PrefersColorScheme, enable, 2)
       } else {
         styles = enable === oldEnabled ? styles : enable ? styles + toggled : extSt.replace(toggled, " ")
-        styles = styles.trim().replace(BgUtils_.spacesRe_, " ")
+        styles = resolveThemeStyles_(styles.trim().replace(BgUtils_.spacesRe_, " "))
         omniPayload_.t = styles
         settings_.broadcastOmniConf_({ t: styles })
       }

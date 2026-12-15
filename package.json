@@ -57,6 +57,8 @@
     "build": "gulp build",
     "dist": "npm run chrome-latest",
     "rebuild": "gulp rebuild",
+    "verify": "node scripts/verify.js",
+    "snapshot": "node scripts/snapshot.js",
     "edge": "bash -c \"BUILD_BTypes=1 BUILD_MinCVer=${BUILD_MinCVer:-102}   BUILD_NeedCommit=1 BUILD_EdgeC=1 gulp dist && IN_DIST=1 BUILD_EdgeC=1 ./scripts/make.sh\"",
     "chrome": "bash -c \"BUILD_BTypes=1 BUILD_MinCVer=${BUILD_MinCVer:-102}   BUILD_NeedCommit=1 gulp dist && IN_DIST=1 ./scripts/make.sh\"",
     "csize": "bash -c \"BUILD_BTypes=${BUILD_BTypes:-1} BUILD_MinCVer=${BUILD_MinCVer:-102} BUILD_NeedCommit=0 gulp content/size\"",
@@ -77,5 +79,5 @@
     "start": "gulp local",
     "test": "gulp test"
   },
-  "version": "0.1.3"
+  "version": "0.2.0"
 }

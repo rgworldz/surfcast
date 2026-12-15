@@ -20,6 +20,7 @@
 *.zip
 dist
 dist/
+.snapshot/
 front/*.png
 node_modules*
 test.*

@@ -91,6 +91,22 @@ check("StyleCacheId_ carries a ;cN epoch", /";c\d+"/.test(uiCss) || /;c\d+"/.tes
 const epoch = (uiCss.match(/";c(\d+)"/) || [])[1];
 check("StyleCacheId_ epoch >= c5 (no regression to a stale-cache era)",
     epoch !== undefined && +epoch >= 5, "found ;c" + epoch);
+const verifySrc = read("scripts/verify.js");
+const pkgScripts = (JSON.parse(read("package.json")).scripts || {});
+check("harness entrypoints: scripts/verify.js runs every CI gate, package.json wires verify+snapshot",
+    ["scripts/check-ui-contracts.js", "scripts/check-docs.js", "tests/unit/leader-key-recorder.js"]
+      .every(s => verifySrc.includes(s))
+    && verifySrc.includes('"tsc"') && verifySrc.includes('"rebuild"') && verifySrc.includes("--quick")
+    && pkgScripts.verify === "node scripts/verify.js"
+    && pkgScripts.snapshot === "node scripts/snapshot.js",
+    "scripts/verify.js gate list drifted from .github/workflows/check.yml or package.json wiring");
+check("version fields in sync (package.json == manifest.json version/version_name)",
+    (() => {
+      const v = JSON.parse(read("package.json")).version;
+      const m = JSON.parse(read("manifest.json"));
+      return /^\d+\.\d+\.\d+$/.test(v) && m.version === v && m.version_name === v;
+    })(),
+    "bump package.json + manifest.json together on major changes (AGENTS.md Build & verify)");
 
 // Light/dark theming: a theme's in-page palette (index 19 = hudBg) and its
 // Vomnibar color-scheme must agree, or the D class and the palette disagree.
@@ -143,6 +159,13 @@ check("Default palette and D class follow the effective (theme or auto) mode",
     uiCss.includes("effectiveDark_() ? defaultDarkVals_ : defaultLightVals_")
     && /setMediaState_[\s\S]*?themeLight_\(\)[\s\S]*?reloadCSS_\(MergeAction\.rebuildAndBroadcast\)/.test(uiCss),
     "background/ui_css.ts themeVarsBlock_ + setMediaState_");
+check("paired theme families follow the OS appearance (resolver wired into in-page + Vomnibar styles)",
+    uiCss.includes("themePairs_") && uiCss.includes("resolveThemeStyles_") && uiCss.includes("mediaDark_()")
+    && uiCss.includes("mediaResolved_mv3")
+    && read("background/tools.ts").includes("resolveThemeStyles_(finalStyles)")
+    && read("background/all_commands.ts").includes("resolveThemeStyles_(styles")
+    && read("pages/options_wnd.ts").includes('matchMedia("(prefers-color-scheme: dark)")'),
+    "background/ui_css.ts themePairs_/mediaDark_ + background/tools.ts vomnibarOptions hook + pages/options_wnd.ts picker sync");
 
 const optionsCss = read("pages/options.css");
 check("options textareas cannot be drag-resized (resize:none on textarea)",

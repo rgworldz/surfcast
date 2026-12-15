@@ -13,9 +13,9 @@ pointer-events:none;position:fixed;user-select:none;z-index:2147483647}
 5px rgba(0,0,0,.28),0 10px 28px rgba(10,10,20,.35),inset 0 1px 0 rgba(255,255,255,.30),inset 1px 0 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.20);box-sizing:border-box;color:var(--sc-hint-ink);contain:layout style;overflow:hidden;padding:3px 7px 2.5px;position:absolute}
 .IH{background:var(--sc-ih-bg);backdrop-filter:blur(8px) saturate(1.4);-webkit-backdrop-filter:blur(8px) saturate(1.4);border:0.01px solid var(--sc-ih-border);border-radius:8px;position:absolute}
 .IHS{background:var(--sc-ihs-bg);border-color:var(--sc-ihs-border);box-shadow:0 0 0 2px var(--sc-ih-border)}
-.HUD,.TEE{bottom:-1px;color:var(--sc-panel-ink,#f5f5f7);font-size:14px;height:20px;line-height:16px;max-width:336px;min-width:152px;overflow:hidden;
+.HUD,.TEE{bottom:12px;color:var(--sc-panel-ink,#f5f5f7);font-size:14px;height:20px;line-height:16px;max-width:336px;min-width:152px;overflow:hidden;
 padding:4px 10px 1px;right:152px;text-overflow:ellipsis;white-space:nowrap}
-.HUD:after{background:var(--sc-hud-bg);backdrop-filter:blur(16px) brightness(1.05) saturate(1.6);-webkit-backdrop-filter:blur(16px) brightness(1.05) saturate(1.6);border:0.01px solid var(--sc-panel-border);border-radius:12px;box-shadow:0 10px 30px rgba(10,10,20,.32),inset 0 1px 0 rgba(255,255,255,.26),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.18);content:"";position:absolute;transition:background-color .18s,border-color .18s;z-index:-1}
+.HUD:after{background:var(--sc-hud-bg);backdrop-filter:blur(16px) brightness(1.05) saturate(1.6);-webkit-backdrop-filter:blur(16px) brightness(1.05) saturate(1.6);border:0.01px solid var(--sc-panel-border);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.18);content:"";position:absolute;transition:background-color .18s,border-color .18s;z-index:-1}
 .HL{max-width:60vw;right:-4px;padding-right:8px}
 .HUD.UI{cursor:text;height:24px}.Find{cursor:text;position:static;width:100%}
 .Flash{background:rgba(94,92,230,.10);border-radius:6px;box-shadow:0 0 0 2px rgba(94,92,230,.60),0 0 18px rgba(94,92,230,.35);padding:1px}
@@ -32,7 +32,7 @@ padding:4px 10px 1px;right:152px;text-overflow:ellipsis;white-space:nowrap}
 .D>.LH{background:linear-gradient(var(--sc-hint-bg1d),var(--sc-hint-bg2d));color:var(--sc-hint-ink)}
 .D .MC{color:var(--sc-match)}
 .HUD.D{color:var(--sc-panel-ink)}.HUD.D:after{background:var(--sc-hud-bg-d);border-color:var(--sc-panel-border)}
-.HUD.M{color:var(--sc-mode-ink)}.HUD.M:after{background:var(--sc-mode-bg);border-color:var(--sc-mode-border);box-shadow:0 10px 30px rgba(10,10,20,.32),inset 3px 0 0 var(--sc-mode-border),inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.18)}
+.HUD.M{color:var(--sc-mode-ink)}.HUD.M:after{background:var(--sc-mode-bg);border-color:var(--sc-mode-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.18)}
 .WK{background:var(--sc-panel-bg);backdrop-filter:blur(34px) brightness(1.05) saturate(1.8);-webkit-backdrop-filter:blur(34px) brightness(1.05) saturate(1.8);border:0.01px solid var(--sc-panel-border);border-radius:16px;bottom:22px;box-shadow:0 18px 50px rgba(10,10,20,.38),inset 0 1px 0 rgba(255,255,255,.26),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.18);box-sizing:border-box;color:var(--sc-panel-ink);max-height:62vh;overflow-x:hidden;overflow-y:auto;padding:14px 18px;right:22px;scrollbar-color:rgba(127,127,140,.5) transparent;scrollbar-width:thin;width:360px}
 .WK2{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;max-width:calc(100vw - 44px);width:520px}
 .WK2 .WKT,.WK2 .WKF{grid-column:1/-1}
@@ -63,7 +63,7 @@ padding:4px 10px 1px;right:152px;text-overflow:ellipsis;white-space:nowrap}
 .HUD.D:after{background:linear-gradient(rgba(127,127,140,.55),rgba(127,127,140,.55)),var(--sc-hud-bg-d)}
 .HUD.M:after{background:linear-gradient(rgba(127,127,140,.55),rgba(127,127,140,.55)),var(--sc-mode-bg)}}
 @media(prefers-reduced-motion:reduce){.HUD:after{transition:none}}
-.HUD:has(>.Find){max-width:420px}
+.HUD:has(>.Find){max-width:420px;overflow:visible;box-shadow:none}
 .HUD:has(>.Find):after{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:transparent;box-shadow:none}
 @media(forced-colors:active){.R{border-radius:0}.WK{background:#000;border-radius:0}
 .HM>.LH,.HUD:after{background:#000;border-radius:0}.Flash{outline:4px solid #fff}}
@@ -71,7 +71,7 @@ padding:4px 10px 1px;right:152px;text-overflow:ellipsis;white-space:nowrap}
 ::selection { background: var(--sc-match-soft, rgba(255,176,32,.55)) !important; color: var(--sc-active-ink, #241600); }
 html, body, * { user-select: auto; }
 *{caret-color:var(--sc-match,#ffb020);color:inherit;cursor:text;font:14px/18px -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;margin:0;outline:none;white-space:pre}
-.r{all:initial;background:var(--sc-mode-bg,var(--sc-panel-bg));backdrop-filter:blur(16px) brightness(1.05) saturate(1.6);-webkit-backdrop-filter:blur(16px) brightness(1.05) saturate(1.6);border:0.01px solid var(--sc-mode-border,var(--sc-panel-border));border-radius:12px;box-shadow:0 10px 34px rgba(10,10,20,.35),inset 0 1px 0 rgba(255,255,255,.24),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.18);color:var(--sc-mode-ink,var(--sc-panel-ink));
+.r{all:initial;background:var(--sc-mode-bg,var(--sc-panel-bg));backdrop-filter:blur(16px) brightness(1.05) saturate(1.6);-webkit-backdrop-filter:blur(16px) brightness(1.05) saturate(1.6);border:0.01px solid var(--sc-mode-border,var(--sc-panel-border));border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.18);color:var(--sc-mode-ink,var(--sc-panel-ink));
 cursor:text;display:flex;height:24px;padding:4px 12px 0}.r.D{background:var(--sc-mode-bg,var(--sc-hud-bg-d));color:var(--sc-mode-ink,var(--sc-panel-ink))}
 #s{color:var(--sc-match);flex:0 0 auto;font-weight:700;margin-right:2px}
 #i{caret-color:var(--sc-match);flex:0 1 auto;font-weight:600;height:19px;min-width:9px;margin-left:2px;overflow:hidden;padding:0 2px 0 0}

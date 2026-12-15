@@ -7,8 +7,9 @@ Pick a theme with the tile picker in Options → Appearance (or add its token to
 
 Tokens: `theme-mocha`, `theme-latte` (Catppuccin), `theme-onedark`,
 `theme-tokyonight`, `theme-osaka-jade`, `theme-nord`, `theme-gruvbox`,
-`theme-rose-pine` (Dawn/light), `theme-kanagawa`, `theme-everforest`,
-`theme-solarized` (yellow), `theme-ayu` (orange), `theme-dracula` (pink).
+`theme-gruvbox-light`, `theme-rose-pine` (Dawn/light), `theme-kanagawa`,
+`theme-everforest`, `theme-solarized` (yellow), `theme-solarized-light`,
+`theme-ayu` (orange), `theme-dracula` (pink).
 The last six use the palettes shipped with Omarchy (Osaka Jade from
 `omacom/omarchy-osaka-jade-theme`). Theme blocks sit after the built-in `dark` block in
 `front/vomnibar.html`, so a theme wins over `dark` when both are present.

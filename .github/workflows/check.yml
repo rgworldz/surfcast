@@ -8,8 +8,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 18
-      - run: node scripts/check-ui-contracts.js
-      - run: node scripts/check-docs.js
-      - run: node tests/unit/leader-key-recorder.js
       - run: npm ci
-      - run: npm run tsc
+      # --quick: CI gate set only (no production rebuild); keep in sync via scripts/verify.js
+      - run: node scripts/verify.js --quick

@@ -651,9 +651,20 @@ nextTick_((): void => {
   }
   const tokensOf = (obj: Dict<any>): string[] =>
       (((obj["styles"] as string) || "") + "").split(/\s+/).filter(Boolean)
+  /* Paired families follow the OS appearance (mirrors themePairs_ in
+     background/ui_css.ts): highlight the variant in effect right now. */
+  const pairLightOf: Dict<string> = {
+    "theme-mocha": "theme-latte", "theme-gruvbox": "theme-gruvbox-light", "theme-solarized": "theme-solarized-light",
+  }
+  const pairDarkOf: Dict<string> = {
+    "theme-latte": "theme-mocha", "theme-gruvbox-light": "theme-gruvbox", "theme-solarized-light": "theme-solarized",
+  }
   const sync = (): void => {
     const obj = readObj()
-    const theme = obj ? tokensOf(obj).find(t => t.startsWith("theme-")) || "" : ""
+    const rawTheme = obj ? tokensOf(obj).find(t => t.startsWith("theme-")) || "" : ""
+    const darkTok = pairLightOf[rawTheme] ? rawTheme : pairDarkOf[rawTheme] || ""
+    const theme = darkTok
+        ? (matchMedia("(prefers-color-scheme: dark)").matches ? darkTok : pairLightOf[darkTok]) : rawTheme
     for (const tile of tiles) {
       tile.classList.toggle("active", (tile.getAttribute("data-theme") || "") === theme)
     }
@@ -680,6 +691,7 @@ nextTick_((): void => {
     tile.addEventListener("click", (): void => apply(tile.getAttribute("data-theme") || ""))
   }
   ta.addEventListener("input", sync)
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync)
   sync()
   /* settings are fetched async; re-sync until the textarea is populated */
   let tries = 0

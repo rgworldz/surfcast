@@ -8,8 +8,10 @@ Never add dated session-summary or archive files to git — git log + issues are
 
 - Typecheck: `npm run tsc` · Debug build: `npm run debug` → `dist/`
 - Production: `npm run rebuild`; coexisting copy: `scripts/make-dist-chrome.sh`
-- Gates (CI `.github/workflows/check.yml`): `node scripts/check-ui-contracts.js`,
-  `node scripts/check-docs.js`, `node tests/unit/leader-key-recorder.js`, `npm run tsc`
+- Verify (all gates + rebuild; `--quick` = CI set): `npm run verify [-- --quick]`
+  · Snapshot (git SHA/diff, env, gate results → gitignored `.snapshot/`): `npm run snapshot`
+- Major changes: bump `package.json` + `manifest.json` versions together
+  (minor for feature sets) → `check-ui-contracts.js` version-sync check.
 - Production build is the real gate: `npm run rebuild` (gulp + custom mangler) rejects
   TS the debug `npm run tsc` accepts, e.g. `let`/`const` inside loops captured by a
   closure. Never pipe a build into `| tail` — it hides the exit code.
@@ -34,7 +36,8 @@ Never add dated session-summary or archive files to git — git log + issues are
 - HUD mode tint: `applyHudMode_`/`hudModeClass_` in `content/hud.ts`;
   colours derived per theme in `modeVarsFor_` (`background/ui_css.ts`) — do not hardcode.
 - Theme tokens/palettes: `themeVarSets_`/`themeVarsBlock_` in `background/ui_css.ts`;
-  user reference in `examples/README.md`.
+  user reference in `examples/README.md`. Paired families (Mocha/Latte, Gruvbox,
+  Solarized) follow OS light/dark via `themePairs_`/`mediaDark_`/`resolveThemeStyles_`.
 - Leader defaults: `defaultKeyMappings_()` in `background/key_mappings.ts`;
   built-in bindings are additive over upstream Vimium C (verify with
   `git diff origin/master -- background/key_mappings.ts`). Recorder pill:

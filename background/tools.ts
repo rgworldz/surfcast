@@ -17,7 +17,7 @@ import {
   complainLimits, refreshPorts_, showHUD, showHUDEx, tryToKeepAliveIfNeeded_mv3_non_ff, waitForPorts_,
   resetInnerKeepAliveTick_
 } from "./ports"
-import { MediaWatcher_ } from "./ui_css"
+import { MediaWatcher_, resolveThemeStyles_ } from "./ui_css"
 import { transEx_, trans_ } from "./i18n"
 import { parseFallbackOptions, runNextCmd, getRunNextCmdBy, kRunOn, runNextCmdBy, portSendFgCmd } from "./run_commands"
 import { focusOrLaunch_, parseOpenPageUrlOptions, preferLastWnd } from "./open_urls"
@@ -670,7 +670,7 @@ updateHooks_.vomnibarOptions = (options: SettingsNS.BackendSettings["vomnibarOpt
   payload.n = maxMatches
   payload.i = queryInterval
   payload.s = sizes
-  payload.t = finalStyles
+  payload.t = resolveThemeStyles_(finalStyles)
   MediaWatcher_.update_(MediaNS.kName.PrefersReduceMotion, 0)
   MediaWatcher_.update_(MediaNS.kName.PrefersColorScheme, 0)
   settings_.broadcastOmniConf_({

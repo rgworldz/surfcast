@@ -74,7 +74,7 @@ export const copyWindowInfo = (resolve: OnCmdResolved): void | kBgCmd.copyWindow
         && !rawFormat) {
       if (!tabs.length) { resolve(0); return }
       const isRawUrl = !!type && (<RegExpI> /^raw.?url$/i).test(type)
-      const s = type === "title" ? tabs[0].title
+      const s = type === "title" ? tabs[0].title || ""
           : !type || type === "frame" || type === "url" || isRawUrl ? getTabUrl(tabs[0])
           : (BgUtils_.safeParseURL_(getTabUrl(tabs[0]))?.[type as Exclude<typeof type, "42">] || "") + ""
       const copyReq: FgReq[kFgReq.copy] = type === "title" ? { s } : { u: s as "url" }
@@ -103,7 +103,7 @@ export const copyWindowInfo = (resolve: OnCmdResolved): void | kBgCmd.copyWindow
       tabs.sort((a, b) => (a.windowId - b.windowId || a.index - b.index))
     }
     const data: any[] = tabs.map(i => isPlainJSON ? {
-      title: i.title, url: decoded ? BgUtils_.decodeUrlForCopy_(getTabUrl(i)) : getTabUrl(i)
+      title: i.title || "", url: decoded ? BgUtils_.decodeUrlForCopy_(getTabUrl(i)) : getTabUrl(i)
     } : format.replace(<RegExpG & RegExpSearchable<1>> /\$\{([^}]+)}/g
         , (_, names): string => names.split("||").reduce((old, s1) => { // eslint-disable-line arrow-body-style
       let val: any
@@ -944,7 +944,7 @@ export const onSessionRestored_ = (curWndId: number, restored: chrome.sessions.S
     if (!OnChrome || !tab || !(restored!.window || tab.windowId !== curWndId && tab.index === 0)) {
       return
     }
-    const url = tab.url
+    const url = getTabUrl(tab)
     let runnable = (<RegExpOne> /^(file|ftps?|https?)/).test(url) || url.startsWith(Origin2_)
     if (!runnable && url.startsWith(location.protocol) && !url.startsWith(Origin2_)) {
       const extHost = new URL(url).host

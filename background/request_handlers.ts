@@ -18,7 +18,7 @@ import {
   getParentFrame, sendResponse, showHUDEx, getFrames_, requireURL_
 } from "./ports"
 import { exclusionListening_, getExcluded_ } from "./exclusions"
-import { setMediaState_ } from "./ui_css"
+import { MediaWatcher_, setMediaState_ } from "./ui_css"
 import { contentI18n_, extTrans_, i18nReadyExt_, loadContentI18n_, transEx_, transPart_, trans_ } from "./i18n"
 import { keyRe_, leaderKey_, makeCommand_ } from "./key_mappings"
 import {
@@ -172,6 +172,8 @@ set_reqH_([
   },
   /** kFgReq.openUrl: */ _AsReqH<kFgReq.openUrl>(openUrlReq),
   /** kFgReq.onFrameFocused: */ (_0: FgReq[kFgReq.onFrameFocused], port: Port): void => {
+    typeof _0.d === "boolean" && settingsCache_.autoDarkMode === 2
+        && MediaWatcher_.setResolved_(MediaNS.kName.PrefersColorScheme, _0.d)
     if (OnFirefox) {
       if (port.s.flags_ & Frames.Flags.otherExtension) {
         port.postMessage({ N: kBgReq.injectorRun, t: InjectorTask.reportLiving })
@@ -439,7 +441,7 @@ set_reqH_([
           showHUDEx(port, "shortcutCancelled", 0, [])
           return
         }
-        const origin = await pendingShortcut.originPromise
+        const pageUrl = await pendingShortcut.urlPromise
         // Content stays armed after posting a candidate key; only disarm it when capture is over
         // (saved / no site). On conflict/invalid it remains armed so another key can be pressed.
         const disarm = (): void => { port && portSendFgCmd(port, kFgCmd.captureKey, true, { cancel: true }, 1) }
@@ -449,7 +451,7 @@ set_reqH_([
             typeof t === "string" && port && portSendFgCmd(port, kFgCmd.captureKey, true, ok ? { t, ok } : { t }, 1)
           })
         }
-        if (!origin) {
+        if (!pageUrl) {
           showHUDEx(port, "noSiteForShortcut", 2, [])
           disarm()
         } else if (!((<RegExpOne> /^[A-Za-z0-9_-]+$/).test(key) || key.length === 1 && key !== " "
@@ -459,9 +461,8 @@ set_reqH_([
           set_pendingSiteShortcut_(pendingShortcut)
         } else {
           // The captured key becomes the suffix under the `<leader>v` group (like `<leader>vy`, `<leader>vc`, ...),
-          // bound to this site's tabs: `map <leader>v<key> Vomnibar.activateTabSelection keyword="<origin>"`.
-          // showVomnibar jumps straight there when exactly one tab of the site is open,
-          // otherwise it opens the omnibar tab list to choose from.
+          // bound to this exact page: `map <leader>v<key> focusOrLaunch url="<pageUrl>" reuse="reuse-in-cur-wnd"`.
+          // focusOrLaunch switches straight to the tab holding that exact URL, or opens it in the current window.
           const seq = `${leaderKey_()}v${key}`
           // Reject only conflicts with the user's own mappings (from keyMappings text); a sequence that
           // merely collides with a built-in default is overwritten by the saved line, since user mappings
@@ -485,7 +486,7 @@ set_reqH_([
             showInBox("shortcutConflict", [seq, conflict])
             set_pendingSiteShortcut_(pendingShortcut)
           } else {
-            const line = `map ${seq} Vomnibar.activateTabSelection keyword="${origin}"`
+            const line = `map ${seq} focusOrLaunch url="${pageUrl}" reuse="reuse-in-cur-wnd"`
             try {
               if (replaceLine >= 0) {
                 curLines[replaceLine] = line
@@ -496,8 +497,8 @@ set_reqH_([
               }
               // Confirm inside the capture box the user is already looking at (and keep it
               // readable briefly) instead of only flashing a HUD they may never notice.
-              showHUDEx(port, "shortcutSaved", 2, [seq, origin])
-              showInBox("shortcutSaved", [seq, origin], true)
+              showHUDEx(port, "shortcutSaved", 2, [seq, pageUrl])
+              showInBox("shortcutSaved", [seq, pageUrl], true)
               setTimeout(disarm, 1400)
             } catch {
               showHUD("Failed to save shortcut")

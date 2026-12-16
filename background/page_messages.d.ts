@@ -28,7 +28,7 @@ export interface PgReq {
   [kPgReq.keyMappingErrors]: [ void, true | string ]
   [kPgReq.reloadCSS]: [ { hc: boolean } | null, void ]
   [kPgReq.convertToUrl]: [ [string, Urls.WorkEnsureString], [string, Urls.Type] ]
-  [kPgReq.updateMediaQueries]: [ void, void ]
+  [kPgReq.updateMediaQueries]: [ boolean | void, void ]
   [kPgReq.whatsHelp]: [ void, string ]
   [kPgReq.checkNewTabUrl]: [ string, [string, Urls.NewTabType | null] ]
   [kPgReq.checkSearchUrl]: [ string, [ok: boolean, url: string] | null ]

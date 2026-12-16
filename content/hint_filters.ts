@@ -19,6 +19,9 @@ type Stacks = Stack[];
 const kNumbers = "0123456789" as const
 let activeHint_: FilteredHintItem | null | undefined
 let nonMatchedRe_: RegExpG & RegExpOne | null | undefined
+let textLabels_ = false
+let labelSeq_ = ""
+let labelDead_ = false
 let maxPrefixLen_ = 0
 let pageNumberHintArray: FilteredHintItem[] | null | undefined
 let zIndexes_: Stacks | null | undefined | 0
@@ -26,7 +29,51 @@ let zIndexes_: Stacks | null | undefined | 0
 export { activeHint_, zIndexes_ }
 export function set_zIndexes_ (_newZIndexes: null): void { zIndexes_ = _newZIndexes }
 export function set_maxPrefixLen_ (_newMaxPrefixLen: 0): void { maxPrefixLen_ = _newMaxPrefixLen }
-export const hintFilterReset = (): void => { pageNumberHintArray = zIndexes_ = activeHint_ = null }
+export const hintFilterReset = (): void => { pageNumberHintArray = zIndexes_ = activeHint_ = null; textLabels_ = labelDead_ = false; labelSeq_ = "" }
+
+const kLabelSuffix = "sadjklewcmpgh" as const
+
+/** Assign stable, short text-derived labels (e.g. "Charles Goodyear" -> CH,
+ * "Celebrities" -> CE) instead of sequential numbers: first two alphanumeric
+ * characters of the link text. On collision a suffix from the home-row
+ * alphabet is appended (LI, LIS, LIA, ...; a second suffix character only
+ * after 13 collisions on the same stem), never more of the link text, so
+ * labels stay <= 3 characters even when many link texts share a long prefix
+ * ("Linux kernel ..." x20 -> LI/LIS/LIA/...). Textless hints keep sequential
+ * numbers. While typing matches a label prefix, hints narrow by label and
+ * Enter activates the exact label; typing past every label dead-ends into
+ * the usual filter-by-link-text mode (see matchHintsByKey). */
+const assignTextLabels_ = (hints: readonly FilteredHintItem[]): void => {
+  const used = new Set!<string>()
+  let n = 0
+  labelSeq_ = ""
+  labelDead_ = false
+  for (const hint of hints) {
+    const base = hint.h.t.replace(<RegExpOne> /^:/, "").toLowerCase().replace(<RegExpG> /[^\p{L}\p{N}]/gu, "")
+    if (!base) { continue }
+    const stem = base.slice(0, 2)
+    let label = stem, suffix = 0
+    while (used.has(label)) {
+      let suf = "", m = suffix++
+      do {
+        suf = kLabelSuffix[m % kLabelSuffix.length] + suf
+        m = ((m / kLabelSuffix.length) | 0) - 1
+      } while (0 <= m)
+      label = stem + suf
+    }
+    used.add(label)
+    hint.a = label.toUpperCase()
+  }
+  n = 0
+  for (const hint of hints) {
+    if (hint.a) { continue }
+    let label = ""
+    do { label = (++n) + "" } while (used.has(label))
+    used.add(label)
+    hint.a = label
+  }
+  textLabels_ = true
+}
 
 export const createHint = (link: Hint): HintItem => {
   const marker = createElement_("span") as MarkerElement, st = marker.style,
@@ -162,6 +209,7 @@ export const initFilterEngine = (hints: readonly FilteredHintItem[]): void => {
     curRangeCountS1 = len - idxOfSecond;
   }
   pageNumberHintArray = hints.slice(curRangeSecond - 1, curRangeSecond + curRangeCountS1)
+  assignTextLabels_(hints)
   getMatchingHints(hintKeyStatus, "", "", 0);
 }
 export const generateHintText = ((hint: Hint, hintInd: number, allItems: readonly HintItem[]): HintText => {
@@ -299,12 +347,14 @@ export const getMatchingHints = (keyStatus: KeyStatus, text: string, seq: string
             hints[n] = item;
           }
         }
-        for (let base = hintChars.length, is10Digits = hintChars === kNumbers, i = 0; i < hints.length; i++) {
-          let hintString = "", num = is10Digits ? 0 : i + 1;
-          for (; num; num = (num / base) | 0) {
-            hintString = hintChars[num % base] + hintString;
+        if (!textLabels_) {
+          for (let base = hintChars.length, is10Digits = hintChars === kNumbers, i = 0; i < hints.length; i++) {
+            let hintString = "", num = is10Digits ? 0 : i + 1;
+            for (; num; num = (num / base) | 0) {
+              hintString = hintChars[num % base] + hintString;
+            }
+            hints[i].a = is10Digits ? i + 1 + "" : hintString;
           }
-          hints[i].a = is10Digits ? i + 1 + "" : hintString;
         }
       }
       // hints[].zIndex is reset in .MakeStacks_
@@ -330,7 +380,11 @@ export const getMatchingHints = (keyStatus: KeyStatus, text: string, seq: string
   if (keyStatus.k !== seq) {
     keyStatus.k = seq;
     zIndexes_ = zIndexes_ && null;
-    if (newMatchingSeq < 2) { return newMatchingSeq ? hintsMatchingSeq[0] : 0 }
+    // Text labels never auto-activate on a unique prefix match: the exact
+    // label becomes the active hint (below) and Enter confirms. That keeps
+    // typing a longer text word ("docs" via the "DO" label) from activating
+    // a link prematurely when the label prefix dead-ends into text filtering.
+    if (newMatchingSeq < 2 && !(textLabels_ && seq)) { return newMatchingSeq ? hintsMatchingSeq[0] : 0 }
     for (const { m: marker, a: key } of hints) {
       const match = key.startsWith(seq);
       setVisibility_s(marker, match)
@@ -356,7 +410,15 @@ export const getMatchingHints = (keyStatus: KeyStatus, text: string, seq: string
   inited && (oldTextSeq !== text || isHC_) && setMode(hintMode_)
   hints = hintsMatchingSeq
   const oldActive = activeHint_;
-  const newActive = hints[(keyStatus.b < 0 ? (keyStatus.b += newMatchingSeq) : keyStatus.b) % newMatchingSeq]
+  let activeInd = (keyStatus.b < 0 ? (keyStatus.b += newMatchingSeq) : keyStatus.b) % newMatchingSeq
+  if (seq && textLabels_ && !keyStatus.b) {
+    // An exact text label (e.g. LI among LI/LIS/LIA) wins over prefix order;
+    // Tab cycling (b != 0) still rotates through the prefix matches.
+    for (let i = 0; i < newMatchingSeq; i++) {
+      if (hints[i].a === seq) { activeInd = i; break }
+    }
+  }
+  const newActive = hints[activeInd]
   if (oldActive !== newActive) {
     if (oldActive) {
       toggleClass_s(oldActive.m, "MH", 0)
@@ -467,6 +529,7 @@ export const matchHintsByKey = (keyStatus: KeyStatus
   let doesDetectMatchSingle: 0 | 1 | 2 = 0, isSpace = keybody === SPC, isTab = keybody === kChar.tab
   let {k: sequence, t: textSeq, t: textSeq0, b: oldTab, c: hintArray} = keyStatus
   textSeq = textSeq && textSeq.replace("  ", " ");
+  if (useFilter_ && textLabels_) { sequence = labelSeq_ }
   keyStatus.b = isSpace ? oldTab
       : isTab ? useFilter_ ? oldTab - 2 * +(key === "s-" + keybody) + 1 : 1 - oldTab
       : (useFilter_ || oldTab && (sequence = sequence.slice(0, -1)), 0);
@@ -479,11 +542,22 @@ export const matchHintsByKey = (keyStatus: KeyStatus
       return 0;
     }
     sequence ? sequence = sequence.slice(0, -1) : textSeq = textSeq.slice(0, -1);
+    if (textLabels_) {
+      labelSeq_ = sequence;
+      if (!textSeq.trim()) { labelDead_ = false }
+    }
   } else if (useFilter_ && keybody === ENTER || isSpace && textSeq0 !== textSeq) {
     // keep .known_ to be 1 - needed by .executeL_
     return activeHint_!;
   } else if (isSpace) { // then useFilter is true
-    textSeq = textSeq0 + " ";
+    if (textLabels_ && labelSeq_) {
+      // Space leaves label typing: the typed label becomes the first text word.
+      textSeq = textSeq0 + Lower(labelSeq_) + " ";
+      labelSeq_ = sequence = "";
+      labelDead_ = true;
+    } else {
+      textSeq = textSeq0 + " ";
+    }
   } else if (useFilter_ && (key.includes("c-") || key.includes("m-")) || (event.c + keybody).length - 2) {
     return 2;
   } else {
@@ -494,15 +568,34 @@ export const matchHintsByKey = (keyStatus: KeyStatus
       sequence += keybody;
       doesDetectMatchSingle = sequence.length < maxPrefixLen_ ? 1 : 2;
     } else if (useFilter_) {
-      /* in filter mode every printable character is filter text (case-insensitive):
-         an uppercase letter used to start a hint-label sequence, and a sequence
-         matching nothing closed the hint box. Labels are still reachable via Tab. */
+      /* In filter mode every printable character is filter text (case-insensitive).
+         With text labels, typing is label-first while it matches a label
+         prefix: hints narrow by label and Enter activates the exact label.
+         The first character matching no label dead-ends into text filtering
+         using every character typed so far (Lower(labelSeq_ + keybody)), so
+         typing a text word whose start coincides with a label ("docs" via
+         "DO") loses nothing and never activates prematurely. */
       if ((nonMatchedRe_ || (nonMatchedRe_ = createRegExp(kTip.notMatchedHintText, "g") as RegExpG & RegExpOne)
               ).test(lower)) {
         return 2;
       } else {
         sequence = "";
         textSeq = textSeq !== " " ? textSeq + lower : lower;
+        if (textLabels_ && !labelDead_ && !textSeq0.trim()) {
+          const labelCand = (labelSeq_ + keybody).toUpperCase()
+          let labelOk = false
+          for (const hint of allHints as readonly FilteredHintItem[]) {
+            if (hint.a.startsWith(labelCand)) { labelOk = true; break }
+          }
+          if (labelOk) {
+            labelSeq_ = sequence = labelCand;
+            textSeq = textSeq0;
+          } else {
+            labelDead_ = true;
+            textSeq = Lower(labelSeq_ + keybody);
+            labelSeq_ = "";
+          }
+        }
       }
     } else {
       return 0;

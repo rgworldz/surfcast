@@ -2,7 +2,9 @@ import {
   blank_, bookmarkCache_, Completion_, CurCVer_, historyCache_, OnChrome, OnEdge, OnFirefox, urlDecodingDict_,
   set_findBookmark_, findBookmark_, updateHooks_, curWndId_, set_urlDecodingDict_
 } from "./store"
-import { browser_, runtimeError_, browserSessions_, watchPermissions_, removeTabsOrFailSoon_ } from "./browser"
+import {
+  browser_, runtimeError_, browserSessions_, watchPermissions_, removeTabsOrFailSoon_, getTabUrl
+} from "./browser"
 import * as BgUtils_ from "./utils"
 import * as settings_ from "./settings"
 import { MatchCacheManager_, MatchCacheType } from "./completion_utils"
@@ -509,7 +511,10 @@ export const normalizeUrlAndTitles_ = (tabs: readonly Tab[]): void => {
   const checkIgnoredTitles = !!arr && arr.length > 0 && HistoryManager_.sorted_ && titleIgnoreListRe_ !== null
   let title: string | undefined, urlToTitleMap: Map<string, string> | undefined
   for (const tab of tabs) {
-    let url = tab.url
+    // URL/title are hidden for tabs outside host permissions (e.g. chrome:// pages):
+    // Surfcast does not request the "tabs" permission, so normalize "" and skip those.
+    let url = getTabUrl(tab)
+    if (!url) { continue }
     if (url.length > GlobalConsts.MaxHistoryURLLength) {
       url = tab.url = HistoryManager_.trimURLAndTitleWhenTooLong_(url, tab)
     }
@@ -556,6 +561,7 @@ export const getRecentSessions_ = (expected: number, showBlocked: boolean
       }
       normalizeUrlAndTitles_([entry])
       const { url, title } = entry
+      if (!url) { continue }
       if (!showBlocked && !TestNotBlocked_(url, title)) { continue }
       t = OnFirefox ? item.lastModified
           : (t = item.lastModified, t < /* as ms: 1979-07 */ 3e11 && t > /* as ms: 1968-09 */ -4e10 ? t * 1000 : t)
@@ -624,7 +630,7 @@ export const BlockListFilter_ = {
 
 export const UrlDecoder_ = {
   decodeURL_ (a: string, o: ItemToDecode): string {
-    if (a.length >= 400 || a.lastIndexOf("%") < 0) { return a }
+    if (!a || a.length >= 400 || a.lastIndexOf("%") < 0) { return a }
     try {
       return _decodeFunc(a)
     } catch {}

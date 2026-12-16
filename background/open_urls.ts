@@ -254,7 +254,7 @@ const fillUrlMasks = (url: string, tabs: [Tab?] | undefined, url_mask: string | 
       matches.push([ ind, end, i === 0
           ? (<RegExpOne> /^[%$]S|^\$\{S:/).test(mask) ? tabUrl : BgUtils_.encodeAsciiComponent_(tabUrl)
           : i === 1 ? BgUtils_.encodeAsciiComponent_(new URL(tabUrl).host) : i === 2 ? tabUrl && "" + tabs![0]!.id
-          : i === 3 ? tabUrl && "" + BgUtils_.encodeAsciiComponent_(tabs![0]!.title) : browser_.runtime.id ])
+          : i === 3 ? tabUrl && "" + BgUtils_.encodeAsciiComponent_(tabs![0]!.title || "") : browser_.runtime.id ])
     }
   }
   if (matches.length) {
@@ -395,7 +395,7 @@ const replaceOrOpenInNewTab = <Reuse extends Exclude<ReuseType, ReuseType.curren
     }, (tabs): void => {
       const refused = incognito != null ? !incognito
           : reuse > ReuseType.OFFSET_LAST_WINDOW ? curIncognito_ !== IncognitoType.true : -2
-      let matched = (tabs || []).filter(tab => matchSimply_(matcher, tab.url) && tab.incognito !== refused)
+      let matched = (tabs || []).filter(tab => matchSimply_(matcher, getTabUrl(tab)) && tab.incognito !== refused)
       if (useGroup && matched.length > 0 && curTabs!.length > 0) {
         const curGroup = getGroupId(curTabs![0]!)
         tabs && (matched = matched.filter(tab => getGroupId(tab) === curGroup))
@@ -417,7 +417,7 @@ const replaceOrOpenInNewTab = <Reuse extends Exclude<ReuseType, ReuseType.curren
       : runNextCmdBy(0, options!) ? 0
       : curTabs ? openUrlInNewTab([url], reuse, options!, curTabs)
       : getCurTab(openUrlInNewTab.bind(null, [url], reuse, options!))
-    } else if (shownHash_ && matchedTab.url.startsWith(CONST_.ShowPage_)) {
+    } else if (shownHash_ && getTabUrl(matchedTab).startsWith(CONST_.ShowPage_)) {
       updateShownPage(mayReuse ? reuseOptions!.f || {} : options!, matchedTab)
     } else {
       const active = reuse !== ReuseType.newBg && reuse !== ReuseType.lastWndBgInactive
@@ -516,7 +516,7 @@ const updateShownPage = (options: Req.FallbackOptions, tab: Tab): void => {
     let views = !Build.MV3 && !OnEdge && (!OnChrome
               || Build.MinCVer >= BrowserVer.Min$Extension$$GetView$AcceptsTabId
               || CurCVer_ >= BrowserVer.Min$Extension$$GetView$AcceptsTabId)
-          && !tab.url.split("#", 2)[1]
+          && !getTabUrl(tab).split("#", 2)[1]
       ? browser_.extension.getViews({ tabId: tab.id }) : []
     if (!Build.MV3 && !OnEdge && views.length > 0
         && views[0].location.href.startsWith(prefix) && views[0].onhashchange as unknown) {
@@ -933,17 +933,17 @@ const onMatchedTabs = (tabs: Tab[]): void => {
 const updateMatchedTab = (tabs2: Tab[]): void => {
   const url = request.u
   const prefix = !!request.p, matchDifferent = prefix ? 1 : request.a ? -1 : 0
-  matchDifferent && tabs2.sort((a, b) => (a.url.length - b.url.length) * matchDifferent)
+  matchDifferent && tabs2.sort((a, b) => (getTabUrl(a).length - getTabUrl(b).length) * matchDifferent)
   let tab: Tab = selectFrom(tabs2)
-  if (matchDifferent && (tab.url.length > tabs2[0].url.length) === prefix) { tab = tabs2[0]; }
+  if (matchDifferent && (getTabUrl(tab).length > getTabUrl(tabs2[0]).length) === prefix) { tab = tabs2[0]; }
   if (OnChrome && url.startsWith(CONST_.OptionsPage_) && !framesForTab_.get(tab.id) && !request.s) {
     /* safe-for-group */ tabsCreate({ url }, callback)
     Tabs_.remove(tab.id)
-  } else if (shownHash_ && tab.url.startsWith(CONST_.ShowPage_)) {
+  } else if (shownHash_ && getTabUrl(tab).startsWith(CONST_.ShowPage_)) {
     updateShownPage(request.f || {}, tab)
     selectWndIfNeed(tab)
   } else {
-    const cur = OnChrome && IsEdg_ ? tab.url.replace(<RegExpOne> /^edge:/, "chrome:") : tab.url
+    const cur = OnChrome && IsEdg_ ? getTabUrl(tab).replace(<RegExpOne> /^edge:/, "chrome:") : getTabUrl(tab)
     const wanted = OnChrome && IsEdg_ ? url.replace(<RegExpOne> /^edge:/i, "chrome:") : url
     finallyMatched = prefix ? cur.startsWith(wanted) : request.a ? wanted.startsWith(cur) : wanted === cur
     tabsUpdate(tab.id, {
@@ -999,14 +999,27 @@ const callback = (tab?: Pick<Tab, "id"> | null): void => {
     }
     allTests.push(matchDifferent ? toTest2 + "*" : toTest2)
     OnFirefox && toTest2 !== toTest && allTests.push(matchDifferent ? toTest + "*" : toTest)
+    const hashRe = <RegExpOne> /#/, pairRe = <RegExpOne> /[#?]/
     // if no .replace, then only search in normal windows by intent
     for (let cond of allTests) {
       let matched = await Q_(Tabs_.query, { url: cond, windowType, windowId: wndId })
-      if (OnFirefox && matched && matched.length) { matched = matched.filter(i => i.url.startsWith(toTest)) }
+      if (OnFirefox && matched && matched.length) {
+        matched = matched.filter(i => getTabUrl(i).startsWith(toTest))
+      }
       if (matched && request.a) {
         OnChrome && IsEdg_ && (toTest = toTest.replace(<RegExpOne> /^chrome:/i, "edge:"))
-        matched = matched.filter(i => toTest.startsWith(i.url.split(<RegExpOne> /[#?]/, 1)[0]))
+        matched = matched.filter(i => toTest.startsWith(getTabUrl(i).split(<RegExpOne> /[#?]/, 1)[0]))
       }
+      // Without the "tabs" permission Chrome ignores `url` in tabs.query() for URLs
+      // Surfcast can't access (chrome://, other extensions, ...). Re-verify the match
+      // against the tab's own URL so such a query never reuses an unrelated tab.
+      matched = matched && matched.filter(i => {
+        const tabUrl = getTabUrl(i).split(matchDifferent ? pairRe : hashRe, 1)[0]
+        const wanted = toTest.split(matchDifferent ? pairRe : hashRe, 1)[0]
+        return !!tabUrl && (matchDifferent
+            ? request.p ? tabUrl.startsWith(wanted) : wanted.startsWith(tabUrl)
+            : tabUrl === wanted || tabUrl === wanted + "/" || wanted === tabUrl + "/")
+      })
       if (matched && matched.length > 0) { return onMatchedTabs(matched) }
     }
     onMatchedTabs([])

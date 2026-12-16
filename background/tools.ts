@@ -17,7 +17,7 @@ import {
   complainLimits, refreshPorts_, showHUD, showHUDEx, tryToKeepAliveIfNeeded_mv3_non_ff, waitForPorts_,
   resetInnerKeepAliveTick_
 } from "./ports"
-import { MediaWatcher_, resolveThemeStyles_ } from "./ui_css"
+import { MediaWatcher_ } from "./ui_css"
 import { transEx_, trans_ } from "./i18n"
 import { parseFallbackOptions, runNextCmd, getRunNextCmdBy, kRunOn, runNextCmdBy, portSendFgCmd } from "./run_commands"
 import { focusOrLaunch_, parseOpenPageUrlOptions, preferLastWnd } from "./open_urls"
@@ -122,7 +122,7 @@ export const ContentSettings_ = OnChrome ? {
   },
   toggleCurrent_ (this: void, contentType: CSTypes, count: number, tab: Tab, reopen: boolean
       , resolve: OnCmdResolved): void {
-    const pattern = removeComposedScheme_(tab.url)
+    const pattern = removeComposedScheme_(getTabUrl(tab))
     if (ContentSettings_.complain_(contentType, pattern)) { resolve(0); return }
     browser_.contentSettings[contentType].get({
       primaryUrl: pattern,
@@ -166,7 +166,7 @@ export const ContentSettings_ = OnChrome ? {
       resolve(0)
       return
     }
-    const pattern = removeComposedScheme_(tab.url)
+    const pattern = removeComposedScheme_(getTabUrl(tab))
     if (ContentSettings_.complain_(contentType, pattern)) { resolve(0); return }
     browser_.contentSettings[contentType].get({primaryUrl: pattern, incognito: true }, function (opt): void {
       if (runtimeError_()) {
@@ -398,7 +398,7 @@ export const Marks_ = { // NOTE: all public members should be static
       Marks_.set_({l: false, n: markInfo.n, s: markInfo.s, u: markInfo.u}, curIncognito_ === IncognitoType.true, tabId)
     }
   },
-  clear_ (this: void, url?: string): number {
+  clear_ (this: void, url?: string, quiet?: boolean): number {
     const key_start = Marks_.getLocationKey_("", url);
     let num = 0
     storageCache_.forEach((_: unknown, key: string): void => {
@@ -414,9 +414,45 @@ export const Marks_ = { // NOTE: all public members should be static
         storage2.delete(key)
       }
     })
-    showHUDEx(cPort, "markRemoved", 0
+    quiet || showHUDEx(cPort, "markRemoved", 0
         , [num, [url === "#" ? "allLocal" : url ? "Local" : "Global"], [num !== 1 ? "have" : "has"]])
     return num
+  },
+  /** Enumerate stored marks for the list action: [markName, label] pairs for
+   * this page's local marks and all global marks, sorted by mark name. */
+  list_ (this: void, url: string, incognito: boolean): MarksNS.ListEntry[] {
+    const localPrefix = url ? Marks_.getLocationKey_("", url) : ""
+    const globalPrefix = Marks_.getLocationKey_("", "")
+    const entries: [string, string][] = [], seen = new Set!<string>()
+    const scan_ = (key: string, val: unknown): void => {
+      let name = "", label = ""
+      if (localPrefix && key.startsWith(localPrefix)) {
+        name = key.slice(localPrefix.length)
+        label = "Local"
+      } else if (key.startsWith(globalPrefix)) {
+        name = key.slice(globalPrefix.length)
+        let dest = ""
+        if (val && typeof val === "object") {
+          const u = (val as { u?: unknown }).u
+          if (typeof u === "string" && u) {
+            try {
+              const parsed = new URL(u)
+              dest = parsed.host + parsed.pathname.replace(<RegExpOne> /\/$/, "")
+            } catch { dest = u }
+          }
+        }
+        label = dest ? "Global · " + (dest.length > 52 ? dest.slice(0, 51) + "…" : dest) : "Global"
+      }
+      if (!name || seen.has(name + "\n" + label)) { return }
+      seen.add(name + "\n" + label)
+      entries.push([name, label])
+    }
+    storageCache_.forEach((val: unknown, key: string): void => { scan_(key, val) })
+    if (incognito) {
+      incognitoMarkCache_?.forEach((val: unknown, key: string): void => { scan_(key, val) })
+    }
+    return entries.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1
+        : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)
   }
 }
 
@@ -670,7 +706,7 @@ updateHooks_.vomnibarOptions = (options: SettingsNS.BackendSettings["vomnibarOpt
   payload.n = maxMatches
   payload.i = queryInterval
   payload.s = sizes
-  payload.t = resolveThemeStyles_(finalStyles)
+  payload.t = finalStyles
   MediaWatcher_.update_(MediaNS.kName.PrefersReduceMotion, 0)
   MediaWatcher_.update_(MediaNS.kName.PrefersColorScheme, 0)
   settings_.broadcastOmniConf_({

@@ -283,7 +283,7 @@ optionsInitAll_ = function (): void {
     if (OnFirefox && (Build.MinFFVer >= FirefoxBrowserVer.MinMediaQueryListenersWorkInBg
           || CurFFVer_ > FirefoxBrowserVer.MinMediaQueryListenersWorkInBg - 1)) { /* empty */ }
     else if (!useDarkQuery || !darkOpt.saved_) { /* empty */ }
-    else { void post_(kPgReq.updateMediaQueries) }
+    else { void post_(kPgReq.updateMediaQueries, !!darkMedia?.matches) }
     setTimeout(useLocalStyle, 34)
   }
   const darkOpt = Option_.all_.autoDarkMode
@@ -651,24 +651,29 @@ nextTick_((): void => {
   }
   const tokensOf = (obj: Dict<any>): string[] =>
       (((obj["styles"] as string) || "") + "").split(/\s+/).filter(Boolean)
-  /* Paired families follow the OS appearance (mirrors themePairs_ in
-     background/ui_css.ts): highlight the variant in effect right now. */
-  const pairLightOf: Dict<string> = {
-    "theme-mocha": "theme-latte", "theme-gruvbox": "theme-gruvbox-light", "theme-solarized": "theme-solarized-light",
+  /* Paired families follow the OS: either member tile selects the family,
+     and the highlighted tile is the variant the OS currently resolves to
+     (mirrors themePairs_/pairedThemeToken_ in background/ui_css.ts). */
+  const themeDarkMedia_ = matchMedia("(prefers-color-scheme: dark)")
+  const pairedDark_: { [t: string]: string } = {
+    "theme-gruvbox": "theme-gruvbox", "theme-gruvbox-light": "theme-gruvbox",
+    "theme-solarized": "theme-solarized", "theme-solarized-light": "theme-solarized",
+    "theme-mocha": "theme-mocha", "theme-latte": "theme-mocha"
   }
-  const pairDarkOf: Dict<string> = {
-    "theme-latte": "theme-mocha", "theme-gruvbox-light": "theme-gruvbox", "theme-solarized-light": "theme-solarized",
+  const pairedLight_: { [t: string]: string } = {
+    "theme-gruvbox": "theme-gruvbox-light", "theme-gruvbox-light": "theme-gruvbox-light",
+    "theme-solarized": "theme-solarized-light", "theme-solarized-light": "theme-solarized-light",
+    "theme-mocha": "theme-latte", "theme-latte": "theme-latte"
   }
   const sync = (): void => {
     const obj = readObj()
-    const rawTheme = obj ? tokensOf(obj).find(t => t.startsWith("theme-")) || "" : ""
-    const darkTok = pairLightOf[rawTheme] ? rawTheme : pairDarkOf[rawTheme] || ""
-    const theme = darkTok
-        ? (matchMedia("(prefers-color-scheme: dark)").matches ? darkTok : pairLightOf[darkTok]) : rawTheme
+    let theme = obj ? tokensOf(obj).find(t => t.startsWith("theme-")) || "" : ""
+    if (pairedDark_[theme]) { theme = themeDarkMedia_.matches ? pairedDark_[theme] : pairedLight_[theme] }
     for (const tile of tiles) {
       tile.classList.toggle("active", (tile.getAttribute("data-theme") || "") === theme)
     }
   }
+  themeDarkMedia_.addEventListener("change", sync)
   let saveChain: Promise<void> = Promise.resolve()
   const apply = (token: string): void => {
     const obj = readObj()
@@ -691,7 +696,6 @@ nextTick_((): void => {
     tile.addEventListener("click", (): void => apply(tile.getAttribute("data-theme") || ""))
   }
   ta.addEventListener("input", sync)
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync)
   sync()
   /* settings are fetched async; re-sync until the textarea is populated */
   let tries = 0
@@ -937,9 +941,6 @@ nextTick_((): void => {
     if (parts.length >= 3 && (<RegExpOne> /^(co|com|org|net|gov|ac)$/).test(sld)) { sld = parts[parts.length - 3] }
     return { host, name: sld ? sld[0].toUpperCase() + sld.slice(1) : "" }
   }
-  /* Favicon results survive re-renders (the populate-refresh loop re-creates rows):
-   * hosts that loaded show at once, hosts that failed are never retried. */
-  const faviconOk_ = new Set!<string>(), faviconBad_ = new Set!<string>()
   const renderRow = (idx: number, prefix: string): HTMLDivElement => {
     const row = document.createElement("div")
     row.className = "km-row" + (prefix ? " km-row-child" : "")
@@ -958,25 +959,6 @@ nextTick_((): void => {
       site.className = "km-site"
       const info = siteInfoOf_(r.args)
       site.title = info.name ? r.args : ""
-      if (info.name && info.host && !faviconBad_.has(info.host)) {
-        const img = document.createElement("img")
-        img.className = "km-favicon"
-        img.alt = ""
-        img.setAttribute("aria-hidden", "true")
-        img.src = "https://www.google.com/s2/favicons?domain=" + info.host + "&sz=64"
-        if (faviconOk_.has(info.host)) {
-          img.style.display = ""
-        } else {
-          img.style.display = "none"
-          img.addEventListener("load", (): void => {
-            faviconOk_.add(info.host); img.style.display = ""
-          })
-        }
-        img.addEventListener("error", (): void => {
-          faviconBad_.add(info.host); img.remove()
-        })
-        site.appendChild(img)
-      }
       info.name && site.appendChild(document.createTextNode(info.name))
       row.appendChild(site)
       if (prefix) {
@@ -1383,18 +1365,9 @@ nextTick_((): void => {
     ["DuckDuckGo", "https://duckduckgo.com/?q=$s", "#de5833", "duckduckgo.com"],
     ["百度", "https://www.baidu.com/s?ie=UTF-8&wd=%s", "#2932e1", "baidu.com"],
   ]
-  const setAvatar = (avatar: HTMLElement, initial: string, color: string, domain: string): void => {
+  const setAvatar = (avatar: HTMLElement, initial: string, color: string): void => {
     avatar.textContent = initial
     avatar.style.background = color
-    if (!domain) { return }
-    const img = document.createElement("img")
-    img.alt = initial
-    img.src = "https://www.google.com/s2/favicons?domain=" + domain + "&sz=64"
-    img.addEventListener("load", (): void => {
-      avatar.textContent = ""
-      avatar.style.background = "transparent"
-      avatar.appendChild(img)
-    })
   }
   let pending = ""
   const parseName = (value: string): string => {
@@ -1411,15 +1384,13 @@ nextTick_((): void => {
     nameEl && (nameEl.textContent = name)
     if (avatar) {
       const hit = engines.find(([n]) => n === name)
-      const t = input.value.trim(), protoEnd = t.indexOf("://")
-      const host = (protoEnd > 0 ? t.slice(protoEnd + 3) : t).split(<RegExpG> /\//)[0]
-      setAvatar(avatar, (name[0] || "?").toUpperCase(), hit ? hit[2] : "rgba(94,92,230,.85)", hit ? hit[3] : host)
+      setAvatar(avatar, (name[0] || "?").toUpperCase(), hit ? hit[2] : "rgba(94,92,230,.85)")
     }
   }
   const renderOptions = (): void => {
     optsEl.innerHTML = ""
     pending = input.value.trim()
-    for (const [name, template, color, domain] of engines) {
+    for (const [name, template, color] of engines) {
       const value = template + " " + name
       const row = document.createElement("button")
       row.type = "button"
@@ -1427,7 +1398,7 @@ nextTick_((): void => {
       row.setAttribute("data-value", value)
       const avatar = document.createElement("span")
       avatar.className = "se-avatar"
-      setAvatar(avatar, name[0], color, domain)
+      setAvatar(avatar, name[0], color)
       const label = document.createElement("span")
       label.className = "se-opt-name"; label.textContent = name
       const radio = document.createElement("span")

@@ -17,13 +17,17 @@ export const tailSedKeysRe_ = <RegExpOne> /\|([\w\x80-\ufffd]{1,8}|(,|%2[cC])[\w
 
 const KnownPages_ = ["blank", "newtab", "options", "show"]
 const kOpts = "options.html"
+/* The fork's own wiki is empty (GitHub redirects /wiki to the repo root), so
+   wiki/help links point at the upstream wiki where the articles live; other
+   redirects stay relative to CONST_.HomePage_ (the fork repo). */
+const kUpstreamWiki = "https://github.com/gdh1995/vimium-c/wiki" as const
 const RedirectedUrls_: SafeDict<string> = { __proto__: null as never,
-  about: "", changelog: "/RELEASE-NOTES.md", help: "/wiki", home: "", license: "/LICENSE.txt",
+  about: "", changelog: "/RELEASE-NOTES.md", help: kUpstreamWiki, home: "", license: "/LICENSE.txt",
   option: kOpts, permissions: "/PRIVACY-POLICY.md#permissions-required", policy: "/PRIVACY-POLICY.md",
   action: kOpts, popup: kOpts, preference: kOpts, preferences: kOpts,
   privacy: "/PRIVACY-POLICY.md#privacy-policy", profile: kOpts, profiles: kOpts,
   readme: "#readme", release: "/RELEASE-NOTES.md", releases: "/RELEASE-NOTES.md", "release-notes": "/RELEASE-NOTES.md",
-  setting: kOpts, settings: kOpts, wiki: "/wiki"
+  setting: kOpts, settings: kOpts, wiki: kUpstreamWiki
 }
 
 export let lastUrlType_ = Urls.Type.Full

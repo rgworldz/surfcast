@@ -217,6 +217,7 @@
  "opt_contentSettings": "修改網站對 圖像、JS 等功能的使用權限",
  "opt_cookies": "cookies: 僅用來獲取分頁所屬容器，以兼容“多帳號容器”擴充",
  "opt_clipboardRead": "讀取系統剪貼簿裡的文字（僅在執行到相應命令時）",
+ "opt_notifications": "在 Surfcast 更新時顯示通知",
  "keyMappingsP": "# 在此處定義新的按鍵映射和快速鍵",
  "help": "幫助",
  "sft": "快速鍵補充工具：\n提供了 32 個可設定的快速鍵欄位",

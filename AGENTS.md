@@ -7,7 +7,7 @@ Never add dated session-summary or archive files to git — git log + issues are
 ## Build & verify
 
 - Typecheck: `npm run tsc` · Debug build: `npm run debug` → `dist/`
-- Production: `npm run rebuild`; coexisting copy: `scripts/make-dist-chrome.sh`
+- Production: `npm run rebuild`; coexisting copy: `scripts/make-dist-chrome.sh` · Keep the shipped extension lightweight, not bloated: no new runtime deps/assets without need; `dist/` ships runtime files only (`_clean_build` drops intermediates).
 - Verify (all gates + rebuild; `--quick` = CI set): `npm run verify [-- --quick]`
   · Snapshot (git SHA/diff, env, gate results → gitignored `.snapshot/`): `npm run snapshot`
 - Major changes: bump `package.json` + `manifest.json` versions together
@@ -36,8 +36,7 @@ Never add dated session-summary or archive files to git — git log + issues are
 - HUD mode tint: `applyHudMode_`/`hudModeClass_` in `content/hud.ts`;
   colours derived per theme in `modeVarsFor_` (`background/ui_css.ts`) — do not hardcode.
 - Theme tokens/palettes: `themeVarSets_`/`themeVarsBlock_` in `background/ui_css.ts`;
-  user reference in `examples/README.md`. Paired families (Mocha/Latte, Gruvbox,
-  Solarized) follow OS light/dark via `themePairs_`/`mediaDark_`/`resolveThemeStyles_`.
+  user reference in `examples/README.md`.
 - Leader defaults: `defaultKeyMappings_()` in `background/key_mappings.ts`;
   built-in bindings are additive over upstream Vimium C (verify with
   `git diff origin/master -- background/key_mappings.ts`). Recorder pill:

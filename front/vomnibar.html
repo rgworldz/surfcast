@@ -219,7 +219,7 @@ body{
 	--vc-edge:rgba(171,178,191,.12);
 	--vc-field:rgba(171,178,191,.08);
 	--vc-field-border:rgba(171,178,191,.12);
-	--vc-ink:#abb2bf;
+	--vc-ink:#d7dee9;
 	--vc-muted:rgba(171,178,191,.60);
 	--vc-line:rgba(171,178,191,.10);
 	--vc-tile:rgba(171,178,191,.09);
@@ -433,7 +433,7 @@ body{
 	--vc-edge:rgba(147,161,161,.12);
 	--vc-field:rgba(147,161,161,.07);
 	--vc-field-border:rgba(147,161,161,.12);
-	--vc-ink:#93a1a1;
+	--vc-ink:#b9cbcb;
 	--vc-muted:rgba(147,161,161,.60);
 	--vc-line:rgba(147,161,161,.10);
 	--vc-tile:rgba(147,161,161,.09);
@@ -515,6 +515,13 @@ body{
 	color-scheme:dark;
 .title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 }
+</style>
+	<style id="readability">
+/* Muted text stays bright enough over busy pages: raise --vc-muted from the
+   themes' 60-62% alpha ink to 82%, and drop the title/bottom text-shadow that
+   fuzzes small glyphs. After all theme blocks so it wins by order. */
+body{--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent)}
+body .title,body .bottom{text-shadow:none}
 </style>
 	<style id="time">.time{border-radius:999px;}.time:hover{color:var(--vc-ink)}</style>
 	<style id="filtered">

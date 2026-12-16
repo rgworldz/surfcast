@@ -4,7 +4,7 @@ import {
   framesForTab_, onInit_, updateHooks_, settingsCache_
 } from "./store"
 import {
-  Tabs_, browser_, getCurWnd, runtimeError_, watchPermissions_, browserWebNav_, runContentScriptsOn_, import2
+  Tabs_, browser_, getCurWnd, getTabUrl, runtimeError_, watchPermissions_, browserWebNav_, runContentScriptsOn_, import2
 } from "./browser"
 import * as BgUtils_ from "./utils"
 import * as settings_ from "./settings"
@@ -350,7 +350,8 @@ OnChrome && Build.OnBrowserNativePages && ((): void => {
       status ? Tabs_.query({ url: protocol + "//*/*" }, (tabs): void => {
         refreshTimer = 0
         for (const tab of tabs || []) {
-          if (!framesForTab_.has(tab.id) && (status & (tab.url.startsWith(ntp) || tab.url.startsWith(ntp2) ? 2 : 1))) {
+          const tabUrl = getTabUrl(tab)
+          if (!framesForTab_.has(tab.id) && (status & (tabUrl.startsWith(ntp) || tabUrl.startsWith(ntp2) ? 2 : 1))) {
             runContentScriptsOn_(tab.id)
           }
         }
@@ -373,7 +374,7 @@ installation_ && void Promise.all([installation_, settings_.ready_]).then(([deta
   OnFirefox || Tabs_.query({ status: "complete" }, (tabs): void => {
     const allowedRe = <RegExpOne> /^(file|ftps?|https?):/
     for (const tab of tabs) {
-      allowedRe.test(tab.url) && !framesForTab_.has(tab.id) && runContentScriptsOn_(tab.id)
+      allowedRe.test(getTabUrl(tab)) && !framesForTab_.has(tab.id) && runContentScriptsOn_(tab.id)
     }
   });
   console.log("%cSurfcast%c has been %cinstalled%c with %o at %c%s%c.", "color:red", "color:auto"

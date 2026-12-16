@@ -649,8 +649,10 @@ tabEngine = {
     for (const tab of tabs0) {
       if (!wantInCurrentWindow && tabsInNormal && tab.incognito) { continue }
       const url = getTabUrl(tab)
+      // browser-internal pages (chrome:// etc.) expose no URL without the "tabs" permission
+      if (!url) { continue }
       let text = tab.text || (tab.text = UrlDecoder_.decodeURL_(url, tab.incognito ? "" : url))
-      let title = tab.title
+      let title = tab.title || ""
       if (marks) {
         if (queryTerms.length === 1) { text = title = "" }
         if (tab.audible) {
@@ -706,7 +708,7 @@ tabEngine = {
       const tabId = tab.id, level = treeMode ? treeLevels.get(tabId)! : 1,
       url = getTabUrl(tab),
       visit = recencyForTab_.get(tabId),
-      suggestion = new Suggestion("tab", url, tab.text, tab.title,
+      suggestion = new Suggestion("tab", url, tab.text, tab.title || "",
           c, treeMode ? ind : tabId) as CompletersNS.TabSuggestion;
       let wndId = tab.windowId !== curWndId ? (wndIds.indexOf(tab.windowId) + 1) + ":" : ""
       let id = (tab.index + 1) + "", label = ""
@@ -724,9 +726,8 @@ tabEngine = {
           : OnFirefox && (tab as Tab & {lastAccessed?: number}).lastAccessed || 0
       suggestion.s = tabId;
       suggestion.label = `#${wndId}${id}${label && " " + label}`
-      if (OnFirefox) {
-        suggestion.favIcon = tab.favIconUrl;
-      }
+      // No `tab.favIconUrl` here: it is a "tabs"-permission-only field, and Surfcast
+      // does not request that permission (Chrome MV3 icons come from `/_favicon/`).
       if (level > 1) {
         suggestion.level = " level-" + level;
       }

@@ -104,7 +104,11 @@ set_requestHandlers([
     requestHandlers[kBgReq.init] = null as never;
     OnChrome && request.d && set_port_(null) // in case `port.onDisconnect` was not triggered
     OnDocLoaded_(function (): void {
-      set_onWndFocus(safePost.bind(0, <Req.fg<kFgReq.onFrameFocused>> { H: kFgReq.onFrameFocused }))
+      const darkMedia = matchMedia("(prefers-color-scheme: dark)")
+      set_onWndFocus(safePost.bind(0, <Req.fg<kFgReq.onFrameFocused>> { H: kFgReq.onFrameFocused, d: darkMedia.matches }))
+      darkMedia.addEventListener("change", (): void => {
+        safePost({ H: kFgReq.onFrameFocused, d: darkMedia.matches })
+      })
       isTop || docHasFocus_() && onWndFocus()
       isTop || timeout_(function (): void {
         const parApi = getParentVApi(),

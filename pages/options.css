@@ -1733,13 +1733,6 @@ html.dark .gui-segmented button.active {
   width: 106px;
   white-space: nowrap;
 }
-.km-favicon {
-  border-radius: 4px;
-  height: 16px;
-  margin-right: 6px;
-  vertical-align: -3px;
-  width: 16px;
-}
 .km-cmd {
   flex: 1.15;
 }

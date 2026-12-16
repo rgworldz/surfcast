@@ -36,10 +36,12 @@ export const getGroupId: (tab: Tab) => chrome.tabs.GroupId | null = OnFirefox
     : !OnEdge ? i => { const id = i.groupId; return id !== -1 && id != null ? id : null }
     : () => null
 
+// Without the "tabs" permission, `url`/`pendingUrl` are absent for tabs outside
+// host permissions (chrome://, other extensions, ...), so every branch defaults to "".
 export const getTabUrl = OnChrome ? (tab_may_pending: Pick<Tab, "url" | "pendingUrl">): string =>
     tab_may_pending.url || tab_may_pending.pendingUrl || ""
     : OnFirefox && Build.MayAndroidOnFirefox ? (tab_with_url: Pick<Tab, "url">): string => tab_with_url.url || ""
-    : (tab_with_url: Pick<Tab, "url">): string => tab_with_url.url
+    : (tab_with_url: Pick<Tab, "url">): string => tab_with_url.url || ""
 
 export const isTabMuted = OnChrome && Build.MinCVer < BrowserVer.MinMutedInfo && CurCVer_ < BrowserVer.MinMutedInfo
     ? (maybe_muted: Tab): boolean => maybe_muted.muted!
@@ -345,7 +347,7 @@ export const removeTempTab = (tabId: number, wndId: number, url: string): void =
     await old
     const sessions = await browserSessions_().getRecentlyClosed({ maxResults: 1 })
     const tab = sessions && sessions[0] && sessions[0].tab
-    if (tab && tab.url === url) {
+    if (tab && getTabUrl(tab) === url) {
       await browserSessions_().forgetClosedTab(wndId, tab.sessionId!).catch(blank_)
     }
     if (_lockToRemoveTempTab === lock) { _lockToRemoveTempTab = null }

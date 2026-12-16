@@ -306,7 +306,9 @@ const commandGroups_: {
     , "enterVisualLineMode"
     , "Marks.activateCreate", "$swap"
     , "Marks.activate", "$prefix=true, swap, mapKey"
+    , "Marks.list"
     , "Marks.clearLocal", 1
+    , "Marks.clearAll", 1
     , "Marks.clearGlobal", 1
     , "openUrl", "$url:string, urls:string[], reuse=newFg/current/newBg/reuse, incognito, window, position"
     , "focusOrLaunch", 1, "$url:string, prefix"

@@ -21,14 +21,13 @@ Permissions Required
 ====================
 
 Surfcast requires these permissions:
-* **`bookmarks` & `history`**: to match queries and generate suggestions for Vomnibar.
-* **`tabs`**: to operate your tabs, including opening, removing, moving and updating.
+* **`history`** (and optional **`bookmarks`**): to match queries and generate suggestions for Vomnibar.
 * **`webNavigation`**: to match an incoming URL, confirming whether Surfcast should be enabled or disabled on the page.
 * **clipboard read+write & browsing activity**: to add shortcuts for copying and pasting the page title/URL, link
   text/href, and the like.
-* **`contentSettings`**: to toggle your browser's content settings. For example, turn on/off images, or JavaScript,
-  on selected websites.
-* **`notifications`**: to show a notification whenever Surfcast is upgraded.
+* **`contentSettings`** (optional, granted on demand in Options): to toggle your browser's content settings. For
+  example, turn on/off images, or JavaScript, on selected websites.
+* **`notifications`** (optional, granted on demand in Options): to show a notification whenever Surfcast is upgraded.
 * **`offscreen`**: (Chrome MV3) to run clipboard copy/paste tasks in an offscreen document, which the background
   service worker cannot do directly.
 * **`sessions`**: to allow you to restore closed tabs.
@@ -36,13 +35,15 @@ Surfcast requires these permissions:
 * **`tabGroups`**: to follow and keep current tab groups during `moveTab*` commands and so on
 * **`cookies`**: (on Firefox only) to follow tab containers during moving tabs and opening URLs
 * **`downloads`**: to let your browser directly download some links
-* **`favicon`**: to show website icons on Vomnibar
+* **`favicon`**: to show website icons on Vomnibar, served by Chrome itself from the local `/_favicon/` endpoint.
 * **`scripting`**: to collect information about what items on webpages are clickable
 * **`search`**: to search for query words on Vomnibar using your browser's default search engine
 
 Note:
-* The "**browsing activity**" listed above actually includes a number of separate permissions: `tabs`, `<all_urls>` and
-  `webNavigation`.
+* The "**browsing activity**" listed above actually includes a number of separate permissions: `<all_urls>` and
+  `webNavigation`. Surfcast does not request the `tabs` permission: the `<all_urls>` host permission already provides
+  tab titles and URLs for normal web pages, and browser-internal pages (`chrome://...`) are intentionally left
+  unreadable.
 * Surfcast never deletes any browser history item, except on explicit user requests (such as <kbd>Shift+Delete</kbd>).
 
 
@@ -57,5 +58,5 @@ Surfcast registers a search key (`v`) for browser's [omnibox](https://developer.
 address bar). This makes the box work just like Vomnibar in omni mode.
 
 You may remove certain permissions without breaking Surfcast (note that some commands might fail as a result):
-* `webNavigation`, `contentSettings`, `notifications`, and `storage` may be removed.
+* `webNavigation`, `contentSettings`, and `storage` may be removed.
 * Certain manifest fields, including `commands`, `chrome_url_overrides`, and `omnibox`, can be removed safely.

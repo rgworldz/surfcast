@@ -74,6 +74,7 @@
   },
   "default_locale": "en",
   "description": "__MSG_description__",
+  "homepage_url": "https://github.com/rgworldz/surfcast",
   "host_permissions": [
     "<all_urls>"
   ],
@@ -101,7 +102,8 @@
     "downloads",
     "downloads.shelf",
     "cookies",
-    "contentSettings"
+    "contentSettings",
+    "notifications"
   ],
   "options_ui": {
     "page": "pages/options.html",
@@ -112,20 +114,18 @@
     "clipboardWrite",
     "favicon",
     "history",
-    "notifications",
     "offscreen",
     "scripting",
     "search",
     "sessions",
     "storage",
     "tabGroups",
-    "tabs",
     "webNavigation"
   ],
   "short_name": "Surfcast",
   "update_url": "https://clients2.google.com/service/update2/crx",
-  "version": "0.2.0",
-  "version_name": "0.2.0",
+  "version": "0.3.2",
+  "version_name": "0.3.2",
   "web_accessible_resources": [ {
     "resources": [ "content/*", "front/vomnibar*", "lib/*" ],
     "matches": [ "<all_urls>", "chrome-extension://*/*" ],

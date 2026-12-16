@@ -468,6 +468,30 @@ const parseKeyMappings_ = (wholeMappings: string): void => {
         registry.has(builtinToAdd[_i]) ||
         registry.set(builtinToAdd[_i], makeCommand_(builtinToAdd[_i + 1] as kCName, null))
       }
+      /* <leader>c (Screenshot/copy) can't ride the paired-token defaults string
+         above (its copy=true option token would break the key/command stride
+         and throw in makeCommand_), so register it with an options object
+         here; user mappings already in the registry win. */
+      const leaderCKey = `${leaderKey_()}c`
+      if (!registry.has(leaderCKey)) {
+        const copyItem = makeCommand_("captureTab", BgUtils_.safer_({ copy: true }))
+        copyItem && registry.set(leaderCKey, copyItem)
+      }
+      /* <leader>C (Screenshot/region) likewise carries options, so register
+         captureTab {copy:true, region:true} here; user mappings win. */
+      const leaderUpperCKey = `${leaderKey_()}C`
+      if (!registry.has(leaderUpperCKey)) {
+        const regionItem = makeCommand_("captureTab", BgUtils_.safer_({ copy: true, region: true }))
+        regionItem && registry.set(leaderUpperCKey, regionItem)
+      }
+      /* <leader>d (Delete all marks) likewise carries options, so register
+         Marks.clearAll (local+global defaults from its registry entry) here
+         at the leader root of the which-key box; user mappings win. */
+      const leaderDKey = `${leaderKey_()}d`
+      if (!registry.has(leaderDKey)) {
+        const clearItem = makeCommand_("Marks.clearAll", null)
+        clearItem && registry.set(leaderDKey, clearItem)
+      }
     }
     set_keyToCommandMap_(registry)
     shortcutRegistry_ = cmdMap
@@ -540,6 +564,7 @@ const hintLabelsPretty_: { [cmd: string]: string } = {
   "reload": "Reload",
   "reloadTab": "Reload tab",
   "reloadAllTabs": "Reload all tabs",
+  "goToRoot": "Go To Root/Homepage",
   "enterFindMode": "Find in page",
   "showHelp": "Help",
   "copyCurrentUrl": "Copy URL",
@@ -552,9 +577,12 @@ const hintLabelsPretty_: { [cmd: string]: string } = {
   "LinkHints.activateOpenInNewTab": "Link hints (new tab)",
   "Marks.activate": "Marks",
   "Marks.activateCreate": "Create mark",
+  "Marks.list": "Show marks",
+  "Marks.clearAll": "Delete all marks",
   "focusOrLaunch": "Settings",
   "focusOptions": "Settings",
   "clearHistory": "Clear History",
+  "captureTab": "Screenshot",
 }
 const hintLabel_ = (item: CommandsNS.Item): string => {
   const cmd = item.command_ as string
@@ -597,6 +625,14 @@ const hintLabel_ = (item: CommandsNS.Item): string => {
       } catch { /* not a URL: fall through to the pretty label */ }
     }
   }
+  if (cmd === "captureTab") {
+    const regionVal = typeof rawOpts === "string" ? extractOpt("region")
+        : rawOpts && typeof rawOpts === "object" ? (rawOpts as { region?: unknown }).region : ""
+    if (regionVal === "true" || regionVal === true) { return "Screenshot (region)" }
+    const copyVal = typeof rawOpts === "string" ? extractOpt("copy")
+        : rawOpts && typeof rawOpts === "object" ? (rawOpts as { copy?: unknown }).copy : ""
+    return copyVal === "true" || copyVal === true ? "Screenshot (copy)" : hintLabelsPretty_[cmd]
+  }
   const known = hintLabelsPretty_[cmd]
   if (known) { return known }
   const last = cmd.slice(cmd.lastIndexOf(".") + 1)
@@ -615,12 +651,11 @@ const populateKeyMap_ = (value: string | null): void => {
     rawValue = value
     if (hasFoundChanges) {
       set_keyFSM_(errors_ = null)
-      // Parse the migrated text in this same pass: upgradeKeyMappings below
+      // Parse the repaired text in this same pass: upgradeKeyMappings below
       // only persists the rewrite (with the update hook suppressed), so
-      // parsing the raw value here would leave the live FSM switching
-      // straight to the exact tab until the next service-worker restart.
-      value = /*#__NOINLINE__*/ migrateRecorderLines_(value!)
-      value = repairJunkLeaderLines_(value)
+      // parsing the raw value here would leave the live FSM stale
+      // until the next service-worker restart.
+      value = repairJunkLeaderLines_(value!)
       /*#__NOINLINE__*/ parseKeyMappings_(value)
     }
     const orderedKeys = BgUtils_.keys_(keyToCommandMap_),
@@ -774,7 +809,7 @@ const defaultKeyMappings_ = (leader: string = leaderKey_()): string =>
   ` ${leader}mh ` + AsC_("moveTabToFirst")                    + ` ${leader}ml ` + AsC_("moveTabToLast")                 +
   ` ${leader}mx ` + AsC_("removeTab")                         + ` ${leader}mX ` + AsC_("closeOtherTabs")                +
   ` ${leader}mL ` + AsC_("closeTabsOnLeft")                   + ` ${leader}mR ` + AsC_("closeTabsOnRight")              +
-  ` ${leader}mu ` + AsC_("restoreTab")                         + ` ${leader}mU ` + AsC_("restoreAllTabs")                +
+  ` ${leader}mu ` + AsC_("restoreTab")                         +
   (Build.NDEBUG ? "" : ` <a-s-f12> ${AsC_("debugBackground")} <s-f12> ${CNameLiterals.focusOptions}`)
 
 export const availableCommands_: { readonly [key in kCName]: CommandsNS.Description } & SafeObject = {
@@ -830,8 +865,10 @@ export const availableCommands_: { readonly [key in kCName]: CommandsNS.Descript
   "Marks.activateCreateMode": [ kBgCmd.marksActivate, kCxt.bg, 0, { mode: "create" } ],
   "Marks.activateGoto": [ kBgCmd.marksActivate, kCxt.bg, 0 ],
   "Marks.activateGotoMode": [ kBgCmd.marksActivate, kCxt.bg, 0 ],
+  "Marks.list": [ kBgCmd.marksActivate, kCxt.bg, 0, { mode: "list" } ],
   "Marks.clearGlobal": [ kBgCmd.clearMarks, kCxt.bg, 1 ],
   "Marks.clearLocal": [ kBgCmd.clearMarks, kCxt.bg, 1, { local: true } ],
+  "Marks.clearAll": [ kBgCmd.clearMarks, kCxt.bg, 1, { local: true, global: true } ],
   "Vomnibar.activate": [ kBgCmd.showVomnibar, kCxt.bg, 0 ],
   "Vomnibar.activateBookmarks": [ kBgCmd.showVomnibar, kCxt.bg, 1, { mode: "bookm" } ],
   "Vomnibar.activateBookmarksInNewTab": [ kBgCmd.showVomnibar, kCxt.bg, 1, { mode: "bookm", newtab: 1 } ],
@@ -1046,29 +1083,6 @@ if (!Build.NDEBUG) {
   ];
 }
 
-/** Recorder lines saved during the brief exact-page period:
- * `map <leader>v<key> focusOrLaunch url="<page>" reuse="reuse-in-cur-wnd"`
- * bypass showVomnibar entirely (always switch straight to the exact tab),
- * so a second tab of the same site never gets the omnibar list. Rewrite
- * them to the site-tabs form; origin replaces the exact path. Pure: callers
- * persist the result (see upgradeKeyMappings) and parse the migrated text. */
-const migrateRecorderLines_ = (value: string): string => {
-  let migrated: string | null = null
-  for (const line of value.split("\n")) {
-    const m = (<RegExpOne> /^(map!?\s+)(\S+)\s+focusOrLaunch\s+url="([^"]+)"\s+reuse="reuse-in-cur-wnd"\s*$/).exec(line)
-    if (!m || !(<RegExpOne> /^(?:<[^>]+>|.)v(?:<[^>]+>|.)$/).test(m[2])) { continue }
-    let origin = ""
-    try {
-      const u = new URL(m[3])
-      if (u.protocol === "http:" || u.protocol === "https:") { origin = u.origin }
-    } catch { /* not a URL: leave the line untouched */ }
-    if (!origin) { continue }
-    const replacement = `${m[1]}${m[2]} Vomnibar.activateTabSelection keyword="${origin}"`
-    migrated = (migrated ?? value).replace(line, (): string => replacement)
-  }
-  return migrated ?? value
-}
-
 /** Rows corrupted by an earlier bad leader rewrite: junk 1-2 letter prefix glued before
  * an angled former-leader token, e.g. `map cs<space>va …` (so `sv…` never matches).
  * Strip the junk + angled token and re-prefix with the current leader, keeping the
@@ -1100,7 +1114,7 @@ const repairJunkLeaderLines_ = (value: string): string => {
 const upgradeKeyMappings = (value: string): void => {
   let newFlags = "", prefix = `${kMappingsFlag.char0}${kMappingsFlag.char1}`
   if (!errors_ && flagDoesCheck_) { newFlags = `${prefix}${kMappingsFlag.noCheck}\n` }
-  const upgraded = repairJunkLeaderLines_(migrateRecorderLines_(value))
+  const upgraded = repairJunkLeaderLines_(value)
   const rewritten = newFlags && !upgraded.startsWith(prefix) ? newFlags + upgraded : upgraded
   if (rewritten !== value) {
     const old = updateHooks_.keyMappings

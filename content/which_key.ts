@@ -127,6 +127,45 @@ export const hideWhichKey = (): void => {
   }
 }
 
+/** Show a static [key, label] list in the which-key glass panel (marks list).
+ * Shares box_/hideWhichKey with the which-key popup; the caller owns any
+ * dismissal timer and key handling. */
+export const showListPanel = (title: string, entries: readonly MarksNS.ListEntry[]): void => {
+  hideWhichKey()
+  const panel = box_ = createElement_("div")
+  setClassName_s(panel, "R WK" + (entries.length > 7 ? " WK2" : "") + fgCache.d)
+  const headEl = createElement_("div")
+  setClassName_s(headEl, "WKT")
+  appendNode_s(headEl, new Text(title))
+  appendNode_s(panel, headEl)
+  const maxRows = 30
+  const row_ = (chipText: string, label: string): void => {
+    const row = createElement_("div")
+    setClassName_s(row, "WKR")
+    const chip = createElement_("span")
+    setClassName_s(chip, "WKK")
+    appendNode_s(chip, new Text(chipText))
+    const text = createElement_("span")
+    setClassName_s(text, "WKL")
+    appendNode_s(text, new Text(label))
+    appendNode_s(row, chip)
+    appendNode_s(row, text)
+    appendNode_s(panel, row)
+  }
+  if (entries.length) {
+    for (const [name, label] of entries.slice(0, maxRows)) { row_(name, label) }
+  } else {
+    row_("—", "No marks")
+  }
+  if (entries.length > maxRows) {
+    const more = createElement_("div")
+    setClassName_s(more, "WKF")
+    appendNode_s(more, new Text(`+${entries.length - maxRows} more`))
+    appendNode_s(panel, more)
+  }
+  addUIElement(panel, AdjustType.DEFAULT)
+}
+
 let yankBox_: HTMLDivElement | null = null
 let yankTimer_: ValidTimeoutID = TimerID.None
 

@@ -23,7 +23,7 @@ import {
   executeCommand
 } from "./run_commands"
 import { parseReuse, newTabIndex, openUrlWithActions } from "./open_urls"
-import { FindModeHistory_ } from "./tools"
+import { FindModeHistory_, Marks_ } from "./tools"
 import C = kBgCmd
 
 const DEBUG_OFFSCREEN: BOOL | boolean = false
@@ -337,11 +337,21 @@ export const findContentPort_ = (port: Port, type: KnownOptions<kBgCmd.marksActi
 
 export const marksActivate_ = (): void | kBgCmd.marksActivate => {
   let mode = get_cOptions<C.marksActivate>().mode, count = cRepeat < 2 || cRepeat > 10 ? 1 : cRepeat
-  const action = mode && (mode + "").toLowerCase() === "create" ? kMarkAction.create : kMarkAction.goto
+  const modeLower = mode && (mode + "").toLowerCase()
+  const action = modeLower === "create" ? kMarkAction.create
+      : modeLower === "list" ? kMarkAction.list : kMarkAction.goto
   const key = get_cOptions<C.marksActivate>().key
   const options: CmdOptions[kFgCmd.marks] = {
     a: action, n: !get_cOptions<C.marksActivate>().storeCount, s: get_cOptions<C.marksActivate>().swap !== true,
     t: "", o: get_cOptions<C.marksActivate, true>() as OpenPageUrlOptions & Req.FallbackOptions
+  }
+  if (action === kMarkAction.list) {
+    options.list = Marks_.list_(cPort.s.url_ || "", !!cPort.s.incognito_)
+    void Promise.resolve(trans_("mBeginList")).then((title): void => {
+      options.t = title
+      portSendFgCmd(cPort, kFgCmd.marks, true, options, count)
+    })
+    return
   }
   if (typeof key === "string" && key.trim().length === 1) {
     options.a = kMarkAction.goto
@@ -351,6 +361,9 @@ export const marksActivate_ = (): void | kBgCmd.marksActivate => {
   }
   void Promise.resolve(trans_(action === kMarkAction.create ? "mBeginCreate" : "mBeginGoto")).then((title): void => {
     options.t = title
+    // Show the available (goto) / taken (create) mark keys in the prompt
+    // panel (content/marks.ts).
+    options.list = Marks_.list_(cPort.s.url_ || "", !!cPort.s.incognito_)
     portSendFgCmd(cPort, kFgCmd.marks, true, options, count)
   })
 }
@@ -505,12 +518,23 @@ export const handleImageUrl = (url: `data:${string}` | "", buffer: Blob | null
 export const captureTab = (tabs: [Tab] | undefined, resolve: OnCmdResolved): void | kBgCmd.captureTab => {
   const show = get_cOptions<C.captureTab>().show, copy = !!get_cOptions<C.captureTab>().copy,
   rawDownload = get_cOptions<C.captureTab>().download, download = copy ? rawDownload === true : rawDownload !== false,
-  png = !!get_cOptions<C.captureTab>().png, richText = !!get_cOptions<C.captureTab>().richText
+  png = !!get_cOptions<C.captureTab>().png, richText = !!get_cOptions<C.captureTab>().richText,
+  region = !!get_cOptions<C.captureTab>().region
   let jpeg = png ? 0 : Math.min(Math.max(get_cOptions<C.captureTab, true>().jpeg! | 0, 0), 100)
   const cb = (url?: string): void => {
     if (!url) {
       cPort && showHUD("Can not capture " + (isExt ? "injected extensions" : "this tab"))
       resolve(0); return runtimeError_()
+    }
+    if (region) {
+      const topPort = cPort && (getFrames_(cPort)?.top_ || cPort)
+      if (topPort) {
+        portSendFgCmd(topPort, kFgCmd.captureRegion, true, {
+          u: url, title, copy, download, jpeg, png, richText
+        }, 1)
+      }
+      resolve(topPort ? 1 : 0)
+      return
     }
     const actions = (show ? kTeeTask.ShowImage : 0) | (download ? kTeeTask.Download : 0)
         | (copy ? kTeeTask.CopyImage : 0)
@@ -526,9 +550,9 @@ export const captureTab = (tabs: [Tab] | undefined, resolve: OnCmdResolved): voi
       resolve(ok)
     } : resolve, title, ((richText || "") + "").includes("name") ? title : "", doShow)
   }
-  const tab = tabs && tabs[0], isExt = !!tab && tab.url.startsWith(location.protocol)
+  const tab = tabs && tabs[0], isExt = !!tab && getTabUrl(tab).startsWith(location.protocol)
   const tabId = tab ? tab.id : curTabId_, wndId = tab ? tab.windowId : curWndId_
-  let title = tab ? tab.title : "Tab" + tabId
+  let title = tab && tab.title || "Tab" + tabId
   title = get_cOptions<C.captureTab>().name === "title" ? title
       : BgUtils_.now().replace(<RegExpG & RegExpSearchable<0>> /[-: ]/g, s => s === " " ? "_" : "") + "-" + title
   title = title.replace(BgUtils_.getImageExtRe_(), "")
@@ -762,7 +786,7 @@ export const blurInsertOnTabChange = (tab: Tab | undefined): void => {
   }
   const frames = tab ? framesForTab_.get(tab.id) : null
   if (runtimeError_() || !frames
-      || blur && blur !== true && !matchSimply_(blur, frames.cur_.s.frameId_ ? frames.cur_.s.url_ : tab!.url)) {
+      || blur && blur !== true && !matchSimply_(blur, frames.cur_.s.frameId_ ? frames.cur_.s.url_ : getTabUrl(tab!))) {
     // use `.url_` directly: faster is better
     fallback && runNextCmdBy(1, fallback)
     return runtimeError_()

@@ -39,6 +39,7 @@
   "jsFail": "Here's not allowed to eval JS scripts",
   "mBeginCreate": "Create mark…",
   "mBeginGoto": "Go to mark…",
+  "mBeginList": "Available marks",
   "mCreate": "Created",
   "mJumpTo": "Jumped to",
   "mLastMark": "last",

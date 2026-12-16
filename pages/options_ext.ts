@@ -53,6 +53,7 @@ const showHelp = (event?: EventToPrevent | "force" | void | null): void => {
 };
 
 $<ElementWithDelay>("#showCommands").onclick = showHelp
+$<ElementWithDelay>("#remapCommandsHelp").onclick = showHelp
 
 ExclusionRulesOption_.prototype.sortRules_ = function (this: ExclusionRulesOption_
     , element?: HTMLElement): void {

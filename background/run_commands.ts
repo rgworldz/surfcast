@@ -4,7 +4,7 @@ import {
   substitute_, readInnerClipboard_, CONST_, OnChrome
 } from "./store"
 import * as BgUtils_ from "./utils"
-import { Tabs_, runtimeError_, getCurTab, getCurShownTabs_, tabsGet, import2 } from "./browser"
+import { Tabs_, runtimeError_, getCurTab, getCurShownTabs_, tabsGet, getTabUrl, import2 } from "./browser"
 import { headClipNameRe_, tailClipNameRe_, tailSedKeysRe_ } from "./normalize_urls"
 import {
   ensureInnerCSS, ensuredExitAllGrab, indexFrame, showHUD, getCurFrames_, refreshPorts_, waitForPorts_
@@ -506,7 +506,7 @@ export const runNextOnTabLoaded = (options: OpenUrlOptions | Req.FallbackOptions
       // not check injection status - let the command of `wait for="ready"` check it
       // so some commands not using cPort can run earlier
       if (!isTimedOut && !framesForTab_.has(tab1.id) // on Vivaldi in Win 10 VM, it reports "complete" too early
-          && (callback || tab1.url.startsWith(location.protocol))) {
+          && (callback || getTabUrl(tab1).startsWith(location.protocol))) {
         return
       }
       setupSingletonCmdTimer(0)

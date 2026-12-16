@@ -52,7 +52,7 @@ interface BgCmdOptions {
     extUrl: boolean
     key?: string
     local?: boolean
-    mode: "create" | /* all others are treated as "goto"  */ "goto" | "goTo"
+    mode: "create" | "list" | /* all others are treated as "goto"  */ "goto" | "goTo"
     type: null | "tab" | "frame"
     swap: boolean // swap meanings of shiftKey
     prefix: true | false
@@ -77,12 +77,13 @@ interface BgCmdOptions {
     richText?: "" | "with-name"
     name: "" | "title"
     show: boolean; download: boolean; /** only on Firefox */ copy: boolean
+    /** capture region picker in the top frame instead of acting on the full image */ region: boolean
   } & Pick<OpenPageUrlOptions, "reuse" | "replace" | "position" | "window">
   [kBgCmd.clearCS]: { type: chrome.contentSettings.ValidTypes }
   [kBgCmd.clearFindHistory]: {}
   [kBgCmd.addSiteTabShortcut]: {}
   [kBgCmd.clearHistory]: {}
-  [kBgCmd.clearMarks]: Pick<BgCmdOptions[kBgCmd.marksActivate], "type"> & { local: boolean; all: boolean }
+  [kBgCmd.clearMarks]: Pick<BgCmdOptions[kBgCmd.marksActivate], "type"> & { local: boolean; all: boolean; global: boolean }
       & Req.FallbackOptions
   [kBgCmd.copyWindowInfo]: UserSedOptions & LimitedRangeOptions & TabFilterOptions & {
     keyword: string
@@ -370,8 +371,10 @@ interface CmdNameIds {
   "Marks.activateCreateMode": kBgCmd.marksActivate
   "Marks.activateGoto": kBgCmd.marksActivate
   "Marks.activateGotoMode": kBgCmd.marksActivate
+  "Marks.list": kBgCmd.marksActivate
   "Marks.clearGlobal": kBgCmd.clearMarks
   "Marks.clearLocal": kBgCmd.clearMarks
+  "Marks.clearAll": kBgCmd.clearMarks
   "Vomnibar.activate": kBgCmd.showVomnibar
   "Vomnibar.activateBookmarks": kBgCmd.showVomnibar
   "Vomnibar.activateBookmarksInNewTab": kBgCmd.showVomnibar

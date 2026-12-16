@@ -257,7 +257,7 @@ declare const enum kBgCmd {
 declare const enum kFgCmd {
   callTee, findMode, linkHints, marks, scroll, visualMode, vomnibar, insertMode, toggle,
   passNextKey, goNext, autoOpen, focusInput, editText, scrollSelect, toggleStyle, dispatchEventCmd, showHelpDialog,
-  framesGoBack, goToMark, captureKey,
+  framesGoBack, goToMark, captureKey, captureRegion,
   END, ENDS = "END",
 }
 
@@ -363,11 +363,12 @@ declare const enum kScFlag { scBy = 0, INC = 1, TO = 2, toMin = 2, toMax = 3, _m
 interface CmdOptions {
   [kFgCmd.linkHints]: HintsNS.Options;
   [kFgCmd.marks]: {
-    /** action */ a: kMarkAction.goto | kMarkAction.create
+    /** action */ a: kMarkAction.goto | kMarkAction.create | kMarkAction.list
     /** not store a persistent mark for number keys */ n: boolean
     /** swap shiftKey */ s: boolean
     /** action title */ t: string
     /** extra options */ o: OpenPageUrlOptions & Req.FallbackOptions
+    /** available marks for the list action: [markName, label] pairs */ list?: readonly MarksNS.ListEntry[]
   }
   [kFgCmd.scroll]: {
     /** continuous */ $c?: kKeyCode;
@@ -399,6 +400,15 @@ interface CmdOptions {
     normal?: boolean | "force"; expect: "<any-key>"; consume?: boolean; ignoreCase?: boolean
   } & Req.FallbackOptions
   [kFgCmd.captureKey]: { cancel?: boolean; t?: string; ok?: boolean }
+  [kFgCmd.captureRegion]: {
+    /** captured visible tab (data: URL) */ u: string
+    title: string
+    copy: boolean
+    download: boolean
+    jpeg: number
+    png: boolean
+    richText: boolean
+  }
   [kFgCmd.framesGoBack]: (Pick<OpenUrlOptions, "reuse" | "position"> & { r?: null }
       | { r: 1 } & ({ u: string; hard?: undefined } | { u?: undefined; hard?: boolean })) & Req.FallbackOptions
   [kFgCmd.goToMark]: {
@@ -540,6 +550,7 @@ declare const enum kMarkAction {
   goto = 0,
   create = 1,
   clear = 2,
+  list = 3,
   _mask = "mask",
 }
 
@@ -639,7 +650,7 @@ interface FgReq {
     /** all command options */ n: OpenPageUrlOptions & Req.FallbackOptions
     /** copied */ c: boolean | "urls" | "any-urls" | undefined;
   };
-  [kFgReq.onFrameFocused]: {};
+  [kFgReq.onFrameFocused]: { /** osDark */ d?: boolean };
   [kFgReq.checkIfEnabled]: {
     /** url */ u: string;
   };

@@ -99,6 +99,8 @@ declare namespace CompletersNS {
 
 declare namespace MarksNS {
   type ScrollInfo = readonly [ x: number, y: number, hash?: string, ...exArgs: unknown[] ]
+  /** one entry of the available-marks list: [markName, displayLabel] */
+  type ListEntry = readonly [name: string, label: string]
   interface ScrollableMark {
     scroll: ScrollInfo;
   }

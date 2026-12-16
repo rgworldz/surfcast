@@ -15,7 +15,7 @@ import { createSearchUrl_ } from "./normalize_urls"
 import { parseSearchUrl_ } from "./parse_urls"
 import * as settings_ from "./settings"
 import { requireURL_, complainNoSession, showHUD, complainLimits, getPortUrl_, showHUDEx, getCurFrames_ } from "./ports"
-import { resolveThemeStyles_, setMediaState_ } from "./ui_css"
+import { setMediaState_ } from "./ui_css"
 import { trans_, I18nNames, extTrans_ } from "./i18n"
 import { stripKey_ } from "./key_mappings"
 import {
@@ -340,7 +340,7 @@ set_bgC_([
         }
         pos = pos >= 0 ? pos : bookmarkCache_.bookmarks_.length
         for (const tab of tabs) {
-          browser_.bookmarks.create({ parentId: pid, title: tab.title, url: getTabUrl(tab), index: pos++ }
+          browser_.bookmarks.create({ parentId: pid, title: tab.title || "", url: getTabUrl(tab), index: pos++ }
               , runtimeError_)
         }
         showHUD(`Added ${count} bookmark${count > 1 ? "s" : ""}.`)
@@ -368,6 +368,15 @@ set_bgC_([
     const p = cPort
         && findContentPort_(cPort, get_cOptions<C.clearMarks, true>().type, !!get_cOptions<C.clearMarks>().local)
     void Promise.resolve(p).then((port2): void => {
+    if (get_cOptions<C.clearMarks>().local && get_cOptions<C.clearMarks>().global) {
+      // Delete-all-marks (<leader>d / Marks.clearAll): this site's local
+      // marks plus all global marks in one press, one combined HUD count.
+      const localUrl = port2 ? port2.s.url_ : ""
+      const total = (localUrl ? Marks_.clear_(localUrl, true) : 0) + Marks_.clear_(undefined, true)
+      showHUD(`${total} mark${total === 1 ? "" : "s"} removed`)
+      resolve(total > 0 ? 1 : 0)
+      return
+    }
     const removed = get_cOptions<C.clearMarks>().local ? get_cOptions<C.clearMarks>().all ? Marks_.clear_("#")
           : void requireURL_<kFgReq.marks>({ H: kFgReq.marks, U: 0, c: kMarkAction.clear
               , f: parseFallbackOptions(get_cOptions<C.clearMarks, true>()) }, true, 1, port2)
@@ -860,7 +869,7 @@ set_bgC_([
         setMediaState_(MediaNS.kName.PrefersColorScheme, enable, 2)
       } else {
         styles = enable === oldEnabled ? styles : enable ? styles + toggled : extSt.replace(toggled, " ")
-        styles = resolveThemeStyles_(styles.trim().replace(BgUtils_.spacesRe_, " "))
+        styles = styles.trim().replace(BgUtils_.spacesRe_, " ")
         omniPayload_.t = styles
         settings_.broadcastOmniConf_({ t: styles })
       }
@@ -1029,27 +1038,27 @@ set_bgC_([
     // Register the capture and tell the content script to capture NOW, before resolving the site origin
     // asynchronously: waiting for getCurTab first loses the race against a fast next keypress, which then
     // falls through to the normal key FSM (e.g. `g` opening the `G …` which-key popup instead of being captured).
-    const originPromise = new Promise<string>((resolveOrigin): void => {
+    const urlPromise = new Promise<string>((resolveUrl): void => {
       getCurTab((tabs): void => {
         const tab = tabs && tabs[0], url = tab && getTabUrl(tab)
-        let origin = ""
+        let pageUrl = ""
         try {
           const u = new URL(url || "")
-          if (u.protocol === "http:" || u.protocol === "https:") { origin = u.origin }
+          if (u.protocol === "http:" || u.protocol === "https:") { pageUrl = url }
         } catch { /* not a web page */ }
-        resolveOrigin(origin)
+        resolveUrl(pageUrl)
       })
     })
-    const pending = { port, originPromise }
+    const pending = { port, urlPromise }
     set_pendingSiteShortcut_(pending)
     portSendFgCmd(port, kFgCmd.captureKey, true, {}, 1)
-    void originPromise.then((origin): void => {
+    void urlPromise.then((pageUrl): void => {
       if (pendingSiteShortcut_ !== pending) { return }
-      if (!origin) {
+      if (!pageUrl) {
         set_pendingSiteShortcut_(null)
         showHUDEx(port, "noSiteForShortcut", 1, [])
       } else {
-        showHUDEx(port, "captureKeyPrompt", 0, [origin])
+        showHUDEx(port, "captureKeyPrompt", 0, [pageUrl])
       }
     })
     resolve(1)

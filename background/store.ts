@@ -130,8 +130,8 @@ export let keyFSM_: KeyFSM | null = null
 export let keyHintLabels_: SafeDict<string> | null = null
 export let mappedKeyRegistry_: SafeDict<string> | null = null
 export let keyToCommandMap_: Map<string, CommandsNS.Item>
-/** pending addSiteTabShortcut capture: next key from this port registers a site-tabs shortcut for the resolved origin */
-export let pendingSiteShortcut_: { port: Frames.Port, originPromise: Promise<string> } | null = null
+/** pending addSiteTabShortcut capture: next key from this port registers an exact-page shortcut for the resolved page URL */
+export let pendingSiteShortcut_: { port: Frames.Port, urlPromise: Promise<string> } | null = null
 export const set_pendingSiteShortcut_ = (v: typeof pendingSiteShortcut_): void => { pendingSiteShortcut_ = v }
 export let mappedKeyTypes_ = kMapKey.NONE
 export const innerClipboard_: ReadonlyMap<string, string> = new Map<string, string>()
@@ -277,7 +277,7 @@ export const CONST_ = {
   OffscreenFrame_: "/front/offscreen.html",
   HelpDialogJS: "/background/help_dialog.js" as const,
   OptionsPage_: GlobalConsts.OptionsPage as string, Platform_: "browser", BrowserName_: "",
-  HomePage_: "the upstream repository",
+  HomePage_: "https://github.com/rgworldz/surfcast",
   GlobalCommands_: null as never as StandardShortcutNames[],
   ShowPage_: "/pages/show.html",
   VomnibarPageInner_: "", VomnibarScript_: "/front/vomnibar.js", VomnibarScript_f_: ""

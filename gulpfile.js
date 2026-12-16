@@ -414,7 +414,8 @@ var Tasks = {
     print("Save manifest file: " + file);
   },
   manifest: [["min/content", "min/bg"], "_manifest"],
-  dist: [["build/ts"], ["static", "manifest", "min/others", function (done) {
+  dist: function (cb) {
+    gulp.series("build/ts", gulp.parallel("static", "manifest", "min/others", function (done) {
     const rands = Object.setPrototypeOf(gulpUtils.getRandMap() || {}, null), names = Object.keys(rands)
     let cmd = "", isEdge = getBuildItem("EdgeC") == 1;
     Object.keys(process.env).filter(i => i.startsWith("BUILD_"))
@@ -442,7 +443,13 @@ var Tasks = {
       }
     }
     done()
-  }]],
+    }), "_clean_build")(cb);
+  },
+  // Drop transpiled intermediates from the shipped folder: Chrome counts every
+  // file under dist/ toward extension size, and nothing loads .build at runtime.
+  _clean_build: function() {
+    return cleanByPath([".build/**", ".*.build"], DEST);
+  },
   "dist/": ["dist"],
 
   build: ["dist"],

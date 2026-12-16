@@ -100,8 +100,10 @@ const pageRequestHandlers_: {
     const url = convertToUrl_(req[0], null, req[1])
     return [url, lastUrlType_]
   },
-  /** kPgReq.updateMediaQueries: */ (): PgReq[kPgReq.updateMediaQueries][1] => {
-    MediaWatcher_.RefreshAll_()
+  /** kPgReq.updateMediaQueries: */ (req): PgReq[kPgReq.updateMediaQueries][1] => {
+    typeof req === "boolean" && settingsCache_.autoDarkMode === 2
+        ? MediaWatcher_.setResolved_(MediaNS.kName.PrefersColorScheme, req)
+        : MediaWatcher_.RefreshAll_()
   },
   /** kPgReq.whatsHelp: */ (): PgReq[kPgReq.whatsHelp][1] => {
     const cmdRegistry = keyToCommandMap_.get("?")

@@ -1,4 +1,4 @@
-import { loc_, locHref, OnFirefox, timeout_ } from "../lib/utils"
+import { loc_, locHref, OnFirefox, timeout_, clearTimeout_ } from "../lib/utils"
 import {
   createElement_, dispatchEvent_, newEvent_, scrollingEl_, textContent_s, OnDocLoaded_
 } from "../lib/dom_utils"
@@ -6,6 +6,7 @@ import { post_, runFallbackKey } from "./port"
 import { hudHide, hudShow, hudTip, hud_tipTimer } from "./hud"
 import { removeHandler_, getMappedKey, isEscape_, replaceOrSuppressMost_, hasShift_ff } from "../lib/keyboard_utils"
 import { makeElementScrollBy_ } from "./scroller"
+import { hideWhichKey, showListPanel } from "./which_key"
 
 // [1..9]
 let previous: MarksNS.ScrollInfo[] = []
@@ -34,8 +35,47 @@ export const setPreviousMarkPosition = (idx: number): void => {
   previous[idx] = arr
 }
 
+/* Marks.list: show the available local+global marks in the which-key panel;
+   pressing a listed mark key jumps to it (shift = local, like Marks.activate
+   goto), any other key/Esc/timeout just dismisses the panel. */
+const showMarksList_ = (options: CmdOptions[kFgCmd.marks]): void => {
+  const entries = options.list || []
+  showListPanel(options.t || "Marks", entries)
+  const hideTimer = timeout_((): void => { removeHandler_(kHandler.marks); hideWhichKey() }, 10000)
+  replaceOrSuppressMost_(kHandler.marks, (event): HandlerResult => {
+    if (event.i === kKeyCode.ime) { return HandlerResult.Nothing }
+    clearTimeout_(hideTimer)
+    removeHandler_(kHandler.marks)
+    hideWhichKey()
+    const keyChar = getMappedKey(event, kModeId.Marks)
+    if (isEscape_(keyChar) || keyChar.length !== 1) { return HandlerResult.Prevent }
+    let listed = false
+    for (const entry of entries) { if (entry[0] === keyChar) { listed = true; break } }
+    if (!listed) { return HandlerResult.Suppress }
+    const local = (OnFirefox ? hasShift_ff!(event.e) : event.e.shiftKey) !== options.s
+    options.a = kMarkAction.goto
+    post_<kFgReq.marks>({
+      H: kFgReq.marks, c: options, l: local, k: event.i, n: keyChar,
+      s: local ? localStorage.getItem(`surfcastMark|${locHref().split("#", 1)[0]}|${keyChar}`) || 0 : 0,
+      u: locHref()
+    });
+    return HandlerResult.Prevent
+  })
+}
+
 export const activate = (options: CmdOptions[kFgCmd.marks], count: number): void => {
-  hudShow(kTip.raw, options.t)
+  if (options.a === kMarkAction.list) { showMarksList_(options); return }
+  /* Goto/create with available marks: show them as a which-key-style panel
+     (like the leader hint) instead of the bare HUD prompt — in goto mode the
+     keys you can jump to, in create mode the keys already taken; pressing a
+     key still runs the goto/create logic below. No marks -> HUD prompt. */
+  const entries = options.a === kMarkAction.goto || options.a === kMarkAction.create
+      ? options.list || [] : []
+  if (entries.length) {
+    showListPanel(options.t || "Marks", entries)
+  } else {
+    hudShow(kTip.raw, options.t)
+  }
   replaceOrSuppressMost_(kHandler.marks, (event): HandlerResult => {
   let storage: typeof localStorage, local: boolean
   if (event.i === kKeyCode.ime) { return HandlerResult.Nothing }
@@ -45,6 +85,7 @@ export const activate = (options: CmdOptions[kFgCmd.marks], count: number): void
     return HandlerResult.Suppress
   }
   removeHandler_(kHandler.marks)
+  hideWhichKey()
   keyChar < kChar.minNotNum && keyChar > kChar.maxNotNum && options.n && (count = +keyChar || 10, keyChar = "'")
   if (isEscape_(keyChar)) {
     hudHide()

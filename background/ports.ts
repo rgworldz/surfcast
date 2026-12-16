@@ -320,7 +320,7 @@ const formatPortSender = (port: Port): Frames.Sender => {
     flags_: Frames.Flags.blank, status_: Frames.Status.enabled,
     incognito_: tab != null ? tab.incognito : false,
     tabId_: tab != null ? tab.id : -3,
-    url_: OnEdge ? sender.url || tab != null && tab.url || "" : sender.url!
+    url_: OnEdge ? sender.url || (tab ? getTabUrl(tab) : "") : sender.url!
   }
 }
 
@@ -378,7 +378,8 @@ export const getPortUrl_ = (port?: Port | null, ignoreHash?: boolean, noSender?:
         webNav ? {tabId: port.s.tabId_, frameId: port.s.frameId_}
           : port.s.tabId_ satisfies Parameters<typeof tabsGet>[0] as never,
         (tab?: chrome.webNavigation.GetFrameResultDetails | Tab | null): void => {
-      const url = tab ? tab.url : ""
+      // `tabsGet` returns no URL for pages outside host permissions (no "tabs" permission)
+      const url = tab ? getTabUrl(tab as Tab) : ""
       if (!url && request) {
         (request as Req.bgUrl<kFgReq>).N = kBgReq.url
         safePost(port!, request as Req.bg<kBgReq.url>)

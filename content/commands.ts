@@ -51,6 +51,7 @@ import {
   wrap_enable_bubbles, set_lastBubbledHovered_
 } from "./async_dispatcher"
 import { showFrameMask } from "./request_handlers"
+import { activate_ as screenshotActivate_ } from "./screenshot"
 /* eslint-disable @typescript-eslint/no-floating-promises */
 
 export const RSC = "readystatechange"
@@ -705,5 +706,6 @@ set_contentCommands_([
     }
   },
   /* kFgCmd.goToMark: */ goToMark_,
-  /* kFgCmd.captureKey: */ (options: CmdOptions[kFgCmd.captureKey]): void => { armKeyCapture_(options) }
+  /* kFgCmd.captureKey: */ (options: CmdOptions[kFgCmd.captureKey]): void => { armKeyCapture_(options) },
+  /* kFgCmd.captureRegion: */ (options: CmdOptions[kFgCmd.captureRegion]): void => { screenshotActivate_(options) }
 ])

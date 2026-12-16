@@ -342,7 +342,7 @@ export const sortTabsByCond_ = (allTabs: Readonly<Tab>[]
       work = 1
     } else if (key.startsWith("host") || key === "url") {
       list[0].rhost || list.forEach(i => {
-        const url = i.tab.url, start = url.indexOf("://") + 3, end = start > 3 ? url.indexOf("/", start) : 0
+        const url = getTabUrl(i.tab), start = url.indexOf("://") + 3, end = start > 3 ? url.indexOf("/", start) : 0
         if (end < start) { i.rhost = url; return }
         const host = url.slice(start, end), colon = host.lastIndexOf(":")
         const isIPv6 = colon > 0 && host.lastIndexOf(":", colon - 1) > 0
@@ -356,8 +356,8 @@ export const sortTabsByCond_ = (allTabs: Readonly<Tab>[]
     }
     if (work < 0) { continue }
     list.sort((a, b): number => (work === 1 ? a.time! - b.time!
-        : work < 4 ? compareStr(a.rhost!, b.rhost!) || (work === 3 ? compareStr(a.tab.url, b.tab.url) : 0)
-        : work === 4 ? compareStr(a.tab.title, b.tab.title)
+        : work < 4 ? compareStr(a.rhost!, b.rhost!) || (work === 3 ? compareStr(getTabUrl(a.tab), getTabUrl(b.tab)) : 0)
+        : work === 4 ? compareStr(a.tab.title || "", b.tab.title || "")
         : work === 5 ? a.tab.id - b.tab.id
         : work === 6 ? a.tab.windowId - b.tab.windowId
         : a.ind - b.ind) * scale

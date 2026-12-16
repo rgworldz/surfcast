@@ -107,6 +107,67 @@ check("version fields in sync (package.json == manifest.json version/version_nam
       return /^\d+\.\d+\.\d+$/.test(v) && m.version === v && m.version_name === v;
     })(),
     "bump package.json + manifest.json together on major changes (AGENTS.md Build & verify)");
+check("homepage_url present and matches the HomePage_ default; wiki/help redirects are absolute upstream (surfcast://home and surfcast://wiki/* docs links)",
+    (() => {
+      const hp = JSON.parse(read("manifest.json")).homepage_url || "";
+      return /^https?:\/\/[^/\s]+/.test(hp) && read("background/store.ts").includes(`HomePage_: "${hp}"`)
+        && read("background/normalize_urls.ts").includes("https://github.com/gdh1995/vimium-c/wiki");
+    })(),
+    "manifest.json homepage_url feeds CONST_.HomePage_ (background/settings.ts); without it surfcast://home links resolve to a bogus extension-relative path (ERR_FILE_NOT_FOUND). The fork wiki is empty, so wiki/help redirects must stay absolute upstream URLs");
+check("“Remap keys and commands” opens the help popup, not an external page (remapCommandsHelp wired to showHelp)",
+    read("pages/options.html").includes('id="remapCommandsHelp"')
+    && !read("pages/options.html").includes("surfcast://home#custom-key-mappings")
+    && read("pages/options_ext.ts").includes('("#remapCommandsHelp").onclick = showHelp'),
+    "pages/options.html #remapCommandsHelp (data-delay) + pages/options_ext.ts onclick=showHelp must open the help dialog like #showCommands");
+check("which-key label for goToRoot reads “Go To Root/Homepage” (hintLabelsPretty_ override)",
+    read("background/key_mappings.ts").includes('"goToRoot": "Go To Root/Homepage"'),
+    "background/key_mappings.ts hintLabelsPretty_ must override the humanized “Go To Root” fallback for goToRoot");
+check("Marks.list command shows available marks (registry mode=list + enumeration + panel)",
+    read("background/key_mappings.ts").includes('"Marks.list"')
+    && read("background/tools.ts").includes("list_ (this: void, url: string, incognito: boolean)")
+    && read("content/marks.ts").includes("showMarksList_")
+    && read("content/which_key.ts").includes("showListPanel"),
+    "Marks.list must alias marksActivate with mode:list, enumerate Marks_.list_() in background/tools.ts, and render via showListPanel in content");
+check("Marks.activate goto/create prompts show available mark keys in the panel (bg attaches list, content renders it)",
+    read("background/frame_commands.ts").includes("options.list = Marks_.list_")
+    && read("content/marks.ts").includes("options.a === kMarkAction.goto || options.a === kMarkAction.create"),
+    "background/frame_commands.ts marksActivate_ must attach Marks_.list_() for the goto/create prompts; content/marks.ts activate() must showListPanel(entries) instead of the bare HUD when marks exist");
+check("captureTab copy is bound to <leader>c and region screenshot to <leader>C in the built-in defaults; no <leader>s download binding (leader which-key box)",
+    !read("background/key_mappings.ts").includes("${leader}s")
+    && read("background/key_mappings.ts").includes("${leaderKey_()}c")
+    && read("background/key_mappings.ts").includes('safer_({ copy: true })')
+    && read("background/key_mappings.ts").includes("${leaderKey_()}C")
+    && read("background/key_mappings.ts").includes("safer_({ copy: true, region: true })")
+    && read("background/frame_commands.ts").includes("kFgCmd.captureRegion")
+    && read("content/screenshot.ts").includes("activate_")
+    && read("content/commands.ts").includes("kFgCmd.captureRegion"),
+    "background/key_mappings.ts parseKeyMappings_ must register `${leader}c` as captureTab {copy:true} and `${leader}C` as captureTab {copy:true, region:true} programmatically (option tokens in the paired defaults string break the key/command stride), background/frame_commands.ts must forward region captures as kFgCmd.captureRegion, and defaultKeyMappings_ must not bind `${leader}s` to captureTab");
+check("recent-sessions completions skip closed tabs without a URL (getRecentSessions_ guard)",
+    (() => { const s = read("background/browsing_data_manager.ts");
+      const at = s.indexOf("getRecentSessions_");
+      return at >= 0 && s.slice(at, at + 4000).includes("if (!url) { continue }")
+        && s.includes("if (!a || a.length >= 400"); })(),
+    "background/browsing_data_manager.ts getRecentSessions_ must skip session entries whose tab url is undefined (no tabs permission), otherwise Vomnibar history completions crash in UrlDecoder_.decodeURL_ and the launcher never renders");
+check("<leader>d deletes all marks (Marks.clearAll registered programmatically at the leader root)",
+    read("background/key_mappings.ts").includes("${leaderKey_()}d")
+    && read("background/key_mappings.ts").includes('"Marks.clearAll"')
+    && read("background/all_commands.ts").includes("Marks_.clear_(localUrl, true)"),
+    "background/key_mappings.ts parseKeyMappings_ must register `${leader}d` as Marks.clearAll and background/all_commands.ts clearMarks must clear local(this site)+global together");
+check("site recorder saves the whole exact page URL and no origin migration rewrites it (focusOrLaunch form)",
+    read("background/request_handlers.ts").includes('focusOrLaunch url="${pageUrl}"')
+    && read("background/all_commands.ts").includes("pageUrl = url")
+    && !read("background/key_mappings.ts").includes("migrateRecorderLines_"),
+    "background/request_handlers.ts recorder must save `focusOrLaunch url=\"<full page URL>\" reuse=\"reuse-in-cur-wnd\"`, background/all_commands.ts must resolve the full tab URL, and background/key_mappings.ts must not migrate recorder lines back to the origin");
+check("filter-mode hint labels derive from link text (assignTextLabels_ in hint_filters)",
+    read("content/hint_filters.ts").includes("assignTextLabels_"),
+    "content/hint_filters.ts initFilterEngine must assign text-derived labels in filter mode");
+check("text labels stay short and are typed label-first (home-row suffix + labelSeq_ in hint_filters)",
+    (() => { const s = read("content/hint_filters.ts");
+      return s.includes("kLabelSuffix") && s.includes("labelSeq_") && s.includes("labelDead_"); })(),
+    "assignTextLabels_ must cap labels at stem+home-row suffix (never extend into link text) and matchHintsByKey must narrow by label prefix with dead-end fall-back to text filtering");
+check("dist build stays lightweight (_clean_build drops transpiled intermediates from dist/)",
+    read("gulpfile.js").includes("_clean_build") && read("gulpfile.js").includes('cleanByPath([".build/**"'),
+    "gulpfile.js dist task must end with _clean_build so Chrome doesn't count dist/.build toward extension size");
 
 // Light/dark theming: a theme's in-page palette (index 19 = hudBg) and its
 // Vomnibar color-scheme must agree, or the D class and the palette disagree.
@@ -156,16 +217,16 @@ check("Default palette ships both light and dark variants (25 tokens, contrastin
     && (luminance(lightVals[19]) || 0) > .6 && (luminance(darkVals[19]) || 1) <= .6,
     `light: ${lightVals.length} tokens, dark: ${darkVals.length} tokens`);
 check("Default palette and D class follow the effective (theme or auto) mode",
-    uiCss.includes("effectiveDark_() ? defaultDarkVals_ : defaultLightVals_")
+    uiCss.includes("dark ? defaultDarkVals_ : defaultLightVals_")
     && /setMediaState_[\s\S]*?themeLight_\(\)[\s\S]*?reloadCSS_\(MergeAction\.rebuildAndBroadcast\)/.test(uiCss),
     "background/ui_css.ts themeVarsBlock_ + setMediaState_");
-check("paired theme families follow the OS appearance (resolver wired into in-page + Vomnibar styles)",
-    uiCss.includes("themePairs_") && uiCss.includes("resolveThemeStyles_") && uiCss.includes("mediaDark_()")
-    && uiCss.includes("mediaResolved_mv3")
-    && read("background/tools.ts").includes("resolveThemeStyles_(finalStyles)")
-    && read("background/all_commands.ts").includes("resolveThemeStyles_(styles")
-    && read("pages/options_wnd.ts").includes('matchMedia("(prefers-color-scheme: dark)")'),
-    "background/ui_css.ts themePairs_/mediaDark_ + background/tools.ts vomnibarOptions hook + pages/options_wnd.ts picker sync");
+check("paired theme families follow the OS within the family (ui_css resolution + Options highlight)",
+    uiCss.includes("themePairs_") && uiCss.includes("pairedThemeToken_")
+    && read("pages/options_wnd.ts").includes("pairedDark_"),
+    "background/ui_css.ts selectedThemeToken_/setMediaState_ must resolve Gruvbox/Solarized/Latte-Mocha pairs by OS appearance; pages/options_wnd.ts sync must highlight the resolved variant");
+check("CSS rebuild fires when the baked palette key changes, not only on payload change (builtVarsKey_)",
+    read("background/ui_css.ts").includes("builtVarsKey_"),
+    "background/ui_css.ts themeVarsBlock_ must record builtVarsKey_ and setMediaState_ must rebuild when varsKeyNow !== builtVarsKey_ (first light resolution leaves the d payload at \"\")");
 
 const optionsCss = read("pages/options.css");
 check("options textareas cannot be drag-resized (resize:none on textarea)",
@@ -212,14 +273,14 @@ check("key-mappings site rows label the website before the key, args untouched",
     (() => { const w = read("pages/options_wnd.ts"), h = read("pages/options.html");
       const kmPane = h.slice(h.indexOf('id="paneKeymappings"'), h.indexOf('id="kmGui"'));
       return w.includes("siteInfoOf_") && w.includes('"km-site"')
-        && w.includes('"km-favicon"') && w.includes("favicons?domain=")
-        && w.includes("site.appendChild(img)") && w.includes("createTextNode(info.name)")
+        && !w.includes("km-favicon") && !w.includes("_favicon") && !w.includes("google.com/s2")
+        && w.includes("createTextNode(info.name)")
         && !w.includes("prettyArgs_") && optionsCss.includes(".km-site {")
-        && optionsCss.includes(".km-favicon {")
+        && !optionsCss.includes(".km-favicon {")
         && !optionsCss.includes("margin-left: -36%")
         && kmPane.includes('colspan="2"') && !kmPane.includes("Custom key mappings</td>")
         && !optionsCss.includes(".km-row-child"); })(),
-    "pages/options_wnd.ts logo+site-name label before keys, editor cell spans caption+control columns");
+    "pages/options_wnd.ts site-name label before keys (no favicon retrieval), editor cell spans caption+control columns");
 check("key-mappings render Leader/Other sections (global Add lands in Other; Leader section has its own add button)",
     (() => { const w = read("pages/options_wnd.ts"), h = read("pages/options.html");
       return w.includes("leaderIdx_") && w.includes("otherIdx_")

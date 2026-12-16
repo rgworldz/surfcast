@@ -93,13 +93,15 @@ check("StyleCacheId_ epoch >= c5 (no regression to a stale-cache era)",
     epoch !== undefined && +epoch >= 5, "found ;c" + epoch);
 const verifySrc = read("scripts/verify.js");
 const pkgScripts = (JSON.parse(read("package.json")).scripts || {});
-check("harness entrypoints: scripts/verify.js runs every CI gate, package.json wires verify+snapshot",
-    ["scripts/check-ui-contracts.js", "scripts/check-docs.js", "tests/unit/leader-key-recorder.js"]
+check("CI runs full verify including the production rebuild; harness runs tests and typecheck",
+    ["scripts/check-ui-contracts.js", "scripts/check-docs.js", "tests/unit/leader-key-recorder.js",
+      "tests/unit/folder-sync.js", "tests/unit/folder-sync-options.js"]
       .every(s => verifySrc.includes(s))
     && verifySrc.includes('"tsc"') && verifySrc.includes('"rebuild"') && verifySrc.includes("--quick")
+    && /^\s*- run: npm run verify *$/m.test(read(".github/workflows/check.yml"))
     && pkgScripts.verify === "node scripts/verify.js"
     && pkgScripts.snapshot === "node scripts/snapshot.js",
-    "scripts/verify.js gate list drifted from .github/workflows/check.yml or package.json wiring");
+    "CI must use npm run verify without --quick; check scripts/verify.js and package.json wiring");
 check("version fields in sync (package.json == manifest.json version/version_name)",
     (() => {
       const v = JSON.parse(read("package.json")).version;

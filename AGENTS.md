@@ -8,7 +8,7 @@ Never add dated session-summary or archive files to git — git log + issues are
 
 - Typecheck: `npm run tsc` · Debug build: `npm run debug` → `dist/`
 - Production: `npm run rebuild`; coexisting copy: `scripts/make-dist-chrome.sh` · Keep the shipped extension lightweight, not bloated: no new runtime deps/assets without need; `dist/` ships runtime files only (`_clean_build` drops intermediates).
-- Verify (all gates + rebuild; `--quick` = CI set): `npm run verify [-- --quick]`
+- Verify (CI runs all gates + rebuild; `--quick` skips rebuild locally): `npm run verify [-- --quick]`
   · Snapshot (git SHA/diff, env, gate results → gitignored `.snapshot/`): `npm run snapshot`
 - Major changes: bump `package.json` + `manifest.json` versions together
   (minor for feature sets) → `check-ui-contracts.js` version-sync check.

@@ -1251,7 +1251,7 @@ nextTick_((): void => {
   const choiceText = $("#folderSyncChoiceText") as HTMLElement | null
   const reconnectBtn = $("#folderReconnectBtn") as HTMLButtonElement | null
   const picker_: any = (window as any).showDirectoryPicker
-  let curProvider_ = "off"
+  let curProvider_ = "off", folderPromptOpen_ = false
   const fmtTime_ = (ts: number): string => ts ? new Date(ts).toLocaleString() : ""
   const renderStatus_ = (st: any): void => {
     if (!statusEl || !choiceEl || !choiceText || !reconnectBtn) { return }
@@ -1293,55 +1293,68 @@ nextTick_((): void => {
     return result
   }
   const applyProvider_ = (p: string): void => {
-    void bgSettings_.set_("syncProvider", p === "folder" ? "folder" : "off")
+    if (p !== curProvider_) { void bgSettings_.set_("syncProvider", p === "folder" ? "folder" : "off") }
     curProvider_ = p; sel.value = p; box.hidden = p !== "folder"
   }
   const refresh_ = async (): Promise<void> => {
     try { renderStatus_(await req_({ action: "status" })) } catch { /* background may still be starting */ }
   }
-  const ensureFolder_ = async (): Promise<boolean> => {
-    if (typeof picker_ !== "function") {
-      statusEl && (statusEl.textContent = "Sync folders need Chrome/Chromium.")
-      return false
-    }
+  const syncNow_ = async (): Promise<void> => { renderStatus_(await req_({ action: "syncNow" })) }
+  const chooseFolder_ = async (): Promise<void> => {
+    if (folderPromptOpen_) { return }
+    folderPromptOpen_ = true
     try {
-      let handle: any = await idbFolder_("get").catch((): any => null)
-      if (handle) {
-        const perm = await handle.requestPermission({ mode: "readwrite" }).catch((): string => "denied")
-        if (perm === "granted") { return true }
+      if (typeof picker_ !== "function") {
+        statusEl && (statusEl.textContent = "Sync folders need Chrome/Chromium.")
+        return
       }
-      handle = await picker_({ mode: "readwrite", startIn: "documents", id: "surfcast-sync-folder" })
+      // Call the picker directly from the gesture, before any IndexedDB work.
+      const handle = await picker_.call(window, { mode: "readwrite", startIn: "documents", id: "surfcast-sync-folder" })
+      const previous = await idbFolder_("get")
+      if (previous && !await handle.isSameEntry(previous)) {
+        // Sync history is specific to the old folder. Do not reset it on Cancel or reselect.
+        const st = await req_({ action: "disconnect" })
+        if (st.state !== "disconnected") { renderStatus_(st); return }
+      }
       await idbFolder_("put", handle)
-      return true
+      applyProvider_("folder")
+      await syncNow_()
     } catch (e: any) {
-      // Chrome's picker rejects folders containing system files (and silently
-      // aborts on Cancel); say so in-page instead of just reverting the select.
       if (e?.name !== "AbortError" && statusEl) {
-        statusEl.textContent = "Couldn't open that folder — choose a dedicated folder without system files, e.g. a new empty folder."
+        statusEl.textContent = "Couldn't connect to that folder. Try choosing a dedicated subfolder."
       }
-      return false
+    } finally {
+      folderPromptOpen_ = false
+      sel.value = curProvider_
     }
   }
-  const connectFolder_ = (): void => {
-    void ensureFolder_().then(async (ok): Promise<void> => {
-      if (!ok) { sel.value = curProvider_; return }
-      applyProvider_("folder")
-      renderStatus_(await req_({ action: "syncNow" }))
-    })
+  const reconnectFolder_ = async (): Promise<void> => {
+    if (folderPromptOpen_) { return }
+    folderPromptOpen_ = true
+    try {
+      const handle = await idbFolder_("get")
+      if (handle && await handle.requestPermission({ mode: "readwrite" }) === "granted") {
+        await syncNow_()
+        return
+      }
+    } catch { /* The saved folder may no longer be accessible. */ }
+    finally { folderPromptOpen_ = false }
+    statusEl && (statusEl.textContent = "Folder access wasn’t restored. Try Reconnect folder again or choose a folder.")
   }
   sel.addEventListener("change", (): void => {
-    sel.value === "folder" ? connectFolder_() : applyProvider_(sel.value)
+    sel.value === "folder" ? void chooseFolder_() : applyProvider_(sel.value)
   })
   const bindClick = (id: string, fn: () => void): void => {
     const btn = $(id) as HTMLButtonElement | null
     btn && btn.addEventListener("click", fn)
   }
-  const syncNow_ = (): void => { void req_({ action: "syncNow" }).then(renderStatus_) }
-  bindClick("#folderPickBtn", connectFolder_)
-  reconnectBtn && reconnectBtn.addEventListener("click", syncNow_)
+  bindClick("#folderPickBtn", chooseFolder_)
+  bindClick("#folderReconnectBtn", reconnectFolder_)
   bindClick("#folderSyncNowBtn", syncNow_)
   bindClick("#folderDisconnectBtn", (): void => {
-    void req_({ action: "disconnect" }).then((): void => { applyProvider_("off") })
+    void req_({ action: "disconnect" }).then((st): void => {
+      st.state === "disconnected" ? applyProvider_("off") : renderStatus_(st)
+    })
   })
   bindClick("#folderUseRemoteBtn", (): void => {
     void req_({ action: "resolve", useRemote: true }).then(renderStatus_)

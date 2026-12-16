@@ -9,5 +9,4 @@ jobs:
         with:
           node-version: 18
       - run: npm ci
-      # --quick: CI gate set only (no production rebuild); keep in sync via scripts/verify.js
-      - run: node scripts/verify.js --quick
+      - run: npm run verify

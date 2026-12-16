@@ -86,8 +86,13 @@ interface FolderSyncMeta {
   state: "ok" | "permission" | "error" | "needs-choice" | "disconnected"; lastError: string; folderName: string
 }
 const kFolderMeta = "surfcastFolderSyncMeta", kFolderFile = "surfcast-settings.json", kFolderSub = "Surfcast"
-let folderMeta_: FolderSyncMeta | null = null, folderApplying_ = false, folderTimer_ = 0, folderBusy_ = false
-let folderForceUpload_ = false
+let folderMeta_: FolderSyncMeta | null = null, folderApplying_ = false, folderTimer_ = 0
+let folderQueue_: Promise<unknown> = Promise.resolve()
+const queueFolderTask_ = <T> (task: () => Promise<T>): Promise<T> => {
+  const run = folderQueue_.then(task)
+  folderQueue_ = run.catch((): void => { /* Do not block later tasks on failure. */ })
+  return run
+}
 const folderDefaultMeta_ = (): FolderSyncMeta =>
   ({ lastSyncAt: 0, hash: "", everSynced: false, state: "disconnected", lastError: "", folderName: "" })
 const folderLocalGet_ = (key: string): Promise<any> => new Promise((resolve): void => {
@@ -131,7 +136,7 @@ const idbHandle_ = async (mode: "get" | "put" | "del", value?: any): Promise<any
   return result
 }
 export const idbSetFolderHandle_ = async (handle: any): Promise<void> => { await idbHandle_("put", handle) }
-export const idbClearFolderHandle_ = async (): Promise<void> => { folderMeta_ = null; await idbHandle_("del") }
+export const idbClearFolderHandle_ = async (): Promise<void> => { await idbHandle_("del"); folderMeta_ = null }
 const folderRoot_ = async (): Promise<any | null> => {
   const meta = await folderMetaLoad_()
   let handle: any = null
@@ -171,10 +176,10 @@ const folderEnvelopeText_ = (data: Dict<any>, updatedAt: number): string => {
   return JSON.stringify(obj, null, "\t") + "\n"
 }
 interface FolderEnvelope { text: string; updatedAt: number; data: Dict<any>; environment: string }
-const folderParse_ = (text: string): FolderEnvelope | null => {
-  let obj: any = null
-  try { obj = JSON.parse(text) } catch { return null }
-  if (!obj || obj.name !== "Surfcast") { return null }
+const folderParse_ = (text: string): FolderEnvelope => {
+  let obj: any
+  try { obj = JSON.parse(text) } catch { throw new Error(kFolderFile + " contains invalid JSON") }
+  if (!obj || obj.name !== "Surfcast") { throw new Error(kFolderFile + " is not a Surfcast settings file") }
   const data: Dict<any> = {}
   for (const key in settings_.defaults_) {
     if (key in obj && key !== "syncProvider" && shouldSyncKey(key)) { data[key] = obj[key] }
@@ -185,10 +190,15 @@ const folderParse_ = (text: string): FolderEnvelope | null => {
     , environment: `${env.platform || ""} · Surfcast ${env.extension || ""}`.trim()
   }
 }
+// Only a missing entry permits creating a new file. Other failures must stop sync.
+const missingFolderEntry_ = (error: Error | null): null => {
+  if (error?.name === "NotFoundError") { return null }
+  throw error
+}
 const folderReadRemote_ = async (root: any): Promise<FolderEnvelope | null> => {
-  const dir = await root.getDirectoryHandle(kFolderSub, { create: false }).catch((): any => null)
+  const dir = await root.getDirectoryHandle(kFolderSub, { create: false }).catch(missingFolderEntry_)
   if (!dir) { return null }
-  const fh = await dir.getFileHandle(kFolderFile, { create: false }).catch((): any => null)
+  const fh = await dir.getFileHandle(kFolderFile, { create: false }).catch(missingFolderEntry_)
   if (!fh) { return null }
   const file = await fh.getFile()
   return folderParse_(await file.text())
@@ -224,17 +234,21 @@ const folderApplyRemote_ = (env: FolderEnvelope): void => {
   folderApplying_ = false
 }
 const folderHasLocalData_ = (): boolean => Object.keys(folderData_()).length > 0
+const folderReportError_ = async (meta: FolderSyncMeta, e: Error | null): Promise<void> => {
+  meta.state = "error"; meta.lastError = String(e && e.message || e)
+  log(kCloud, "folder sync failed:", meta.lastError)
+  await folderMetaSave_().catch((): void => { /* best effort */ })
+}
 /** One check-before-upload pass; returns the resulting state for the UI. */
-export const folderSyncNow_ = async (): Promise<string> => {
-  if (folderBusy_) { return (await folderMetaLoad_()).state }
-  folderBusy_ = true
+const folderSync_ = async (choice?: "local" | "remote"): Promise<string> => {
   const meta = await folderMetaLoad_()
   try {
     const root = await folderRoot_()
     if (!root) { return meta.state }
     const remote = await folderReadRemote_(root)
-    if (remote && remote.updatedAt > meta.lastSyncAt && !folderForceUpload_) {
-      if (!meta.everSynced && folderHasLocalData_()) {
+    if (!remote && choice === "remote") { throw new Error(kFolderFile + " is no longer available") }
+    if (remote && (choice === "remote" || !choice && remote.updatedAt > meta.lastSyncAt)) {
+      if (!choice && !meta.everSynced && folderHasLocalData_()) {
         meta.state = "needs-choice"; await folderMetaSave_(); return meta.state
       }
       folderApplyRemote_(remote)
@@ -243,43 +257,22 @@ export const folderSyncNow_ = async (): Promise<string> => {
       await folderMetaSave_(); return meta.state
     }
     const data = folderData_(), hash = folderHash_(JSON.stringify(data))
-    if (remote && hash === meta.hash) {
+    if (remote && !choice && hash === meta.hash) {
       meta.state = "ok"; meta.lastError = ""; await folderMetaSave_(); return meta.state
     }
     const now = Date.now()
     await folderWriteRemote_(root, folderEnvelopeText_(data, now), remote ? remote.text : null)
     meta.lastSyncAt = now; meta.hash = hash; meta.everSynced = true; meta.state = "ok"; meta.lastError = ""
     await folderMetaSave_(); return meta.state
-  } catch (e: any) {
-    meta.state = "error"; meta.lastError = String(e && e.message || e)
-    log(kCloud, "folder sync failed:", meta.lastError)
-    await folderMetaSave_().catch((): void => { /* best effort */ })
+  } catch (e) {
+    await folderReportError_(meta, e as Error)
     return meta.state
-  } finally {
-    folderBusy_ = false; folderForceUpload_ = false
   }
 }
+export const folderSyncNow_ = (): Promise<string> => queueFolderTask_(() => folderSync_())
 /** Resolve a first-connect `needs-choice`: adopt the file, or overwrite it with ours. */
-export const folderResolveChoice_ = async (useRemote: boolean): Promise<string> => {
-  const meta = await folderMetaLoad_()
-  meta.state = "disconnected"; meta.everSynced = false; meta.lastSyncAt = 0; meta.hash = ""
-  await folderMetaSave_()
-  if (!useRemote) { folderForceUpload_ = true }
-  return useRemote ? folderSyncNow_().then(async (state): Promise<string> => {
-    const m = await folderMetaLoad_()
-    if (m.state === "needs-choice") {
-      // adopting was requested explicitly: apply whatever the file holds
-      const root = await folderRoot_()
-      const remote = root && await folderReadRemote_(root)
-      if (remote) {
-        folderApplyRemote_(remote)
-        m.lastSyncAt = remote.updatedAt; m.hash = folderHash_(JSON.stringify(remote.data))
-        m.everSynced = true; m.state = "ok"; await folderMetaSave_()
-      }
-    }
-    return state === "needs-choice" && m.state === "ok" ? "ok" : state
-  }) : folderSyncNow_()
-}
+export const folderResolveChoice_ = (useRemote: boolean): Promise<string> =>
+  queueFolderTask_(() => folderSync_(useRemote ? "remote" : "local"))
 const FolderTrySet = <K extends SettingsNS.LocalSettingNames | keyof SettingsToSync> (key: K
     , value: K extends keyof SettingsToSync ? SettingsToSync[K] | null : null): void => {
   void value
@@ -295,21 +288,24 @@ const folderStartupCheck_ = async (): Promise<void> => {
   const root = await folderRoot_()
   if (!root) { return }
   const meta = await folderMetaLoad_()
-  const remote = await folderReadRemote_(root).catch((): null => null)
-  if (!remote) {
-    void folderSyncNow_()
-  } else if (remote.updatedAt > meta.lastSyncAt) {
+  // Let the normal sync pass report a failed read as well as handle a new file.
+  const remote = await folderReadRemote_(root).catch((): undefined => undefined)
+  if (!remote || remote.updatedAt > meta.lastSyncAt) {
     void folderSyncNow_()
   }
 }
 const effectiveSyncProvider_ = (): string =>
   settingsCache_.syncProvider === "folder" ? "folder" : "off"
 export const getFolderSyncMeta_ = async (): Promise<FolderSyncMeta> => folderMetaLoad_()
-export const folderDisconnect_ = async (): Promise<void> => {
-  await idbClearFolderHandle_().catch((): void => { /* best effort */ })
-  folderMeta_ = folderDefaultMeta_()
-  await folderMetaSave_()
-}
+// Let pending writes finish before Options stores a different folder handle.
+export const folderDisconnect_ = (): Promise<void> => queueFolderTask_(async (): Promise<void> => {
+  const meta = await folderMetaLoad_()
+  try {
+    await idbClearFolderHandle_()
+    folderMeta_ = folderDefaultMeta_()
+    await folderMetaSave_()
+  } catch (e) { await folderReportError_(folderMeta_ || meta, e as Error) }
+})
 export const folderStatus_ = async (): Promise<Dict<any>> => {
   const meta = await folderMetaLoad_()
   let remoteUpdatedAt = 0, remoteEnvironment = ""

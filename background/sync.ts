@@ -201,7 +201,10 @@ const folderWriteRemote_ = async (root: any, text: string, backupText: string | 
     const bw = await bf.createWritable()
     await bw.write(backupText); await bw.close()
     const names: string[] = []
-    for await (const entry of bd.values()) {
+    const backupValues = bd.values()
+    let backupStep: { done?: boolean; value: any }
+    while (!(backupStep = await backupValues.next()).done) {
+      const entry = backupStep.value
       entry.name && (<RegExpOne> /^\d+\.json$/).test(entry.name) && names.push(entry.name)
     }
     names.sort()

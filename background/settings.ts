@@ -289,7 +289,17 @@ Object.assign<typeof updateHooks_, { [key in SettingsNS.DeclaredUpdateHooks]: Se
     searchUrl (str): void {
       const map = searchEngines_.map
       if (str) {
-        map.get("~")?.complex_ || parseSearchEngines_("~:" + str, map)
+        const cur = map.get("~")
+        // "~" is marked complex_ once other engines exist, and
+        // parseSearchEngines_ then skips it for non-plain templates: an
+        // incremental parse would silently keep the old default engine.
+        if (!cur?.complex_) {
+          parseSearchEngines_("~:" + str, map)
+        }
+        if (map.get("~") === cur) {
+          // Rebuild all from the updated cache, where "~" is parsed first.
+          postUpdate_("searchEngines", null)
+        }
       } else {
         map.clear()
         map.set("~", { name_: "~", url_: settingsCache_.searchUrl.split(" ", 1)[0], blank_: "", complex_: false })

@@ -212,45 +212,7 @@ shortcut userCustomized1 command="goBack"
           The characters placed next to each link after typing "f" to enter link-hint mode.
         </div></td>
       </tr>
-      <tr class="pane-head" data-pane="search" id="paneSearch"><td colspan="3"><h2>Search</h2><p class="pane-desc">Default engine, custom engines, new-tab page, and previous/next patterns.</p></td></tr>
-      <tr data-pane="search">
-        <td class="caption" data-i="29">Default search engine</td>
-        <td>
-          <div class="se-card" id="seCard">
-            <div class="se-card-head">Search engine</div>
-            <p class="se-card-desc">Used when no keyword matches in the Launcher.</p>
-            <div class="se-card-row">
-              <span class="se-avatar" id="seAvatar">G</span>
-              <span class="se-name" id="seName">Google</span>
-              <span class="se-spacer"></span>
-              <button type="button" class="se-change" id="seChange">Change</button>
-            </div>
-          </div>
-          <input id="searchUrl" type="text" inputmode="url" data-model="NonEmptyText" data-check="" autocomplete="off" hidden/>
-          <div id="seDialog" class="se-dialog-backdrop" hidden>
-            <div class="se-dialog" role="dialog" aria-modal="true" aria-labelledby="seDialogTitle">
-              <h3 id="seDialogTitle">Search engine</h3>
-              <p class="se-dialog-sub">These search engines are popular in your region</p>
-              <div id="seOptions"></div>
-              <div class="se-dialog-actions">
-                <button type="button" class="se-btn-ghost" id="seCancel">Cancel</button>
-                <button type="button" class="se-btn-primary" id="seSetDefault">Set as Default</button>
-              </div>
-            </div>
-          </div>
-          <div class="info">
-            <span data-i="16_2">The related "</span><label
-                data-for="#preferBrowserSearch" for="preferBrowserSearch"
-                class="ref-text" role="link" data-i="58_2">Prefer browser's engine</label><span data-i="16_3"
-              >" is </span><span class="status-of-related">enabled</span><span
-                data-i="16_4"></span><span data-i="semicolon">;</span><span data-i="NS">
-            </span><span data-i="nonEmpty">Delete all to reset this option.</span>
-          </div>
-        </td>
-        <td class="help"><div class="help-inner line-input">
-          <span data-i="30">Used when no search engine (or "</span><kbd>~</kbd><span data-i="31">") matched.</span>
-        </div></td>
-      </tr>
+      <tr class="pane-head" data-pane="search" id="paneSearch"><td colspan="3"><h2>Search</h2><p class="pane-desc">Custom engines, new-tab page, and previous/next patterns. For the default engine, see <a id="browserSearchSettings" href="chrome://settings/searchEngines" target="_blank">chrome://settings/searchEngines</a>.</p></td></tr>
       <tr data-pane="search">
         <td class="caption" data-i="32">Custom search engines</td>
         <td>

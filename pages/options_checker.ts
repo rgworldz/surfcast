@@ -174,25 +174,6 @@ const keyMappingChecker_ = {
 };
 Option_.all_.keyMappings.checker_ = keyMappingChecker_;
 
-Option_.all_.searchUrl.checker_ = {
-  status_: 0,
-  check_: (str): Promise<string> => post_(kPgReq.checkSearchUrl, str).then((obj): string | Promise<string> => {
-    const opt = Option_.all_.searchUrl
-    if (obj == null) {
-      return opt.innerFetch_()
-    }
-    let str2 = obj[1]
-    if (!obj[0]) {
-      const err = oTrans_("nonPlainURL", [str2]);
-      console.log("searchUrl checker:", err);
-      opt.showError_(err)
-      return opt.innerFetch_()
-    }
-    opt.showError_("")
-    return str2;
-  })
-};
-
 Option_.all_.newTabUrl.checker_ = {
   status_: 0,
   check_: (value): Promise<string> => post_(kPgReq.checkNewTabUrl, (<RegExpI> /^\/?pages\/[a-z]+.html\b/i).test(value)

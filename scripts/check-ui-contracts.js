@@ -148,6 +148,10 @@ check("recent-sessions completions skip closed tabs without a URL (getRecentSess
       return at >= 0 && s.slice(at, at + 4000).includes("if (!url) { continue }")
         && s.includes("if (!a || a.length >= 400"); })(),
     "background/browsing_data_manager.ts getRecentSessions_ must skip session entries whose tab url is undefined (no tabs permission), otherwise Vomnibar history completions crash in UrlDecoder_.decodeURL_ and the launcher never renders");
+check("live searchUrl change refreshes the default engine; folder sync avoids for-await (__asyncValues mangling)",
+    read("background/settings.ts").includes('map.get("~") === cur')
+    && !read("background/sync.ts").includes("for await"),
+    "background/settings.ts searchUrl hook must detect when parseSearchEngines_ skipped '~' and rebuild via the searchEngines hook (live engine switch otherwise keeps the old default); background/sync.ts must not use for-await (the production mangler drops __asyncValues, crashing folder-sync uploads)");
 check("<leader>d deletes all marks (Marks.clearAll registered programmatically at the leader root)",
     read("background/key_mappings.ts").includes("${leaderKey_()}d")
     && read("background/key_mappings.ts").includes('"Marks.clearAll"')
@@ -256,11 +260,15 @@ check("mode HUD hidden in fullscreen (fullscreenchange guard in hud.ts)",
     read("content/hud.ts").includes("fullscreenchange")
     && read("content/hud.ts").includes("inFullscreen_()"),
     "content/hud.ts hudShow suppression");
-check("search-engine picker card+dialog present (#searchUrl hidden source of truth)",
-    read("pages/options.html").includes('id="seCard"')
-    && read("pages/options.html").includes('id="seDialog"')
-    && /id="searchUrl"[^>]*hidden/.test(read("pages/options.html")),
-    "pages/options.html #seCard/#seDialog");
+check("search pane links to browser search-engine settings (no in-page picker card)",
+    (() => { const h = read("pages/options.html"), w = read("pages/options_wnd.ts");
+      return !h.includes('id="seCard"') && !h.includes('id="seDialog"')
+        && !h.includes("id=\"searchUrl\"")
+        && (h.match(/id="browserSettingsSearch"/g) || []).length === 1
+        && h.includes('id="browserSearchSettings"')
+        && w.includes('"#browserSearchSettings"')
+        && w.includes('"#browserSettingsSearch"'); })(),
+    "pages/options.html: no #seCard/#seDialog picker; keep one #browserSettingsSearch plus #browserSearchSettings, bound in pages/options_wnd.ts");
 check("key-mappings GUI present (structured rows over hidden textarea)",
     read("pages/options.html").includes('id="kmGui"')
     && read("pages/options_wnd.ts").includes("kmRows"),

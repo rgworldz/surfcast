@@ -171,21 +171,27 @@ let optionsInit1_ = function (): void {
   document.addEventListener("surfcastData", FillDataHref)
 
   const browserLinks = ["#openExtensionsPage", "#browserSettingsSearch"].map($<HTMLAnchorElement>)
+  const paneSearchSettingsEl = $<HTMLAnchorElement>("#browserSearchSettings")
+  // Each browser's own search-engine settings page; the HTML default is Chrome's.
+  const searchSettingsUrl: string = OnChrome ? (IsEdg_ ? "edge://settings/searchEngines"
+      : "chrome://settings/searchEngines") : OnFirefox ? "about:preferences#search" : ""
   if (OnChrome && Build.MinCVer < BrowserVer.MinEnsuredChromeURL$ExtensionShortcuts
       && CurCVer_ < BrowserVer.MinEnsuredChromeURL$ExtensionShortcuts) {
     nextTick_((arr): void => {
       arr[0].href = "chrome://extensions/configureCommands"
-      const href1 = arr[1].href = "chrome://settings/searchEngines"
-      arr[1].textContent = pageLangs_ === "en" ? "chrome://settings/\u2026" : href1
+      arr[1].href = searchSettingsUrl
+      arr[1].textContent = pageLangs_ === "en" ? "chrome://settings/\u2026" : searchSettingsUrl
     }, browserLinks)
   } else if (OnChrome && IsEdg_) {
     nextTick_((arr): void => {
       const s = "edge://extensions/", el = arr.shift()!
-      for (const i of arr) {
-        i.textContent = i.href = i.href.replace("chrome:", "edge:")
-      }
+      if (searchSettingsUrl) { arr[0].textContent = arr[0].href = searchSettingsUrl }
       el.href = s + "shortcuts", el.textContent = s + "\u2026"
     }, browserLinks.slice())
+  } else if (OnChrome) {
+    nextTick_((el): void => {
+      el.textContent = el.href = searchSettingsUrl
+    }, browserLinks[1])
   } else if (OnFirefox) {
     nextTick_(([el, el2, el3, el4]): void => {
       el.textContent = el.href = "about:addons";
@@ -201,11 +207,16 @@ let optionsInit1_ = function (): void {
     }, [browserLinks[0], $<HTMLAnchorElement>("#shortcutHelper"), $<HTMLAnchorElement>("#newTabAdapter")
         , browserLinks[1]] as const)
   }
+  if (searchSettingsUrl) {
+    nextTick_((el): void => {
+      el.textContent = el.href = searchSettingsUrl
+    }, paneSearchSettingsEl)
+  }
   nextTick_((arr): void => {
     for (const i of arr) {
       delayBinding_(i, "click", onClickBrowserLink)
     }
-  }, browserLinks)
+  }, browserLinks.concat([paneSearchSettingsEl]))
 
   if (OnFirefox || OnChrome) {
     nextTick_((el): void => {
@@ -1348,92 +1359,6 @@ nextTick_((): void => {
       clearInterval(timer)
       p === "folder" && void refresh_()
     } else if (++tries > 25) { clearInterval(timer) }
-  }, 200)
-})
-
-/* Search-engine picker (Chrome-style card + dialog): the hidden #searchUrl input
-   stays the source of truth ("<url-template> <Name>"); the card/dialog only read
-   and rewrite it through the normal input event (auto-save + checker flows). */
-nextTick_((): void => {
-  const input = $("#searchUrl") as (HTMLInputElement & { value: string }) | null
-  const dialog = $("#seDialog") as HTMLElement | null, optsEl = $("#seOptions") as HTMLElement | null
-  if (!input || !dialog || !optsEl || !$("#seCard")) { return }
-  const engines: ReadonlyArray<readonly [string, string, string, string]> = [
-    ["Google", "https://www.google.com/search?q=$s", "#4285f4", "google.com"],
-    ["Brave", "https://search.brave.com/search?q=$s", "#fb542b", "search.brave.com"],
-    ["Microsoft Bing", "https://www.bing.com/search?q=%s", "#258ff4", "bing.com"],
-    ["DuckDuckGo", "https://duckduckgo.com/?q=$s", "#de5833", "duckduckgo.com"],
-    ["百度", "https://www.baidu.com/s?ie=UTF-8&wd=%s", "#2932e1", "baidu.com"],
-  ]
-  const setAvatar = (avatar: HTMLElement, initial: string, color: string): void => {
-    avatar.textContent = initial
-    avatar.style.background = color
-  }
-  let pending = ""
-  const parseName = (value: string): string => {
-    const t = value.trim()
-    const sp = t.indexOf(" ")
-    if (sp > 0 && t.slice(sp + 1).trim()) { return t.slice(sp + 1).trim() }
-    const protoEnd = t.indexOf("://")
-    const host = (protoEnd > 0 ? t.slice(protoEnd + 3) : t).split(<RegExpG> /\//)[0]
-    return (<RegExpOne> /^www\./).test(host) ? host.slice(4) : host || t || "—"
-  }
-  const syncCard = (): void => {
-    const name = parseName(input.value)
-    const nameEl = $("#seName"), avatar = $("#seAvatar") as HTMLElement | null
-    nameEl && (nameEl.textContent = name)
-    if (avatar) {
-      const hit = engines.find(([n]) => n === name)
-      setAvatar(avatar, (name[0] || "?").toUpperCase(), hit ? hit[2] : "rgba(94,92,230,.85)")
-    }
-  }
-  const renderOptions = (): void => {
-    optsEl.innerHTML = ""
-    pending = input.value.trim()
-    for (const [name, template, color] of engines) {
-      const value = template + " " + name
-      const row = document.createElement("button")
-      row.type = "button"
-      row.className = "se-opt" + (value === pending ? " selected" : "")
-      row.setAttribute("data-value", value)
-      const avatar = document.createElement("span")
-      avatar.className = "se-avatar"
-      setAvatar(avatar, name[0], color)
-      const label = document.createElement("span")
-      label.className = "se-opt-name"; label.textContent = name
-      const radio = document.createElement("span")
-      radio.className = "se-radio"
-      row.appendChild(avatar); row.appendChild(label); row.appendChild(radio)
-      row.addEventListener("click", (): void => {
-        pending = value
-        for (const el of $$(".se-opt", optsEl)) { el.classList.toggle("selected", el === row) }
-      })
-      optsEl.appendChild(row)
-    }
-  }
-  const close = (): void => { dialog.hidden = true }
-  const open = (): void => { renderOptions(); dialog.hidden = false }
-  $("#seChange")?.addEventListener("click", open)
-  $("#seCancel")?.addEventListener("click", close)
-  $("#seSetDefault")?.addEventListener("click", (): void => {
-    if (pending && pending !== input.value) {
-      input.value = pending
-      input.dispatchEvent(new Event("input", { bubbles: true }))
-    }
-    syncCard()
-    close()
-  })
-  dialog.addEventListener("click", (e): void => { e.target === dialog && close() })
-  dialog.addEventListener("keydown", (e): void => {
-    if ((e as KeyboardEvent).key === "Escape") { close() }
-  })
-  input.addEventListener("input", syncCard)
-  syncCard()
-  /* settings load async; re-sync until the input is populated */
-  let tries = 0
-  const timer = setInterval((): void => {
-    syncCard()
-    if (input.value.trim() || ++tries > 15) { clearInterval(timer) }
   }, 200)
 })
 

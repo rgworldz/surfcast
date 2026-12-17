@@ -3,7 +3,6 @@
 const enum SimpleKeyResult { Nothing, Suppress, Prevent }
 type SugToExec = Writable<Pick<CompletersNS.Suggestion, "u">>
 interface SuggestionE extends Readonly<CompletersNS.BaseSuggestion> {
-  favIcon?: string;
   label?: string;
   r: number | string;
   folderPath?: string;
@@ -52,7 +51,6 @@ interface ConfigurableItems {
 interface KnownDataset {
   mode: CompletersNS.ValidTypes | "omni" | "bomni"
   surfcastId: string
-  favicons: "" | "true" | "false" // if "" or "true" then always show favicons
   version: `${number}.${number}` // html version
   media: "" | "(...)"
 }
@@ -133,23 +131,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     } else {
       a.docSt_.fontSize = dz > 1 ? dz + "px" : "";
     }
-    if (Build.BTypes & BrowserType.Firefox
-        && (Build.BTypes === BrowserType.Firefox as number || a.browser_ === BrowserType.Firefox)) {
-      /* empty */
-    } else if (a.mode_.i) {
-      const favScale = scale === 1 ? 1 : scale < 3 ? 2 : scale < 3.5 ? 3 : 4
-/**
- * Note: "@1x" is necessary, because only the whole 'size/aa@bx/' can be optional
- * * definition: https://cs.chromium.org/chromium/src/chrome/browser/ui/webui/favicon_source.h?type=cs&q=FaviconSource&g=0&l=47
- * * parser: https://cs.chromium.org/chromium/src/components/favicon_base/favicon_url_parser.cc?type=cs&q=ParseFaviconPath&g=0&l=33
- */
-      const prefix = '" style="background-image: url(&quot;';
-      if (Build.MV3) {
-        a._favPrefix = prefix + location.origin + "/_favicon/?size=" + (16 * favScale) + "&pageUrl="
-      } else {
-        a._favPrefix = prefix + "chrome://favicon/size/16@" + favScale + "x/"
-      }
-    }
     keyword = (keyword || "") + "";
     if (url == null) {
       a.reset_(keyword && keyword + " ")
@@ -208,7 +189,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
   codeFocusTime_: 0,
   codeFocusReceived_: false,
   blurWanted_: 0 as BOOL,
-  showFavIcon_: 0 as 0 | 1 | 2,
   showRelevancy_: false,
   docZoom_: 1,
   lastScrolling_: 0,
@@ -288,7 +268,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
         ? a.docSt_.zoom = "" : a.docSt_.cssText = ""
     a.list_.style.height = a.lastParsed_ = a.list_.textContent = el.value = "";
     a.barCls_.remove("empty");
-    a.list_.classList.remove("no-favicon");
     a.toggleAlt_()
     a.afterHideTimer_ = requestAnimationFrame(Build.BTypes & BrowserType.Firefox
         && (Build.BTypes === BrowserType.Firefox as number || a.browser_ === BrowserType.Firefox) || !a.doEnter_
@@ -315,7 +294,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     a.mode_.o = "omni";
     a.mode_.t = CompletersNS.SugType.Empty;
     a.isSearchOnTop_ = false
-    VUtils_._cachedFavicons = {}
     if (!a.doEnter_ || !VPort_) {
       (<RegExpOne> /a?/).test("")
     } else if (Build.BTypes & BrowserType.Firefox
@@ -1264,7 +1242,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     if (!a.isActive_) { return; }
     if (height > oldH) { VPort_.postToOwner_(msg) }
     a.total_ = response.t;
-    a.showFavIcon_ = response.i;
     a.matchType_ = response.m;
     a.sugTypes_ = response.s;
     a.resMode_ = response.r && response.r + " "
@@ -1287,8 +1264,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     notEmpty ? cl.remove(c) : cl.add(c);
     c = "no-query"
     response.c & CompletersNS.QComponent.queryOrOffset ? (cl.remove(c), cl2.remove(c)) : (cl.add(c), cl2.add(c))
-    c = "no-favicon";
-    a.showFavIcon_ ? cl2.remove(c) : cl2.add(c);
     if (notEmpty) {
       if (a.selection_ === 0) {
         list.firstElementChild.classList.add("s");
@@ -1586,26 +1561,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     a.docSt_ = docEl.style;
     a.bodySt_ = (document.body as HTMLBodyElement).style
     a.pageType_ = type;
-    let fav: 0 | 1 | 2 = 0, f: () => chrome.runtime.Manifest, manifest: chrome.runtime.Manifest
-      , str: string | undefined;
-    const canShowOnExtOrWeb = Build.MinCVer >= BrowserVer.MinExtensionContentPageAlwaysCanShowFavIcon
-          || !!(Build.BTypes & BrowserType.Chrome)
-              && a.browserVer_ >= BrowserVer.MinExtensionContentPageAlwaysCanShowFavIcon;
-    if (Build.BTypes === BrowserType.Firefox as number
-        || Build.BTypes & BrowserType.Firefox && a.browser_ & BrowserType.Firefox) {
-      // we know that Firefox uses `data:...` as icons
-      fav = 2;
-    } else if (type === VomnibarNS.PageType.web) { /* empty */ }
-    else if (type === VomnibarNS.PageType.inner) {
-      fav = canShowOnExtOrWeb ? 2 : 0;
-    } else if (canShowOnExtOrWeb && (str = docEl.dataset.favicons) != null) {
-      fav = !str || str.toLowerCase() === "true" ? 2 : 0;
-    } else if (canShowOnExtOrWeb && (f = chrome.runtime.getManifest) && (manifest = f())) {
-      const arr = manifest.permissions || [];
-      fav = Build.MV3 ? arr.includes("favicon") ? 2 : 0
-          : arr.indexOf("<all_urls>") >= 0 || arr.join().includes("://favicon/") ? 1 : 0
-    }
-    a.mode_.i = fav;
   },
   HandleKeydown_ (this: void, event: KeyboardEventToPrevent): void {
     if (Build.MinCVer >= BrowserVer.Min$Event$$IsTrusted || !(Build.BTypes & BrowserType.Chrome) ? !event.isTrusted
@@ -1693,7 +1648,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     e: CompletersNS.SugType.Empty,
     r: 0,
     f: CompletersNS.QueryFlags.None,
-    i: 0 as 0 | 1 | 2,
     q: ""
   } satisfies EnsureItemsNonNull<Req.fg<kFgReq.omni>> as EnsureItemsNonNull<Req.fg<kFgReq.omni>>,
   spacesRe_: <RegExpG> /\s+/g,
@@ -1733,37 +1687,12 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     }
   },
 
-  _favPrefix: "",
   ParseCompletions_ (this: void, items: SuggestionE[]): void {
-    const arr1: SuggestionE[] = [], arr2: SuggestionE[] = []
     let str: string | undefined;
     for (const item of items) {
       item.r = Vomnibar_.showRelevancy_ ? `\n\t\t\t<span class="relevancy">${item.r}</span>` : "";
       (str = item.label) && (item.label = ` <span class="label">${str.replace(<RegExpG> /\*\*([^*]+)\*\*/g, "<strong>$1</strong>")}</span>`);
-      if (!(Build.BTypes & BrowserType.Firefox)
-          || (Build.BTypes !== BrowserType.Firefox as number && Vomnibar_.browser_ !== BrowserType.Firefox)) {
-        (item.e === "history" || item.e === "tab" || item.v ? arr1 : arr2).push(item)
-      }
     }
-    if (Build.BTypes & BrowserType.Firefox
-        && (Build.BTypes === BrowserType.Firefox as number || Vomnibar_.browser_ === BrowserType.Firefox)) {
-      return;
-    }
-    let n1 = arr1.length, i = 0
-    arr1.sort((i, j): number => !i.v !== !j.v ? i.v ? -1 : 1 : i.u.length - j.u.length)
-    for (const item of arr1.concat(arr2)) {
-      item.favIcon = (str = Vomnibar_.showFavIcon_ ? item.u : "") && Vomnibar_._favPrefix +
-        (Build.MV3 ? encodeURIComponent : VUtils_.escapeCSSUrlInAttr_mv2_not_ff_
-            )(Vomnibar_._parseFavIcon_not_ff(item, i++ < n1, str) || "about:blank") + "&quot;);"
-    }
-  },
-  _parseFavIcon_not_ff (item: SuggestionE, visited: boolean, url: string): string {
-    let str = url.slice(0, 11).toLowerCase(), optionsPage = "/" + GlobalConsts.OptionsPage
-    return str.startsWith("surfcast://")
-      ? Vomnibar_.pageType_ !== VomnibarNS.PageType.ext
-        ? chrome.runtime.getURL(optionsPage) : location.protocol + "//" + VHost_ + optionsPage
-      : url.length > 512 || str === "javascript:" || str.startsWith("data:") ? ""
-      : VUtils_.getCachedFavIcons_(url, visited, item.v || "", str)
   },
   navigateToUrl_ (req: Req.fg<kFgReq.openUrl>, reuse: ReuseType): void {
     if ((<RegExpI> /^javascript:/i).test(req.u!)) {
@@ -1827,9 +1756,7 @@ VUtils_ = {
         .map(function (this: string[], placeholder, index) {
       const id = index & 1 ? this.indexOf(placeholder) + 2 : 0
       return ({ i: id, n: id < 2 ? placeholder : "" })
-    }, ["typeIcon", "altIndex", "time", "index",
-        Build.BTypes & BrowserType.Firefox && (Build.BTypes === BrowserType.Firefox as number
-            || Vomnibar_.browser_ === BrowserType.Firefox) ? "favIcon" : ""])
+    }, ["typeIcon", "altIndex", "time", "index"])
     const parser = Build.BTypes !== BrowserType.Firefox as number ? 0 as never : new DOMParser();
     return (objectArray, element): void => {
       const altChars = Vomnibar_.altChars_
@@ -1860,47 +1787,8 @@ VUtils_ = {
         element.append!(
           ... <Element[]> <ArrayLike<Element>> parser.parseFromString(html, "text/html").body.children);
       }
-      if (Build.BTypes & BrowserType.Firefox
-          && (Build.BTypes === BrowserType.Firefox as number || Vomnibar_.browser_ === BrowserType.Firefox)) {
-        /*#__NOINLINE__*/ VUtils_.assignFavIcons_ff_(objectArray, element)
-      }
     };
   },
-  _cachedFavicons: {} as Dict<string>,
-  getCachedFavIcons_ (url: string, visited: boolean, favIcon: string, scheme?: string): string {
-    scheme = scheme || url.slice(0, 11).toLowerCase()
-    let hasHost = scheme.startsWith("http")
-        || scheme.lastIndexOf("-", scheme.indexOf(":") + 1 || 8) > 0 && url.lastIndexOf("://", 21) > 0, i: number,
-    host = hasHost ? (i = url.indexOf("/", url.indexOf("://") + 3), i > 0 ? url.slice(0, i + 1) : url + "/") : null
-    return host && VUtils_._cachedFavicons[host]
-        || (Build.BTypes & BrowserType.Firefox
-            && (Build.BTypes === BrowserType.Firefox as number || Vomnibar_.browser_ === BrowserType.Firefox)
-            && favIcon && (favIcon = VUtils_.urlToCssAttr_(favIcon)),
-            visited && host && (VUtils_._cachedFavicons[host] = favIcon || url), favIcon || !visited && host || url)
-  },
-  urlToCssAttr_ (url: string): string {
-    return `url("${url.replace(<RegExpG & RegExpSearchable<0>> /"/g, (): string => "%22")}")`
-  },
-  assignFavIcons_ff_: Build.BTypes & BrowserType.Firefox ? ((objectArray, element): void => {
-    const els = element.querySelectorAll(".icon") as NodeListOf<HTMLElement>
-    if (objectArray.length === 0 || els.length !== objectArray.length) { return }
-    const todos: [number, SuggestionE][] = []
-    for (let index = 0; index < objectArray.length; index++) {
-      let item: SuggestionE = objectArray[index], favIcon = item.favIcon
-      if (!favIcon) { /* empty */ }
-      else if (favIcon.length < 500) {
-        els[index].style.backgroundImage = VUtils_.getCachedFavIcons_(item.u, true, favIcon)
-      } else {
-        todos.push([index, item])
-      }
-    }
-    todos.length > 0 && setTimeout((): void => {
-      if (Vomnibar_.completions_ !== objectArray) { return }
-      for (const [index, item] of todos) {
-        els[index].style.backgroundImage = VUtils_.getCachedFavIcons_(item.u, true, item.favIcon!)
-      }
-    }, 17)
-  }) as Render : 0 as never,
   decodeURL_ (this: void, url: string, decode?: (this: void, url: string) => string): string {
     try {
       url = (decode || decodeURI)(url);

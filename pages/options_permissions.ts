@@ -298,9 +298,7 @@ const onCrUrlClick = (e: EventToPrevent): void => {
 }
 
 if (!OnEdge) {
-  const ignored: Array<kBrowserPermission | RegExpOne> = OnFirefox || OnChrome
-      && (Build.MinCVer >= BrowserVer.MinNoDownloadBubbleFlag || CurCVer_ > BrowserVer.MinNoDownloadBubbleFlag - 1)
-      ? [kShelf] : ["downloads"]
+  const ignored: Array<kBrowserPermission | RegExpOne> = [kShelf]
   OnChrome || ignored.push(<RegExpOne> /^chrome:/, "contentSettings")
   OnChrome && IsEdg_ && Build.OnBrowserNativePages && ignored.push(kNTP)
   OnFirefox || ignored.push("cookies")

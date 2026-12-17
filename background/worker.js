@@ -31,7 +31,6 @@ import "./completion.js"
 import * as action_icon from "./action_icon.js"
 __moduleMap.action_icon   = __moduleMap.action_icon   || action_icon
 import "./others.js"
-import "./sync.js"
 import * as page_handlers from "./page_handlers.js"
 import * as help_dialog from "./help_dialog.js"
 import * as math_parser from "../lib/math_parser.js"

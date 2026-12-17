@@ -549,7 +549,6 @@ ExclusionRulesOption_.prototype.onRowChange_ = function (this: ExclusionRulesOpt
 
 export const exportBtn_ = $<HTMLButtonElement>("#exportButton")
 export let savedStatus_: (newStat?: boolean | null) => boolean
-const refreshSync_ = (): void => { post_(kPgReq.saveToSyncAtOnce) }
 /** Post-save bookkeeping (formerly the Save button's virtually=false click):
  * flush synced-frontend updates, re-enable Export, clear the dirty state.
  * Auto-save is the only save path now — there is no Save button. */
@@ -559,7 +558,6 @@ export const markSaved_ = (): void => {
   exportBtn_.disabled = false;
   savedStatus_(false)
   window.onbeforeunload = null as never;
-  window.addEventListener("beforeunload", refreshSync_, true)
   if (toSync.length === 0) { return; }
   setTimeout((toSync1: typeof Option_.syncToFrontend_): void => {
     void post_(kPgReq.notifyUpdate, toSync1.map(key => bgSettings_.valuesToLoad_[key]))
@@ -826,15 +824,18 @@ export const formatLeaderKey_ = (token: string, useSymbols: boolean): string => 
     const syncLeaderPill_ = (): void => {
       if (recording_) { return }
       const token = leaderInput_.value.trim()
-      recordBtn_.textContent = formatLeaderKey_(token, useSymbols_)
+      /* Unset is the default state: prompt for a choice instead of showing a key. */
+      recordBtn_.textContent = token ? formatLeaderKey_(token, useSymbols_) : "Set shortcut"
       recordBtn_.classList.toggle("is-placeholder", !token)
       recordBtn_.title = token
           ? `Leader key: ${token} — click, then press a shortcut to change it`
-          : "Click, then press the shortcut to use as the leader key, e.g. Ctrl+Space"
-      /* Right segment: idle = × (clear, always beside the current leader incl. the
-       * cleared/fallback Space state); recording = ↺ (cancel recording). */
+          : "No leader key yet — click, then press the shortcut to use as the leader key, e.g. Space or Ctrl+Space"
+      if (!token && !hintEl_.textContent) {
+        hintEl_.textContent = "No leader key yet — pick one; built-in leader shortcuts use Space until then."
+      }
+      /* Right segment: idle = × (clear, only when a leader is set); recording = ↺ (cancel recording). */
       if (clearBtn_) {
-        clearBtn_.hidden = false
+        clearBtn_.hidden = !token
         clearBtn_.textContent = "×"
         clearBtn_.title = "Clear leader (falls back to Space)"
         clearBtn_.setAttribute("aria-label", "Clear leader key")

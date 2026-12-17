@@ -42,11 +42,6 @@ Never add dated session-summary or archive files to git — git log + issues are
   `git diff origin/master -- background/key_mappings.ts`). Recorder pill:
   hidden `#leaderKey` input is the source of truth (`leaderKeyFromEvent_` in
   `pages/options_defs.ts`).
-- Folder-sync handle: picked-folder handle lives in IndexedDB
-  (`surfcast-sync`/`handles`/`folder`), duplicated in `background/sync.ts`
-  (`idbHandle_`) and `pages/options_wnd.ts` (`idbFolder_`) — literals must match
-  → `check-ui-contracts.js`. (chrome.storage cannot hold handles; the picker
-  needs a user gesture, so it lives in Options.)
 - Do not rename wire identifiers: `surfcast://`, `#SurfcastUI`, `__Surfcast__`,
   `front/surfcast.css` (see MODERN_UI.md "Naming").
 

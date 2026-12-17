@@ -94,8 +94,7 @@ check("StyleCacheId_ epoch >= c5 (no regression to a stale-cache era)",
 const verifySrc = read("scripts/verify.js");
 const pkgScripts = (JSON.parse(read("package.json")).scripts || {});
 check("CI runs full verify including the production rebuild; harness runs tests and typecheck",
-    ["scripts/check-ui-contracts.js", "scripts/check-docs.js", "tests/unit/leader-key-recorder.js",
-      "tests/unit/folder-sync.js", "tests/unit/folder-sync-options.js"]
+    ["scripts/check-ui-contracts.js", "scripts/check-docs.js", "tests/unit/leader-key-recorder.js"]
       .every(s => verifySrc.includes(s))
     && verifySrc.includes('"tsc"') && verifySrc.includes('"rebuild"') && verifySrc.includes("--quick")
     && /^\s*- run: npm run verify *$/m.test(read(".github/workflows/check.yml"))
@@ -109,6 +108,14 @@ check("version fields in sync (package.json == manifest.json version/version_nam
       return /^\d+\.\d+\.\d+$/.test(v) && m.version === v && m.version_name === v;
     })(),
     "bump package.json + manifest.json together on major changes (AGENTS.md Build & verify)");
+check("manifest declares no unused permissions (notifications, favicon, downloads.shelf)",
+    (() => {
+      const m = JSON.parse(read("manifest.json")), v2 = JSON.parse(read("manifest.v2.json"));
+      const all = [...(m.permissions || []), ...(m.optional_permissions || []),
+        ...((v2["permissions[]"] || []).concat(v2["optional_permissions[]"] || []).filter(p => !p.startsWith("-")))];
+      return all.every(p => !["notifications", "favicon", "downloads.shelf"].includes(p));
+    })(),
+    "Web Store rejects unused permissions: keep notifications, favicon and downloads.shelf out of the manifests unless the code calls them");
 check("homepage_url present and matches the HomePage_ default; wiki/help redirects are absolute upstream (surfcast://home and surfcast://wiki/* docs links)",
     (() => {
       const hp = JSON.parse(read("manifest.json")).homepage_url || "";
@@ -150,10 +157,9 @@ check("recent-sessions completions skip closed tabs without a URL (getRecentSess
       return at >= 0 && s.slice(at, at + 4000).includes("if (!url) { continue }")
         && s.includes("if (!a || a.length >= 400"); })(),
     "background/browsing_data_manager.ts getRecentSessions_ must skip session entries whose tab url is undefined (no tabs permission), otherwise Vomnibar history completions crash in UrlDecoder_.decodeURL_ and the launcher never renders");
-check("live searchUrl change refreshes the default engine; folder sync avoids for-await (__asyncValues mangling)",
-    read("background/settings.ts").includes('map.get("~") === cur')
-    && !read("background/sync.ts").includes("for await"),
-    "background/settings.ts searchUrl hook must detect when parseSearchEngines_ skipped '~' and rebuild via the searchEngines hook (live engine switch otherwise keeps the old default); background/sync.ts must not use for-await (the production mangler drops __asyncValues, crashing folder-sync uploads)");
+check("live searchUrl change refreshes the default engine",
+    read("background/settings.ts").includes('map.get("~") === cur'),
+    "background/settings.ts searchUrl hook must detect when parseSearchEngines_ skipped '~' and rebuild via the searchEngines hook (live engine switch otherwise keeps the old default)");
 check("<leader>d deletes all marks (Marks.clearAll registered programmatically at the leader root)",
     read("background/key_mappings.ts").includes("${leaderKey_()}d")
     && read("background/key_mappings.ts").includes('"Marks.clearAll"')
@@ -312,21 +318,12 @@ check("key-mappings GUI has structured unmap rows (upstream remap = unmap old + 
         && w.includes('mkChip("unmap", "km-chip")')
         && w.includes('"add-unmap"') && !h.includes('id="kmAddUnmap"'); })(),
     "pages/options_wnd.ts plain-unmap parse/serialize/render + in-card add-unmap button");
-check("folder-sync IDB handle store names match in background and Options (surfcast-sync/handles/folder)",
-    (() => { const sy = read("background/sync.ts"), w = read("pages/options_wnd.ts");
-      const names = ['"surfcast-sync"', '"handles"', '"folder"'];
-      return names.every(n => sy.includes(n) && w.includes(n)); })(),
-    "background/sync.ts idbHandle_ + pages/options_wnd.ts idbFolder_ must share DB/store/key literals");
-check("folder-sync UI + kPgReq handler index-aligned (enum/PgReq/handler counts match)",
-    (() => { const w = read("pages/options_wnd.ts"), h = read("pages/options.html")
-      , pm = read("background/page_messages.d.ts"), ph = read("background/page_handlers.ts"), sy = read("background/sync.ts");
+check("kPgReq page request handlers match the PgReq map",
+    (() => { const pm = read("background/page_messages.d.ts"), ph = read("background/page_handlers.ts");
       const handlers = (ph.match(/\*\* kPgReq\./g) || []).length
       const reqs = (pm.match(/\[kPgReq\.\w+\]:/g) || []).length
-      return handlers === reqs && pm.includes("[kPgReq.folderSync]")
-        && ph.includes("kPgReq.folderSync") && sy.includes("folderSyncNow_")
-        && w.includes("showDirectoryPicker") && w.includes("syncProviderSel")
-        && h.includes('id="syncProviderSel"') && h.includes('id="folderSyncNowBtn"'); })(),
-    "background/page_messages.d.ts + page_handlers.ts folderSync at the same appended index; pages UI picker");
+      return handlers === reqs; })(),
+    "background/page_messages.d.ts PgReq entries and background/page_handlers.ts handlers must have the same count");
 check("options narrow layout hides nav groups + clears the top bar, km empty state styled",
     /@media \(max-width: 860px\)[\s\S]*?\.nav-group \{\s+display: none/.test(optionsCss)
     && optionsCss.includes("margin-top: 164px")

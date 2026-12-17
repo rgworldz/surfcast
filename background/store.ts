@@ -229,7 +229,6 @@ export const Completion_ = {} as CompletersNS.GlobalCompletersConstructor
 let fakeTabId: number = GlobalConsts.MaxImpossibleTabId
 export const getNextFakeTabId = (): number => fakeTabId--
 export let setIcon_: (tabId: number, type: Frames.ValidStatus, isLater?: true) => void = blank_
-export let sync_: SettingsNS.Sync["set"] = blank_
 export let restoreSettings_: Promise<void> | null = null
 export let copy_: (text: string | any[], join?: FgReq[kFgReq.copy]["j"]
     , sed?: MixedSedOpts | null, keyword?: string | null, noAutoTrim?: boolean) => string | Promise<string> = (() => "")
@@ -245,7 +244,6 @@ export let runOnTee_: <K extends keyof TeeTasks>(task: K, serializable: TeeTasks
     , data: TeeTasks[K]["d"]) => Promise<boolean | string>
 
 export const set_setIcon_ = (_newSetIcon: typeof setIcon_): void => { setIcon_ = _newSetIcon }
-export const set_sync_ = (_newSync: typeof sync_): void => { sync_ = _newSync }
 export const set_restoreSettings_ = (_newRestore: typeof restoreSettings_): void => { restoreSettings_ = _newRestore }
 export const set_copy_ = (_newCopy: typeof copy_): void => { copy_ = _newCopy }
 export const set_paste_ = (_newPaste: typeof paste_): void => { paste_ = _newPaste }

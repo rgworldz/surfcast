@@ -313,7 +313,6 @@ declare namespace SettingsNS {
     localeEncoding: string;
     newTabUrl: string;
     nextPatterns: string;
-    notifyUpdate: boolean;
     previousPatterns: string;
     preferBrowserSearch: boolean
     searchUrl: string;
@@ -321,7 +320,6 @@ declare namespace SettingsNS {
     showActionIcon: boolean;
     showInIncognito: boolean;
     titleIgnoreList: string
-    syncProvider: string;
     vomnibarPage: string;
     omniBlockList: string;
     keyLayout: kKeyLayout
@@ -350,11 +348,6 @@ declare namespace SettingsNS {
     [key in keyof SettingsWithDefaults]: UpdateHook<key>
   }
   type FullUpdateHookMap = PartialOrEnsured<BaseFullUpdateHookMap, EnsuredUpdateHooks>;
-
-  interface Sync {
-    set<K extends keyof PersistentSettings> (key: K, value: PersistentSettings[K] | null): void;
-    set<K extends LocalSettingNames> (key: K, value: null): void
-  }
 
   interface MergedCustomCSS { ui: string; find: FindCSS; omni: string }
   type LocalSettingNames = "innerCSS" | "findCSS" | "omniCSS" | "i18n_f" | "vomnibarPage_f" | "newTabUrl_f"

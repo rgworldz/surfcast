@@ -5,8 +5,7 @@ export declare const enum kPgReq {
    /** 15..19 */ focusOrLaunch, showUrl, shownHash, substitute, checkHarmfulUrl,
    /** 20..24 */ actionInit, allowExt, toggleStatus, parseMatcher, initHelp,
    /** 25..29 */ callApi, selfTabId, getStorage, setInLocal, updateOmniPayload,
-   /** 30..33 */ saveToSyncAtOnce, showInit, reopenTab, checkAllowingAccess,
-   /** 34 */ folderSync,
+   /** 30..32 */ showInit, reopenTab, checkAllowingAccess,
   __mask = ""
 }
 
@@ -60,18 +59,9 @@ export interface PgReq {
   [kPgReq.setInLocal]: [ { key: string, val: string | null }, void ]
   [kPgReq.updateOmniPayload]: [ { key: keyof SettingsNS.DirectVomnibarItems,
       val: Values<SettingsNS.DirectVomnibarItems>[1] }, void ]
-  [kPgReq.saveToSyncAtOnce]: [ void, void ]
   [kPgReq.showInit]: [ void, { os: kOS } ]
   [kPgReq.reopenTab]: [ { url: string, tabId: number }, void ]
   [kPgReq.checkAllowingAccess]: [ void, [incognito: boolean, fileScheme: boolean] ]
-  [kPgReq.folderSync]: [ FolderSyncReq, FolderSyncStatus ]
-}
-
-export type FolderSyncReq = { action: "status" } | { action: "syncNow" }
-    | { action: "resolve", useRemote: boolean } | { action: "disconnect" }
-export interface FolderSyncStatus {
-  state: string; lastSyncAt: number; lastError: string; folderName: string
-  remoteUpdatedAt: number; remoteEnvironment: string; localHasData: boolean
 }
 
 export declare namespace Req2 {

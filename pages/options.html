@@ -135,7 +135,7 @@
               <span class="km-spacer"></span>
               <span class="km-leader-field" id="leaderKeyField">
                 <button type="button" id="leaderKeyRecord" class="km-leader-value" aria-pressed="false"
-                  title="Click, then press the shortcut to use as the leader key, e.g. Ctrl+Space">Space</button>
+                  title="No leader key yet — click, then press the shortcut to use as the leader key, e.g. Space or Ctrl+Space">Set shortcut</button>
                 <button type="button" id="leaderKeyClear" class="km-leader-clear" aria-label="Clear leader key"
                   title="Clear leader (falls back to Space)">×</button>
               </span>
@@ -237,35 +237,6 @@ key: https://c.com/$s/space=\s\ space_end
         </div></td>
       </tr>
         <tr class="pane-head" data-pane="advanced"><td colspan="3"><header id="advanced" data-i="39">Advanced Options</header></td></tr>
-        <tr data-pane="advanced">
-          <td class="caption">Settings sync</td>
-          <td>
-            <label><select id="syncProviderSel" class="sync-provider-sel" aria-label="Settings sync provider">
-                <option value="off">Off</option>
-                <option value="folder">Sync folder (iCloud, Drive, …)</option>
-              </select>
-            </label>
-            <div id="folderSyncBox" class="folder-sync-box" hidden>
-              <div class="gui-row">
-                <button type="button" class="km-add" id="folderPickBtn">Choose folder…</button>
-                <button type="button" class="km-add" id="folderReconnectBtn" hidden>Reconnect folder</button>
-                <button type="button" class="km-add" id="folderSyncNowBtn">Sync now</button>
-                <button type="button" class="km-add" id="folderDisconnectBtn">Disconnect</button>
-              </div>
-              <div id="folderSyncStatus" class="folder-sync-status" role="status"></div>
-              <div id="folderSyncChoice" class="folder-sync-choice" hidden>
-                <p id="folderSyncChoiceText"></p>
-                <div class="gui-row">
-                  <button type="button" class="km-add" id="folderUseRemoteBtn">Use sync file's settings</button>
-                  <button type="button" class="km-add" id="folderUseLocalBtn">Overwrite sync file with mine</button>
-                </div>
-              </div>
-            </div>
-          </td>
-          <td class="help"><div class="help-inner line-2x" data-i="66">
-            Need to reload Surfcast manually.
-          </div></td>
-        </tr>
         <tr id="optionalPermissionsBox" data-pane="advanced">
           <td class="caption" data-i="103_2">Optional permissions</td>
           <td id="optionalPermissions" data-model="">
@@ -574,16 +545,6 @@ key: https://c.com/$s/space=\s\ space_end
                   data-model="Boolean" data-permission="C64,nonC" />
               <span data-i="64_2" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
                 >Always prevent browser from caching images showing on Display</span>
-            </label>
-          </td>
-        </tr>
-        <tr data-pane="behavior">
-          <td class="caption"></td>
-          <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="notifyUpdate" type="checkbox" tabindex="-1" aria-hidden="true" data-model="Boolean" />
-              <span data-i="64_5" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
-                >Show a notification on a new release</span>
             </label>
           </td>
         </tr>

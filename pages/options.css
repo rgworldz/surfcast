@@ -1617,25 +1617,6 @@ html.dark .gui-segmented button.active {
 .km-spacer {
   flex: 1;
 }
-.sync-provider-sel {
-  margin-left: 8px;
-}
-.folder-sync-box {
-  margin-top: 10px;
-}
-.folder-sync-box .gui-row {
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.folder-sync-status {
-  color: var(--vc-help-color);
-  font-size: 12px;
-  margin-top: 8px;
-}
-.folder-sync-choice p {
-  font-size: 12.5px;
-  margin: 10px 0 8px;
-}
 .km-rows, #kmRows:empty {
   /* macOS Settings grouped-card material: solid fill, hairline border, minimal shadow
      (no vibrancy/glass on content boxes). Colours via --vc-km-* vars for

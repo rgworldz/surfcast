@@ -92,7 +92,6 @@ box-sizing:border-box;caret-color:var(--vc-accent);color:var(--vc-ink);contain:s
 .alt .alt-index::after{background:var(--vc-bg-solid);border:.5px solid var(--vc-accent-border);border-radius:8px;box-shadow:0 2px 8px rgba(15,15,35,.18);color:var(--vc-accent);
 content:attr(data-alt-index);font-size:13px;font-weight:600;
 height:26px;line-height:26px;position:absolute;left:12px;text-align:center;top:5px;width:26px}
-.no-favicon .alt-index::after{height:22px;left:2px;line-height:22px;top:3px;width:22px}
 .p{border-color:transparent;}
 .item.s{background:var(--vc-sel);border-color:var(--vc-sel-border,var(--vc-accent-border));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(20,20,40,.06);}
 .b.s{background-repeat:no-repeat;background-size:100% 52px;border-color:transparent;}
@@ -100,10 +99,8 @@ height:26px;line-height:26px;position:absolute;left:12px;text-align:center;top:5
 .top{align-items:center;display:flex;gap:9px;height:24px;overflow:hidden;
 font-size:15px;font-weight:550;line-height:24px;}
 .title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.icon{background-position:center;background-size:17px;background-repeat:no-repeat;border-radius:9px;box-sizing:border-box;fill:var(--vc-muted);fill:var(--vc-c,var(--vc-muted));flex:0 0 28px;height:28px;margin:0;padding:5px;width:28px;}
+.icon{border-radius:9px;box-sizing:border-box;fill:var(--vc-muted);fill:var(--vc-c,var(--vc-muted));flex:0 0 28px;height:28px;margin:0;padding:5px;width:28px;}
 .tab,.math{stroke:var(--vc-muted);stroke:var(--vc-c,var(--vc-muted));stroke-width:4;fill:none;}
-.no-favicon .icon{display:none;}
-.no-favicon .bottom{margin-left:0;}
 .label,.time{color:var(--vc-muted);display:inline-block;flex:0 0 auto;font-size:12px;font-weight:450;}
 .label{letter-spacing:.01em;margin-left:2px;}
 .time{margin-left:8px;}
@@ -543,7 +540,7 @@ body::after{content:"";}body{box-shadow:none;}
 	<script type="text/x-template" id="template">
 	<div class="item" data-alt-index="{{altIndex}}">
 		<div class="top">
-			<svg class="icon{{level}}{{favIcon}}" viewBox="0 0 64 64">
+			<svg class="icon{{level}}" viewBox="0 0 64 64">
 				<path class="{{typeIcon}}"></path>
 			</svg><span class="title">{{title}}</span>{{label}}{{time}}
 		</div>

@@ -1,5 +1,5 @@
 import {
-  contentPayload_, extAllowList_, newTabUrls_, omniPayload_, OnChrome, OnEdge, OnFirefox, framesForOmni_, sync_, IsEdg_,
+  contentPayload_, extAllowList_, newTabUrls_, omniPayload_, OnChrome, OnEdge, OnFirefox, framesForOmni_, IsEdg_,
   settingsCache_, bgIniting_, set_bgIniting_, CurCVer_, CONST_, OnOther_, onInit_, storageCache_, searchEngines_,
   set_hasEmptyLocalStorage_, set_newTabUrl_f, newTabUrl_f, set_vomnibarPage_f, updateHooks_,set_CurFFVer_, UseZhLang_,
   CurFFVer_, set_os_, os_, contentConfVer_
@@ -98,7 +98,6 @@ export const set_ = <K extends keyof SettingsWithDefaults> (key: K, value: Setti
     Build.MV3 || legacyStorage_mv2_!.removeItem(key)
     const val2 = value !== initial ? value : null
     toSaveCache[key] = val2
-    sync_(key, val2)
       if (key in valuesToLoad_) {
         updatePayload_(valuesToLoad_[key as keyof typeof valuesToLoad_]
             , value as SettingsWithDefaults[keyof typeof valuesToLoad_], contentPayload_)
@@ -269,7 +268,6 @@ Object.assign<typeof updateHooks_, { [key in SettingsNS.DeclaredUpdateHooks]: Se
         needToUpgradeSettings_ &= ~(1 | 2)
         for (let i = 0, end = hasInLocal ? 3 : 0; i < end; i++) {
           setInLocal_(kSettingsToUpgrade_[i], null)
-          sync_(kSettingsToUpgrade_[i], null)
         }
       }
     },
@@ -336,7 +334,6 @@ Object.assign<typeof updateHooks_, { [key in SettingsNS.DeclaredUpdateHooks]: Se
     }
 })
 
-  // the default of all nullable fields must be set to null for compatibility with @Sync.set
 export const defaults_: Readonly<SettingsWithDefaults> & SafeObject = {
     __proto__: null as never,
     allBrowserUrls: false,
@@ -385,7 +382,9 @@ saladict@crimx.com`
     keyboard: [560, 33],
     keyupTime: 120,
     keyMappings: "",
-    leaderKey: "<space>",
+    /* Empty by default: the user picks one in Options → Key mappings (the pill
+     * prompts for it). Until then `leaderKey_()` falls back to `<space>`. */
+    leaderKey: "",
     linkHintCharacters: "sadjklewcmpgh",
     linkHintNumbers: "0123456789",
     localeEncoding: "gbk",
@@ -393,7 +392,6 @@ saladict@crimx.com`
     /** mutable */ newTabUrl: "",
     nextPatterns: "next,more,newer,\u2192,>,\u203a,\xbb,>>,\u4e0b\u4e00\u9875\
 ,\u4e0b\u9875,\u540e\u4e00\u9875,\u4e0b\u4e00\u7ae0,\u4e0b\u4e00\u5f20",
-    notifyUpdate: true,
     omniBlockList: "",
     passEsc: GlobalConsts.kCssDefault as const
         || "[aria-controls],[role=combobox],#kw.s_ipt" // MS Bing / Google / Baidu
@@ -526,7 +524,6 @@ js\\:|Js: javascript:\\ $S; JavaScript`,
       styles: "mono-url",
       exitOnClick: true
     },
-    syncProvider: "",
     vomnibarPage: "front/vomnibar.html",
     waitForEnter: true
 }

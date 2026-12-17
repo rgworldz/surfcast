@@ -79,8 +79,6 @@ declare namespace CompletersNS {
     visit: number
     /** sessionId */ s?: SessionId
     label?: string;
-    /** source page of favIcon */ v?: string;
-    favIcon?: string;
     /** bookmark folder: full "/" path; Enter drills into it instead of navigating to u */
     folderPath?: string;
   }

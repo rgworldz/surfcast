@@ -1,12 +1,12 @@
 import {
-  CONST_, CurCVer_, curIncognito_, historyCache_, omniPayload_, OnChrome, OnFirefox, searchEngines_, set_curIncognito_
+  CONST_, CurCVer_, curIncognito_, omniPayload_, OnChrome, OnFirefox, searchEngines_, set_curIncognito_
 } from "./store"
 import { getCurShownTabs_, getCurTabs, getCurWnd, Tabs_ } from "./browser"
 import * as BgUtils_ from "./utils"
 import * as settings_ from "./settings"
 import { decodeFileURL_ } from "./normalize_urls"
 import { TabRecency_ } from "./tools"
-import { HistoryManager_, normalizeUrlAndTitles_ } from "./browsing_data_manager"
+import { normalizeUrlAndTitles_ } from "./browsing_data_manager"
 import HistoryItem = CompletersNS.HistoryItem
 import Bookmark = CompletersNS.Bookmark
 
@@ -257,11 +257,6 @@ export const ComputeRelevancy = (text: string, title: string, lastVisitTime: num
 export const get2ndArg = (_s: CompletersNS.CoreSuggestion, score: number): number => score
 
 export const prepareHTML_ = (sug: Suggestion): void => {
-  if (OnChrome) {
-    if (!isForAddressBar && sug.v === undefined) {
-      sug.v = calcBestFaviconSource_only_cr_!(sug.u);
-    }
-  }
   if (sug.textSplit != null) {
     if (sug.t === sug.u) { sug.t = ""; }
     return;
@@ -409,32 +404,6 @@ const cutUrl = (str: string, ranges: number[], deltaLen: number, maxLen: number)
   return out + (usePlainText ? slice : BgUtils_.escapeText_(slice))
       + (str.length <= maxLen ? "" : "\u2026")
 }
-
-export const calcBestFaviconSource_only_cr_ = OnChrome ? (url: string): string => {
-  const pos0 = HistoryManager_.sorted_ && url.startsWith("http") ? HistoryManager_.binarySearch_(url) : -1,
-  mostHigh = pos0 < 0 ? ~pos0 - 1 : pos0,
-  arr = mostHigh < 0 ? [] as never : historyCache_.history_!;
-  let slashInd = url.indexOf(":") + 3, low = 0, left = 0, u = "", e = "", m = 0, h = 0;
-  for (
-      ; low <= mostHigh
-        && (slashInd = url[slashInd] === "/" ? slashInd + 1 : url.indexOf("/", slashInd + 1) + (left ? 0 : 1)) > 0
-      ; left = slashInd) {
-    for (u = url.slice(left, slashInd), h = mostHigh; low <= h; ) {
-      m = (low + h) >>> 1;
-      e = arr[m].u.slice(left);
-      if (e > u) { h = m - 1; }
-      else if (e !== u) { low = m + 1; }
-      else { return left ? arr[m].u : ""; }
-    }
-    if (low <= mostHigh && left) {
-      u = arr[low].u;
-      if (u[slashInd] === "/" && u.length <= ++slashInd) {
-        return u;
-      }
-    }
-  }
-  return "";
-} : 0 as never as null
 
 export const requireNormalOrIncognitoTabs_ = (wantInCurrentWindow: boolean, flags: CompletersNS.QueryFlags
     , func: (this: void, query: CompletersNS.QueryStatus, tabs: readonly WritableTabEx[]) => void

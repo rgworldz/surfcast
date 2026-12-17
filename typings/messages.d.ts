@@ -184,7 +184,6 @@ interface BgVomnibarSpecialReq {
   [kBgReq.omni_omni]: {
     /** autoSelect */ a: boolean
     /** queryComponents */ c: CompletersNS.QComponent
-    /** favIcon  */ i: 0 | 1 | 2
     /** list */ l: CompletersNS.Suggestion[];
     /** matchType */ m: CompletersNS.MatchType;
     /** real mode */ r: string
@@ -682,7 +681,6 @@ interface FgReq {
   };
   [kFgReq.omni]: {
     /** query */ q: string;
-    /** favIcon */ i?: 0 | 1 | 2;
   } & CompletersNS.Options;
   [kFgReq.copy]: ({
     /** data */ s: string | any[];

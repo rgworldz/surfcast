@@ -1,18 +1,11 @@
 How Surfcast Respects Your Privacy
 ==================================
 
-Surfcast supports both export and folder-based synchronization of your settings (including key mappings and search
-engines). None of your browsing behavior is included.
-
-Sync is off by default. If you enable Sync folder in Advanced Options, Surfcast keeps a `surfcast-settings.json`
-file current inside a folder you pick (e.g. an iCloud Drive, Google Drive for Desktop, or Dropbox folder); that
-folder's own client performs the transfer. Surfcast never syncs settings through your browser account.
-
 All information handled by Surfcast, including history, bookmarks, page titles and URLs, will only be used locally.
 
 Your search history in `Link Hints` modes will be purged immediately after use,
 and queries in `Vomnibar` and browser omnibox will be cleared in less than 20 seconds. Your keyword searches --
-entered when using `FindMode` -- are stored but never included in synced settings. Please note that your `FindMode`
+entered when using `FindMode` -- are stored locally. Please note that your `FindMode`
 search keywords on Incognito windows are stored temporarily, and will remain in memory, until all of your Incognito
 windows have been destroyed.
 
@@ -27,7 +20,6 @@ Surfcast requires these permissions:
   text/href, and the like.
 * **`contentSettings`** (optional, granted on demand in Options): to toggle your browser's content settings. For
   example, turn on/off images, or JavaScript, on selected websites.
-* **`notifications`** (optional, granted on demand in Options): to show a notification whenever Surfcast is upgraded.
 * **`offscreen`**: (Chrome MV3) to run clipboard copy/paste tasks in an offscreen document, which the background
   service worker cannot do directly.
 * **`sessions`**: to allow you to restore closed tabs.
@@ -35,7 +27,6 @@ Surfcast requires these permissions:
 * **`tabGroups`**: to follow and keep current tab groups during `moveTab*` commands and so on
 * **`cookies`**: (on Firefox only) to follow tab containers during moving tabs and opening URLs
 * **`downloads`**: to let your browser directly download some links
-* **`favicon`**: to show website icons on Vomnibar, served by Chrome itself from the local `/_favicon/` endpoint.
 * **`scripting`**: to collect information about what items on webpages are clickable
 * **`search`**: to search for query words on Vomnibar using your browser's default search engine
 

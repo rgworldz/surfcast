@@ -133,7 +133,7 @@ const buildExportedFile = (now: Date, want_static: boolean): { text: string, opt
   omniBlockListRe = null
   for (const key of storedKeys) {
     const storedVal = storage[key] as string, defaultVal = all[key]
-    if (storedVal === defaultVal || key === "syncProvider") { continue }
+    if (storedVal === defaultVal) { continue }
     if (typeof defaultVal !== "string") {
       exported_object[key] = storedVal;
     } else {
@@ -354,7 +354,7 @@ async function _importSettings(time: number, new_data: ExportedSettings, is_reco
     }
   }
   delKeys(`findModeRawQueryList innerCSS findCSS omniCSS newTabUrl_f vomnibarPage_f
-      focusNewTabContent dialogMode syncProvider vimSync`)
+      focusNewTabContent dialogMode`)
   if (OnFirefox) {
     delKeys("i18n_f");
   }

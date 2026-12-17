@@ -21,7 +21,6 @@
   "opt_contentSettings": "Modify content settings of websites like images and JavaScript",
   "opt_cookies": "cookies: only for contextual info to work with Multi-Account Containers",
   "opt_clipboardRead": "Read text in system clipboard (only during related commands)",
-  "opt_notifications": "Show a notification when Surfcast is updated",
   "rec_perm": " [recommended]",
   "dirtyOptions":
     "Such options have been changed at other places:\n      * $1\n\nContinue to save and override these changes?",
@@ -44,12 +43,6 @@
   "refusedURLs": "The URL \"$1\" is restricted to be opened by a WebExtension from Firefox browser.",
   "nonPlainURL": "The value \"$1\" is not a valid plain URL.",
   "haveToOpenManually": "On Firefox you have to visit this URL manually",
-  "changedBeforeSync":
-"        Error:\nSorry, but you're enabling the \"Sync settings\" option\n    while some other options are also modified.\nPlease only perform one action at a time!"
- ,
-  "warningForSync":
-"        Warning:\nthe current settings will be OVERRIDDEN the next time Surfcast starts!\nPlease back up your settings using the \"Export Settings\" button\n!!!        RIGHT NOW        !!!"
- ,
   "confirmImport":
 "You are loading $1:\n      * from $2Surfcast$3\n      * for $4\n      * exported $5\n\nAre you sure you want to continue?"
  ,
@@ -61,8 +54,6 @@
   "commonPlatform": "common platforms",
   "atTime": "at $1",
   "before": "before",
-  "keepSyncing":
-    "Do you want to keep settings synchronized with your current browser account?\n\nPress \"Cancel\" to stop it.",
   "notJSON": "No JSON data found!",
   "JSONParseError":
     "Sorry, Surfcast cannot parse the JSON file:\n  an unexpected character at line $1, column $2",

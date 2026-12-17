@@ -1,6 +1,6 @@
 import {
   set_cPort, set_cRepeat, set_cOptions, needIcon_, set_cKey, cKey, get_cOptions, set_reqH_, reqH_, restoreSettings_,
-  innerCSS_, framesForTab_, cRepeat, curTabId_, Completion_, CurCVer_, OnChrome, OnEdge, OnFirefox, setIcon_, blank_,
+  innerCSS_, framesForTab_, cRepeat, curTabId_, Completion_, OnChrome, OnEdge, OnFirefox, setIcon_, blank_,
   substitute_, paste_, keyToCommandMap_, CONST_, copy_, set_cEnv, settingsCache_, vomnibarBgOptions_, replaceTeeTask_,
   curIncognito_, inlineRunKey_, CurFFVer_, Origin2_, focusAndExecuteOn_, set_focusAndExecuteOn_, curWndId_, bgC_,
   pendingSiteShortcut_, set_pendingSiteShortcut_
@@ -34,7 +34,6 @@ import {
 } from "./frame_commands"
 import { onSessionRestored_ } from "./tab_commands"
 
-let gTabIdOfExtWithVomnibar: number = GlobalConsts.TabIdNone
 let _pageHandlers: Promise<typeof import("./page_handlers")> | null
 
 const _AsReqH = <K extends (keyof FgReq) & keyof BackendHandlersNS.FgRequestHandlers, RequirePort = true>(
@@ -333,8 +332,7 @@ set_reqH_([
   /** kFgReq.omni: */ (request: FgReq[kFgReq.omni], port: Port): void => {
     if (isNotVomnibarPage(port, false)) { return }
     Completion_.filter_(request.q, request,
-        /*#__NOINLINE__*/ onCompletions.bind<Port, 0 | 1 | 2, Parameters<CompletersNS.Callback>, void>(
-          port, (request.i! | 0) as 0 | 1 | 2))
+        /*#__NOINLINE__*/ onCompletions.bind<Port, Parameters<CompletersNS.Callback>, void>(port))
   },
   /** kFgReq.copy: */ (request: FgReq[kFgReq.copy], port: Port): void => {
     if (request.i != null) {
@@ -759,68 +757,11 @@ set_reqH_([
   }
 ])
 
-const onCompletions = function (this: Port, favIcon0: 0 | 1 | 2, list: Array<Readonly<Suggestion>>
+const onCompletions = function (this: Port, list: Array<Readonly<Suggestion>>
     , autoSelect: boolean, matchType: CompletersNS.MatchType, sugTypes: CompletersNS.SugType, total: number
     , realMode: string, queryComponents: CompletersNS.QComponent): void {
-  let { url_: url } = this.s, favIcon: 0 | 1 | 2 = favIcon0 === 2 ? 2 : 0
-  let next: IteratorResult<Frames.Frames>
-  let top: Frames.Frames["top_"], sender: Frames.Sender | null
-  if (OnFirefox) {
-    favIcon = list.some(i => i.e === "tab") ? favIcon : 0
-  } else if (OnEdge) {
-    favIcon = 0
-  } else if (Build.MV3) {
-    if (OnChrome && Build.MinCVer < BrowserVer.MinMV3FaviconAPI && CurCVer_ < BrowserVer.MinMV3FaviconAPI) {
-      favIcon = 0
-    }
-  } else if (OnChrome && favIcon0 === 1
-      && (Build.MinCVer >= BrowserVer.MinExtensionContentPageAlwaysCanShowFavIcon
-        || CurCVer_ >= BrowserVer.MinExtensionContentPageAlwaysCanShowFavIcon)) {
-    url = url.slice(0, url.indexOf("/", url.indexOf("://") + 3) + 1)
-    let frame1 = gTabIdOfExtWithVomnibar !== GlobalConsts.TabIdNone
-        ? framesForTab_.get(gTabIdOfExtWithVomnibar)?.top_ : null
-    if (frame1 != null) {
-      if (frame1.s.url_.startsWith(url)) {
-        favIcon = 1
-      } else {
-        gTabIdOfExtWithVomnibar = GlobalConsts.TabIdNone
-      }
-    }
-    if (favIcon) { /* empty */ }
-    else if (OnChrome && Build.MinCVer < BrowserVer.MinEnsuredES6$ForOf$Map$SetAnd$Symbol
-        && CurCVer_ < BrowserVer.MinEnsuredES6$ForOf$Map$SetAnd$Symbol) {
-      const map = (framesForTab_ as any as SimulatedMap).map_ as Dict<any> as Dict<Frames.Frames>
-      for (let tabId in map) {
-        top = map[tabId]!.top_, sender = top && top.s
-        if (sender && sender.url_.startsWith(url)) {
-          favIcon = 1, gTabIdOfExtWithVomnibar = +tabId
-          break
-        }
-      }
-    } else if (Build.BTypes & BrowserType.Chrome && Build.MinCVer < BrowserVer.BuildMinForOf) {
-      const iter = framesForTab_.values() as Iterable<Frames.Frames> as IterableIterator<Frames.Frames>
-      while (next = iter.next(), !next.done) {
-        top = next.value.top_, sender = top && top.s
-        if (sender && sender.url_.startsWith(url)) {
-          favIcon = 1, gTabIdOfExtWithVomnibar = sender.tabId_
-          break
-        }
-      }
-    } else {
-      for (const frames of framesForTab_.values()) {
-        top = frames.top_, sender = top && top.s
-        if (sender) {
-          if (sender.url_.startsWith(url)) {
-            favIcon = 1
-            gTabIdOfExtWithVomnibar = sender.tabId_
-            break
-          }
-        }
-      }
-    }
-  }
   safePost(this, {
-    N: kBgReq.omni_omni, a: autoSelect, c: queryComponents, i: favIcon, l: list, m: matchType,
+    N: kBgReq.omni_omni, a: autoSelect, c: queryComponents, l: list, m: matchType,
     r: realMode, s: sugTypes, t: total
   })
   BgUtils_.resetRe_()
@@ -858,7 +799,7 @@ const replaceForwardedOptions = (toForward?: object | Exclude<HintsNS.Options["t
 const onPagesReq = (req: FgReqWithRes[kFgReq.pages]["q"], id: number
     , port: Frames.PagePort | null): Promise<FgRes[kFgReq.pages]> => {
   if (!_pageHandlers) {
-    _pageHandlers = (Build.MV3 ? settings_.ready_ : import2("/background/sync.js" as any).then(() => settings_.ready_))
+    _pageHandlers = settings_.ready_
         .then(() => import2<typeof import("./page_handlers")>("/background/page_handlers.js"))
   }
   return _pageHandlers.then(module => Promise.all(req.map(i => module.onReq(i, port))))

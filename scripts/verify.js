@@ -18,8 +18,6 @@ const gates = [
   { name: "ui-contracts", cmd: node, args: ["scripts/check-ui-contracts.js"] },
   { name: "docs-policy", cmd: node, args: ["scripts/check-docs.js"] },
   { name: "leader-key-recorder", cmd: node, args: ["tests/unit/leader-key-recorder.js"] },
-  { name: "folder-sync", cmd: node, args: ["tests/unit/folder-sync.js"] },
-  { name: "folder-sync-options", cmd: node, args: ["tests/unit/folder-sync-options.js"] },
   { name: "tsc", cmd: npmCmd, args: ["run", "tsc"] },
 ];
 if (!quick) {

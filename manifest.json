@@ -100,10 +100,8 @@
   "optional_permissions": [
     "bookmarks",
     "downloads",
-    "downloads.shelf",
     "cookies",
-    "contentSettings",
-    "notifications"
+    "contentSettings"
   ],
   "options_ui": {
     "page": "pages/options.html",
@@ -112,7 +110,6 @@
   "permissions": [
     "clipboardRead",
     "clipboardWrite",
-    "favicon",
     "history",
     "offscreen",
     "scripting",
@@ -124,8 +121,8 @@
   ],
   "short_name": "Surfcast",
   "update_url": "https://clients2.google.com/service/update2/crx",
-  "version": "0.3.3",
-  "version_name": "0.3.3",
+  "version": "0.4.3",
+  "version_name": "0.4.3",
   "web_accessible_resources": [ {
     "resources": [ "content/*", "front/vomnibar*", "lib/*" ],
     "matches": [ "<all_urls>", "chrome-extension://*/*" ],

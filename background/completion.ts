@@ -11,7 +11,7 @@ import {
   MatchCacheManager_, RankingEnums, RegExpCache_, requireNormalOrIncognitoTabs_, TabEx, sync_queryTerms_,
   tabsInNormal, setupQueryTerms, clearTabsInNormal_, TimeEnums, WritableTabEx, ComputeRecency, ComputeRelevancy,
   ComputeWordRelevancy, get2ndArg, match2_, prepareHTML_, getWordRelevancy_, cutTitle, highlight, shortenUrl, sortBy0,
-  calcBestFaviconSource_only_cr_, SearchKeywords_, sync_maxScoreP_, sync_timeAgo_, maxScoreP_
+  SearchKeywords_, sync_maxScoreP_, sync_timeAgo_, maxScoreP_
 } from "./completion_utils"
 import {
   BlockListFilter_, BookmarkManager_, UrlDecoder_, HistoryManager_, TestNotBlocked_, getRecentSessions_, BrowserUrlItem,
@@ -154,7 +154,6 @@ const bookmarkEngine = {
     const path = bookmarkEngine.dirPath_(byId, dir)
     const sug = new Suggestion("bookm", path, path, cutTitle(dir.title_), get2ndArg, score)
     sug.textSplit = `folder \u00b7 ${count} bookmark${count === 1 ? "" : "s"} \u00b7 ${path}`
-    sug.v = ""
     sug.folderPath = path
     return sug
   },
@@ -727,7 +726,7 @@ tabEngine = {
       suggestion.s = tabId;
       suggestion.label = `#${wndId}${id}${label && " " + label}`
       // No `tab.favIconUrl` here: it is a "tabs"-permission-only field, and Surfcast
-      // does not request that permission (Chrome MV3 icons come from `/_favicon/`).
+      // does not request that permission.
       if (level > 1) {
         suggestion.level = " level-" + level;
       }
@@ -901,7 +900,6 @@ searchEngine = {
       sug.title = OnFirefox && isForAddressBar ? "" : cutTitle(sug.title, [])
       sug.textSplit = OnFirefox && isForAddressBar ? sug.t : BgUtils_.escapeText_(sug.t)
     }
-    sug.v = OnChrome && !isForAddressBar ? pattern && pattern.blank_ || calcBestFaviconSource_only_cr_!(url) : ""
     sug.p = isForAddressBar && pattern ? pattern.name_ : ""
     return sug;
   },
@@ -941,9 +939,6 @@ searchEngine = {
     sug.title = isSearch ? (oriPattern && oriPattern.name_ || "~") + ": " + cutTitle(keyword, [0, keyword.length])
         : cutTitle(keyword, [])
     sug.textSplit = OnFirefox && isForAddressBar ? sug.t : BgUtils_.escapeText_(sug.t)
-    sug.v = !(OnChrome && !isForAddressBar) ? "" : isSearch && oriPattern
-        && ((oriPattern.blank_ || oriPattern.url_).startsWith("surfcast:") ? CONST_.OptionsPage_ : oriPattern.blank_)
-        || calcBestFaviconSource_only_cr_!(url)
     sug.p = isForAddressBar && isSearch ? "~" : ""
     sug.n = 1
     return sug;

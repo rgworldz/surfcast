@@ -18,7 +18,6 @@ import { runNextOnTabLoaded } from "./run_commands"
 import { checkHarmfulUrl_, focusOrLaunch_ } from "./open_urls"
 import { focusFrame, initHelp } from "./frame_commands"
 import { kPgReq, PgReq, Req2 } from "./page_messages"
-import { folderDisconnect_, folderResolveChoice_, folderStatus_, folderSyncNow_ } from "./sync"
 
 import PagePort = Frames.PagePort
 type OrPromise<T> = T | Promise<T>
@@ -292,9 +291,6 @@ const pageRequestHandlers_: {
     const omniPort = framesForOmni_.find(i => i.s.tabId_ === tabId)
     omniPort && omniPort.postMessage({ N: kBgReq.omni_updateOptions, d: { [key]: val }, v: omniConfVer_ })
   },
-  /** kPgReq.saveToSyncAtOnce: */ (): void => {
-    settingsCache_.syncProvider === "folder" && void folderSyncNow_()
-  },
   /** kPgReq.showInit: */ (): PgReq[kPgReq.showInit][1] => {
     return { os: os_ }
   },
@@ -308,16 +304,6 @@ const pageRequestHandlers_: {
     }), OnEdge ? false : new Promise<boolean>((resolve): void => {
       browser_.extension.isAllowedFileSchemeAccess((allowed): void => { resolve(allowed) })
     })])
-  },
-  /** kPgReq.folderSync: */ async (req): Promise<PgReq[kPgReq.folderSync][1]> => {
-    if (req.action === "syncNow") {
-      await folderSyncNow_()
-    } else if (req.action === "resolve") {
-      await folderResolveChoice_(req.useRemote)
-    } else if (req.action === "disconnect") {
-      await folderDisconnect_()
-    }
-    return folderStatus_() as Promise<PgReq[kPgReq.folderSync][1]>
   }
 ]
 

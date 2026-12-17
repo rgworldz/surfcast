@@ -1,6 +1,6 @@
 import {
   curTabId_, Completion_, omniPayload_, reqH_, OnFirefox, CurCVer_, IsEdg_, OnChrome, restoreSettings_, blank_,
-  set_needIcon_, set_setIcon_, CONST_, installation_, updateToLocal_, set_updateToLocal_, vomnibarBgOptions_, Origin2_,
+  set_needIcon_, set_setIcon_, CONST_, installation_, updateToLocal_, set_updateToLocal_, set_installation_, vomnibarBgOptions_,
   framesForTab_, onInit_, updateHooks_, settingsCache_
 } from "./store"
 import {
@@ -36,18 +36,6 @@ updateHooks_.showActionIcon = (value): void => {
       api.setTitle({ title })
     })
 }
-void settings_.ready_.then((): void => {
-  if (settingsCache_.showActionIcon) {
-    updateHooks_.showActionIcon!(true, "showActionIcon")
-  } else {
-    set_setIcon_(blank_)
-  }
-})
-
-Build.MV3 || setTimeout((): void => {
-  void import("/background/sync.js" as string)
-}, 100);
-
 (OnChrome || OnFirefox) && ((): void => {
   const omnibox = browser_.omnibox
   if (!omnibox) { return; }
@@ -405,38 +393,6 @@ installation_ && void Promise.all([installation_, settings_.ready_]).then(([deta
     set_updateToLocal_(true)
   }
   settings_.postUpdate_("newTabUrl")
-
-  if (!settingsCache_.notifyUpdate) { return }
-
-  let noteId = "surfcast-upgrade-notification"
-  void Promise.all([ trans_("Upgrade"), trans_("upgradeMsg", [CONST_.VerName_]), trans_("upgradeMsg2")
-      , trans_("clickForMore") ]).then(([upgrade, msg, msg2, clickForMore]): void => {
-  const args: chrome.notifications.NotificationOptions = {
-    type: "basic",
-    iconUrl: Origin2_ + "icons/icon128.png",
-    title: "Surfcast " + upgrade,
-    message: msg + msg2 + "\n\n" + clickForMore
-  };
-  if (OnChrome && Build.MinCVer < BrowserVer.Min$NotificationOptions$$isClickable$IsDeprecated
-      && CurCVer_ < BrowserVer.Min$NotificationOptions$$isClickable$IsDeprecated) {
-    args.isClickable = true; // not supported on Firefox
-  }
-  if (OnChrome && CurCVer_ >= BrowserVer.Min$NotificationOptions$$silent) {
-    args.silent = true;
-  }
-  const browserNotifications = browser_.notifications
-  browserNotifications && browserNotifications.create(noteId, args, function (notificationId): void {
-    let err: any;
-    if (err = runtimeError_()) { return err }
-    noteId = notificationId || noteId
-    browserNotifications.onClicked.addListener(function callback(id): void {
-      if (id !== id) { return; }
-      browserNotifications.clear(id)
-      focusOrLaunch_({ u: convertToUrl_("surfcast://release") })
-      browserNotifications.onClicked.removeListener(callback)
-    });
-  });
-  })
   }, 500)
 })
 
@@ -454,3 +410,49 @@ setTimeout((): void => {
     (globalThis as GlobalExForDebug).cb = (b): void => { (globalThis as GlobalExForDebug).a = b; console.log("%o", b) }
   }
 }, 1000)
+
+let longDelayedAction = 0
+const updateLegacyToLocal = Build.MV3 ? null : (timeout: number): void => {
+  set_updateToLocal_(null)
+  longDelayedAction && clearTimeout(longDelayedAction)
+  longDelayedAction = setTimeout((): void => {
+    longDelayedAction = 0
+    settings_.local_.get((items): void => {
+      const legacy = settings_.legacyStorage_mv2_!
+      if (!legacy.length) { return }
+      console.log("storage.local: update settings from localStorage")
+      BgUtils_.safer_(items)
+      const toAdd = BgUtils_.safeObj_<string>()
+      for (let i = 0, end = legacy.length; i < end; i++) {
+        const key = legacy.key(i)! as keyof SettingsNS.SettingsWithDefaults, value = items[key]
+        if (key in settings_.defaults_) {
+          const defaultVal = settings_.defaults_[key], curVal = settingsCache_[key]
+          let curJSON = curVal, jsonVal: string = value
+          if (typeof defaultVal === "object") { jsonVal = JSON.stringify(value), curJSON = JSON.stringify(curVal) }
+          if (curJSON !== jsonVal) {
+            settings_.set_(key, curVal)
+          }
+        } else if (items[key] !== value && key as typeof key | SettingsNS.LocalSettingNames !== "i18n_f") {
+          toAdd[key] = value
+        }
+      }
+      if (Object.keys(toAdd).length > 0) { settings_.local_.set(toAdd) }
+      legacy.clear()
+    })
+  }, timeout)
+}
+
+void settings_.ready_.then((): void => {
+  if (settingsCache_.showActionIcon) {
+    updateHooks_.showActionIcon!(true, "showActionIcon")
+  } else {
+    set_setIcon_(blank_)
+  }
+  if (!Build.MV3) {
+    let doUpdate = updateToLocal_ === true
+    set_updateToLocal_(doUpdate ? null : updateLegacyToLocal!)
+    doUpdate && updateLegacyToLocal!(6000)
+  }
+  Build.MV3 || "showActionIcon" in updateHooks_ ? set_installation_(null)
+      : setTimeout((): void => { set_installation_(null) }, 1000)
+})

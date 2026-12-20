@@ -14,9 +14,9 @@
     <rect x="28" y="28" width="456" height="456" fill="url(#bg)"/>
     <ellipse cx="150" cy="110" rx="240" ry="150" fill="#5e5ce6" opacity="0.5" filter="url(#soft)"/>
     <ellipse cx="430" cy="460" rx="230" ry="140" fill="#ffb020" opacity="0.17" filter="url(#soft)"/>
-    <path d="M352 176 C316 116 196 104 170 172 C146 234 214 262 278 282 C340 301 372 330 352 378 C330 430 214 442 162 382"
+    <path d="M351 159 C315 99 195 87 169 155 C145 217 213 245 277 265 C339 284 371 313 351 361 C329 413 213 425 161 365"
           fill="none" stroke="url(#wave)" stroke-width="62" stroke-linecap="round"/>
-    <circle cx="372" cy="130" r="31" fill="url(#dot)"/>
+    <circle cx="351" cy="113" r="31" fill="url(#dot)"/>
     <ellipse cx="190" cy="18" rx="240" ry="130" fill="#ffffff" opacity="0.10" transform="rotate(-14 190 18)"/>
   </g>
   <rect x="28" y="28" width="456" height="456" rx="118" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3"/>

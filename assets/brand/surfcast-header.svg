@@ -18,9 +18,9 @@
       <rect width="240" height="240" fill="url(#tilebg)"/>
       <ellipse cx="72" cy="52" rx="120" ry="72" fill="#5e5ce6" opacity="0.5"/>
       <ellipse cx="208" cy="220" rx="110" ry="66" fill="#ffb020" opacity="0.17"/>
-      <path d="M175 82 C157 56 98 51 84 85 C71 117 106 130 138 140 C168 150 185 163 175 188 C164 215 106 220 80 190"
+      <path d="M175.5 79.5 C157.5 49.5 97.5 43.5 84.5 77.5 C72.5 108.5 106.5 122.5 138.5 132.5 C169.5 142 185.5 156.5 175.5 180.5 C164.5 206.5 106.5 212.5 80.5 182.5"
             fill="none" stroke="url(#wave)" stroke-width="31" stroke-linecap="round"/>
-      <circle cx="185" cy="61" r="15.5" fill="url(#dot)"/>
+      <circle cx="175.5" cy="56.5" r="15.5" fill="url(#dot)"/>
     </g>
     <rect width="240" height="240" rx="58" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
   </g>

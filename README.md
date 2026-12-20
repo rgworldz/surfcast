@@ -3,9 +3,8 @@
 </p>
 
 > **Surfcast** — keyboard-driven browsing for Chromium-based browsers,
-> with a modern glass-material UI (Raycast/Floe-inspired). Open the
-> launcher, jump to tabs and pages, follow links, and run commands
-> without touching the mouse.
+> with a modern glass-material UI. Open the launcher, jump to tabs and
+> pages, follow links, and run commands without touching the mouse.
 
 [![Apache-2.0 license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE.txt)
 

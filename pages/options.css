@@ -1318,6 +1318,15 @@ body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-
   letter-spacing: -.02em;
   margin: 10px 0 4px;
 }
+.about-wordmark .Vim {
+  color: var(--vc-vim-color, #2f508e);
+}
+.about-wordmark .C {
+  color: var(--vc-c-char-color, #a55e18);
+}
+.main-header-sub {
+  color: var(--vc-item-caption-color);
+}
 .about-tagline {
   color: var(--vc-item-caption-color);
   margin: 10px auto 0;

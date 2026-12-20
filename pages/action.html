@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html spellcheck="false" style="width: 495px; height: 204px;" class="loading">
+<html spellcheck="false" style="width: 495px; height: 232px;" class="loading">
   <head>
     <meta charset="utf-8">
     <title>Surfcast Popup</title>
@@ -26,26 +26,45 @@ p {
 }
 
 #helpText, #state {
-	font-family: "Helvetica Neue",Arial,sans-serif;
+	font-family: -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Heiti SC","WenQuanYi Micro Hei",sans-serif;
 }
 
 #state {
-  background: #f3f3f3;
-  background: var(--vc-panel-background-color);
-	border-bottom: 0.5px solid rgba(127,127,140,.28);
-	border-width: var(--vc-tiny);
-	box-sizing: border-box;
-	font-size: 15px;
-	font-weight: 600;
-	line-height: 20px;
-	margin: 0;
-	padding: 12px 16px 10px;
-	width: 100%;
+  align-items: center;
+  background: linear-gradient(135deg, #3a3a52 0%, #14141d 100%);
+  box-shadow: inset 0 -2px 0 rgba(255, 176, 32, .85);
+  box-sizing: border-box;
+  color: #e8e6dc;
+  display: flex;
+  font-size: 15px;
+  font-weight: 600;
+  gap: 8px;
+  line-height: 20px;
+  margin: 0;
+  padding: 11px 14px;
+  width: 100%;
 }
 
+#state .Vim {
+  color: #a5a0ff;
+}
+
+#state .C {
+  color: #e8bd63;
+}
+
+#state-action {
+  color: #c9c6ff;
+  font-weight: 500;
+}
+
+.state-icon {
+  border-radius: 8px;
+  height: 26px;
+  width: 26px;
+}
 #state-value {
-  color: #15c;
-  color: var(--vc-state-color, #15c);
+  color: #ffb020;
   font-weight: 600;
   line-height: 20px;
 }
@@ -66,13 +85,15 @@ a.decorate-none:not(:hover) {
 
 #footer, body:not(.dialog-ui) #footer {
 	align-items: center;
+	background: var(--vc-panel-background-color);
+	border-top: 0.5px solid rgba(127,127,140,.28);
 	box-sizing: border-box;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
 	height: auto;
 	min-height: 44px;
-	padding: 10px 16px 12px;
+	padding: 10px 14px 12px;
 	position: static !important;
 	width: 100%;
 }
@@ -83,6 +104,16 @@ a.decorate-none:not(:hover) {
 	line-height: 1.55;
 	margin-top: 0;
 	text-align: left;
+}
+#helpText kbd {
+  background: rgba(94, 92, 230, .12);
+  border: 1px solid rgba(94, 92, 230, .35);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  color: var(--vc-vim-color, #2f508e);
+  font-family: Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  padding: 1px 5px;
 }
 #helpText a {
 	color: var(--vc-link-color, #15c);
@@ -100,12 +131,13 @@ a.decorate-none:not(:hover) {
 	height: auto;
 	margin-bottom: 0;
 	margin-top: 0 !important;
-	max-height: 168px;
+	max-height: 128px;
 	overflow-y: auto;
-	padding: 8px 12px 6px;
+	padding: 10px 14px 8px;
 }
 .exclusionEmptyHint {
-	background: rgba(127,127,140,.10);
+	background: rgba(94, 92, 230, .08);
+	border: 1px dashed rgba(94, 92, 230, .45);
 	border-radius: 10px;
 	color: var(--vc-help-color, #888);
 	display: none;
@@ -132,17 +164,36 @@ a.decorate-none:not(:hover) {
 }
 .exclusionHeader {
 	color: var(--vc-help-color, #888);
-	font-size: 12px;
-	font-weight: 500;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .08em;
 	line-height: 16px;
+	text-transform: uppercase;
 }
 #exclusionTable input {
+	background: var(--vc-field-background-color, var(--vc-panel-background-color, #f5f5f7));
+	border: 1px solid rgba(127, 127, 140, .28);
 	border-radius: 10px;
 	box-sizing: border-box;
+	color: var(--vc-plain-color, inherit);
 	font-size: 13px;
-	height: 32px;
+	height: 34px;
 	padding: 6px 10px;
 	width: 100%;
+}
+#exclusionTable input::placeholder {
+	color: var(--vc-help-color, #888);
+}
+#exclusionTable input:hover {
+	border-color: rgba(94, 92, 230, .45);
+}
+#exclusionTable input:focus-visible {
+	background: var(--vc-panel-background-color, #fff);
+	border-color: var(--vc-input-focus-border-color, #5e5ce6);
+	box-shadow: 0 0 0 3px rgba(94, 92, 230, .18);
+}
+#exclusionTable tbody tr:hover input {
+	border-color: rgba(94, 92, 230, .45);
 }
 #exclusionTable input:focus-visible,
 #exclusionAddButton:focus-visible,
@@ -174,6 +225,38 @@ body:not(.dialog-ui) #footer button, #exclusionAddButton, #saveOptions {
 	min-width: 104px;
 	width: auto;
 }
+#exclusionAddButton {
+	background: transparent;
+	border: 1px solid rgba(127, 127, 140, .35);
+	color: var(--vc-plain-color, inherit);
+}
+#exclusionAddButton:hover:not(:disabled) {
+	background: rgba(94, 92, 230, .10);
+	border-color: rgba(94, 92, 230, .5);
+}
+#saveOptions:not(:disabled) {
+	background: linear-gradient(135deg, #5e5ce6 0%, #8f8bff 100%);
+	border: none;
+	box-shadow: 0 4px 14px rgba(94, 92, 230, .35);
+	color: #fff;
+}
+#saveOptions:not(:disabled):hover {
+	box-shadow: 0 6px 18px rgba(94, 92, 230, .45);
+	filter: brightness(1.06);
+}
+#saveOptions:disabled {
+	background: rgba(127, 127, 140, .18);
+	border: none;
+	color: var(--vc-button-disabled-color, #999);
+	box-shadow: none;
+}
+.remove:hover {
+	background: rgba(127, 127, 140, .14);
+	border-radius: 50%;
+}
+#blocked-msg {
+	background: var(--vc-panel-background-color);
+}
 #blocked-msg h4 {
 	font-size: 15px;
 	margin: 0 0 8px;
@@ -185,6 +268,7 @@ body:not(.dialog-ui) #footer button, #exclusionAddButton, #saveOptions {
   </head>
   <body>
     <div id="state">
+      <img class="state-icon" alt="" src="../icons/icon32.png" srcset="../icons/icon32.png 1x, ../icons/icon128.png 4x" />
       <span class="Vim">Surf</span><span class="C">cast</span>
       <span id="state-action"></span><span></span><span></span>
     </div>

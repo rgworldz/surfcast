@@ -1,7 +1,6 @@
-<a name="readme"></a><h2 align="center">
-  <img src="icons/icon128.png" width="32" height="32" alt="" />
-  <span style="color: #2f508e;">Surf</span><span style="color: #a55e18;">cast</span>
-</h2>
+<p align="center">
+  <img src="assets/brand/surfcast-header.png" alt="Surfcast — keyboard-driven browsing. No mouse required." width="100%" />
+</p>
 
 > **Surfcast** — keyboard-driven browsing for Chromium-based browsers,
 > with a modern glass-material UI (Raycast/Floe-inspired). Open the

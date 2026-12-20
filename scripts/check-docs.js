@@ -86,7 +86,7 @@ check("AGENTS.md does not instruct living plan/handoff files",
     !/handoff|living plan|plan file/i.test(agents),
     "use git log + issues as the record; never tracked plan folders");
 // The router is the only always-loaded text: an unlinked agent doc is an orphan.
-for (const doc of ["MODERN_UI.md", "examples/README.md"]) {
+for (const doc of ["MODERN_UI.md", "examples/README.md", "WORKFLOW.md"]) {
   check(`AGENTS.md links ${doc}`, agents.includes(doc), `link it from the router or delete ${doc}`);
 }
 

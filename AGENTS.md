@@ -49,5 +49,6 @@ Never add dated session-summary or archive files to git — git log + issues are
 
 Tracked markdown ≤700 LOC total, `MODERN_UI.md` ≤120 lines, this file ≤60 lines —
 `scripts/check-docs.js`. New facts go into code, types, or a check script, not prose.
+Process (branches, commits, versioning, release): `WORKFLOW.md`.
 User-facing docs that stay: `README.md` (install/usage), `PRIVACY-POLICY.md`,
 `LICENSE.txt`, `.github/ISSUE_TEMPLATE/`, `examples/README.md`.

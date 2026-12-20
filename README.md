@@ -107,7 +107,7 @@ The built-in leader shortcuts (`<leader>o` launcher, `<leader>t` all tabs, `<lea
 
 ## Privacy
 
-Surfcast runs entirely locally: no server, no analytics, no browsing data leaves the browser. See [PRIVACY-POLICY.md](PRIVACY-POLICY.md).
+See [PRIVACY-POLICY.md](PRIVACY-POLICY.md).
 
 ## License
 

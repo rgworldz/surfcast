@@ -820,7 +820,11 @@ export const formatLeaderKey_ = (token: string, useSymbols: boolean): string => 
   const leaderInput_ = leaderKeyOption_.element_ as HTMLInputElement
   if (recordBtn_ && hintEl_) {
     const useSymbols_ = (<RegExpOne> /Mac|iPhone|iPad/).test(navigator.platform || "")
+    const idleLeaderHint_ = (token: string): string => token
+        ? `Leader key: ${formatLeaderKey_(token, useSymbols_)} — built-in leader shortcuts start with it.`
+        : "No leader key yet — pick one; built-in leader shortcuts use Space until then."
     let recording_ = false
+    let lastLeaderToken_: string | null = null
     const syncLeaderPill_ = (): void => {
       if (recording_) { return }
       const token = leaderInput_.value.trim()
@@ -830,9 +834,14 @@ export const formatLeaderKey_ = (token: string, useSymbols: boolean): string => 
       recordBtn_.title = token
           ? `Leader key: ${token} — click, then press a shortcut to change it`
           : "No leader key yet — click, then press the shortcut to use as the leader key, e.g. Space or Ctrl+Space"
-      if (!token && !hintEl_.textContent) {
-        hintEl_.textContent = "No leader key yet — pick one; built-in leader shortcuts use Space until then."
+      /* The idle hint follows the pill: when the saved leader arrives after the empty
+       * state (or the value is cleared), replace the stale empty/set hint. Custom status
+       * text from recording (e.g. "Leader set to…") stays untouched. */
+      const curHint = hintEl_.textContent
+      if (!curHint || curHint === idleLeaderHint_(lastLeaderToken_ ?? "")) {
+        hintEl_.textContent = idleLeaderHint_(token)
       }
+      lastLeaderToken_ = token
       /* Right segment: idle = × (clear, only when a leader is set); recording = ↺ (cancel recording). */
       if (clearBtn_) {
         clearBtn_.hidden = !token

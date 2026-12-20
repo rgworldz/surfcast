@@ -9,9 +9,10 @@ Tokens: `theme-mocha`, `theme-latte` (Catppuccin), `theme-onedark`,
 `theme-tokyonight`, `theme-osaka-jade`, `theme-nord`, `theme-gruvbox`,
 `theme-gruvbox-light`, `theme-rose-pine` (Dawn/light), `theme-kanagawa`,
 `theme-everforest`, `theme-solarized` (yellow), `theme-solarized-light`,
-`theme-ayu` (orange), `theme-dracula` (pink).
-The last six use the palettes shipped with Omarchy (Osaka Jade from
-`omacom/omarchy-osaka-jade-theme`). Theme blocks sit after the built-in `dark` block in
+`theme-ayu` (orange), `theme-dracula` (pink), `theme-mahsuri` (blood red).
+The six before Mahsuri use the palettes shipped with Omarchy (Osaka Jade from
+`omacom/omarchy-osaka-jade-theme`); Mahsuri mirrors the Scene theme
+`rg8/mahsuri`. Theme blocks sit after the built-in `dark` block in
 `front/vomnibar.html`, so a theme wins over `dark` when both are present.
 
 In-page surfaces (link hints, HUD, which-key, find bar) follow the selected

@@ -593,6 +593,7 @@ set_contentCommands_([
 
     const closeBtn = querySelector_unsafe_("#HCls", box) as HTMLElement,
     optLink = querySelector_unsafe_("#HOpt", box) as WithOnAuxclick,
+    supportLink = querySelector_unsafe_("#HSupport", box) as WithOnAuxclick | null,
     advCmd = querySelector_unsafe_("#HAdv", box) as HTMLElement,
     toggleAdvanced = (): void => {
       const el2 = advCmd.firstChild as HTMLElement
@@ -620,6 +621,13 @@ set_contentCommands_([
       }
     } else {
       removeEl_s(optLink)
+    }
+    if (supportLink) {
+      supportLink.onauxclick = supportLink.onclick = (event: MouseEventToPrevent): void => {
+        if (event.button > 1) { return }
+        post_({ H: kFgReq.focusOrLaunch, u: optionUrl + "#paneAbout" })
+        hideHelp!(event)
+      }
     }
     advCmd.onclick = event => {
       prevent_(event)

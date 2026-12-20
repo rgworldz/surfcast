@@ -1,0 +1,21 @@
+/* Surfcast - Mahsuri in-page theme (link hints, HUD, which-key).
+   Reference only: the background injects these palettes via theme CSS
+   variables. The matching Vomnibar token is "theme-mahsuri" (Appearance pane).
+   Palette from the Scene theme rg8/mahsuri: blood red on near-black. */
+/*!ui*/
+.LH{background:linear-gradient(rgba(28,7,7,.88),rgba(9,2,2,.90));border-color:rgba(236,220,217,.32);color:#ecdcd9}
+.D>.LH{background:linear-gradient(rgba(19,5,5,.92),rgba(4,1,1,.92));color:#ecdcd9}
+.MC{color:#efb39c}
+.MH{background:linear-gradient(rgba(208,32,40,.96),rgba(156,18,25,.96));border-color:rgba(208,32,40,.9);color:#fff2ef}
+.MH .MC{color:#ffc7b0}
+.IH{background:rgba(208,32,40,.16);border-color:rgba(208,32,40,.75)}
+.IHS{background:rgba(208,32,40,.38);border-color:#d02028}
+.HUD{color:#ecdcd9}
+.HUD:after{background:rgba(9,2,2,.87);border-color:rgba(236,220,217,.18)}
+.HUD.D{color:#ecdcd9}
+.HUD.D:after{background:rgba(4,1,1,.90);border-color:rgba(236,220,217,.18)}
+.WK{background:rgba(9,2,2,.88);border-color:rgba(236,220,217,.18);color:#ecdcd9}
+.WKT{color:#ff5c5c}
+.WKK{background:rgba(236,220,217,.12);border-color:rgba(236,220,217,.22);color:#efb39c}
+.WKL{color:#ecdcd9}
+.WKF{color:rgba(236,220,217,.55)}

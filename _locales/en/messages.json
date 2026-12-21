@@ -24,7 +24,7 @@
     "message": "Surfcast"
   },
   "description": {
-    "message": "Surf the web entirely from your keyboard: glass Vomnibar launcher, link hints, leader keys, tab groups and themes."
+    "message": "A vim-style keyboard browsing extension: surf the web entirely from your keyboard — glass Vomnibar launcher, link hints, leader keys, tab groups and themes. Browse with vim keys: h j k l, gg, G, f, / and more."
   },
   "lang1": {
     "message": ""

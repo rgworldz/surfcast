@@ -108,6 +108,13 @@ check("version fields in sync (package.json == manifest.json version/version_nam
       return /^\d+\.\d+\.\d+$/.test(v) && m.version === v && m.version_name === v;
     })(),
     "bump package.json + manifest.json together on major changes (AGENTS.md Build & verify)");
+check("store description (every _locales/*/messages.json) fits the Web Store 132-char limit",
+    (() => {
+      const dir = "_locales";
+      return fs.readdirSync(dir).filter(d => fs.statSync(dir + "/" + d).isDirectory())
+        .every(d => (JSON.parse(read(dir + "/" + d + "/messages.json")).description.message || "").length <= 132);
+    })(),
+    "CWS upload rejects a description over 132 characters (manifest description is __MSG_description__)");
 check("manifest declares no unused permissions (notifications, favicon, downloads.shelf)",
     (() => {
       const m = JSON.parse(read("manifest.json")), v2 = JSON.parse(read("manifest.v2.json"));

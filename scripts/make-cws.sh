@@ -27,6 +27,6 @@ const fs = require('fs'), p = 'dist/manifest.json', m = JSON.parse(fs.readFileSy
 for (const k of ['key', 'update_url']) delete m[k];
 fs.writeFileSync(p, JSON.stringify(m, null, 2) + '\n');
 "
-rm -f dist/AGENTS.md dist/MODERN_UI.md
+rm -f dist/AGENTS.md dist/MODERN_UI.md dist/WORKFLOW.md
 ver=$(node -p "require('./dist/manifest.json').version")
 IN_DIST=1 ./scripts/make.sh "surfcast-$ver.zip"

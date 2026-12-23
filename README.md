@@ -6,6 +6,10 @@
 > with a modern glass-material UI. Open the launcher, jump to tabs and
 > pages, follow links, and run commands without touching the mouse.
 
+https://github.com/user-attachments/assets/b9a051d6-e907-4718-b62c-cd699afcf1f5
+
+*The Surfcast reel — 8 seconds of keyboard-driven browsing: the launcher, link hints, tab switching, and the Surfcast end card.*
+
 [![Apache-2.0 license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE.txt)
 
 ## Features

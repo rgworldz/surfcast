@@ -115,6 +115,9 @@ check("store description (every _locales/*/messages.json) fits the Web Store 132
         .every(d => (JSON.parse(read(dir + "/" + d + "/messages.json")).description.message || "").length <= 132);
     })(),
     "CWS upload rejects a description over 132 characters (manifest description is __MSG_description__)");
+check("manifest has no unrecognized keys (keywords is a Web Store dashboard field, not a manifest field)",
+    (() => { const m = JSON.parse(read("manifest.json")); return !("keywords" in m); })(),
+    "manifest.json: Chrome warns 'Unrecognized manifest key keywords'; store keywords belong in the Web Store listing, package.json keywords are the npm-side metadata");
 check("manifest declares no unused permissions (notifications, favicon, downloads.shelf)",
     (() => {
       const m = JSON.parse(read("manifest.json")), v2 = JSON.parse(read("manifest.v2.json"));

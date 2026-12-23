@@ -1,0 +1,21 @@
+/* Surfcast - Retro 82 in-page theme (link hints, HUD, which-key).
+   Reference only: the background injects these palettes via theme CSS
+   variables. The matching Vomnibar token is "theme-retro-82" (Appearance pane).
+   Palette from the Scene theme omarchy/retro-82: amber on deep navy. */
+/*!ui*/
+.LH{background:linear-gradient(rgba(0,23,46,.88),rgba(0,17,35,.90));border-color:rgba(246,220,172,.32);color:#f6dcac}
+.D>.LH{background:linear-gradient(rgba(0,23,46,.92),rgba(0,13,28,.92));color:#f6dcac}
+.MC{color:#fbb986}
+.MH{background:linear-gradient(rgba(250,169,104,.96),rgba(233,123,60,.96));border-color:rgba(250,169,104,.9);color:#00172e}
+.MH .MC{color:#ffe6c9}
+.IH{background:rgba(250,169,104,.16);border-color:rgba(250,169,104,.75)}
+.IHS{background:rgba(250,169,104,.38);border-color:#faa968}
+.HUD{color:#f6dcac}
+.HUD:after{background:rgba(0,17,35,.87);border-color:rgba(246,220,172,.18)}
+.HUD.D{color:#f6dcac}
+.HUD.D:after{background:rgba(0,13,28,.90);border-color:rgba(246,220,172,.18)}
+.WK{background:rgba(0,17,35,.88);border-color:rgba(246,220,172,.18);color:#f6dcac}
+.WKT{color:#faa968}
+.WKK{background:rgba(246,220,172,.12);border-color:rgba(246,220,172,.22);color:#fbb986}
+.WKL{color:#f6dcac}
+.WKF{color:rgba(246,220,172,.55)}

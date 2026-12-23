@@ -214,7 +214,7 @@ for (const m of themeSetBlock.matchAll(/"([^"]+)":\s*\[([^\]]*)\]/g)) {
   themePalettes[m[1]] = colorVals(m[2]);
 }
 const vomnibarSchemes = {};
-for (const m of vomnibarHtml.matchAll(/<style id="(theme-[a-z-]+)">([\s\S]*?)<\/style>/g)) {
+for (const m of vomnibarHtml.matchAll(/<style id="(theme-[a-z0-9-]+)">([\s\S]*?)<\/style>/g)) {
   const scheme = (m[2].match(/color-scheme:(dark|light)/) || [])[1];
   scheme && (vomnibarSchemes[m[1]] = scheme);
 }

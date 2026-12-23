@@ -106,13 +106,13 @@ check("every manifest permission is documented in PRIVACY-POLICY.md",
 const uiCss = read("background/ui_css.ts");
 const setStart = uiCss.indexOf("const themeVarSets_");
 const setBlock = setStart >= 0 ? uiCss.slice(setStart, uiCss.indexOf("const themeVarNames_", setStart)) : "";
-const codeThemes = [...setBlock.matchAll(/"(theme-[a-z-]+)":/g)].map(m => m[1]);
-const docThemes = [...new Set(read("examples/README.md").match(/theme-[a-z-]+/g) || [])];
+const codeThemes = [...setBlock.matchAll(/"(theme-[a-z0-9-]+)":/g)].map(m => m[1]);
+const docThemes = [...new Set(read("examples/README.md").match(/theme-[a-z0-9-]+/g) || [])];
 const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 check("examples/README theme tokens match themeVarSets_", sameSet(codeThemes, docThemes),
     `code: ${codeThemes.length}, docs: ${docThemes.length}`);
 const vomnibar = read("front/vomnibar.html");
-const blockThemes = [...vomnibar.matchAll(/<style id="(theme-[a-z-]+)">/g)].map(m => m[1]);
+const blockThemes = [...vomnibar.matchAll(/<style id="(theme-[a-z0-9-]+)">/g)].map(m => m[1]);
 check("every theme token has a Vomnibar style block", sameSet(codeThemes, blockThemes),
     `blocks: ${blockThemes.join(",")}`);
 const darkAt = vomnibar.indexOf('<style id="dark">');

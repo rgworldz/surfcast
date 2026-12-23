@@ -54,7 +54,11 @@ https://github.com/user-attachments/assets/b9a051d6-e907-4718-b62c-cd699afcf1f5
 
 *Settings — modern looks, auto-saves as you type (no Save button), follows your OS light/dark theme, with themes and a structured key-mapping editor.*
 
-## Install (unpacked, for Chromium-based browsers)
+## Install
+
+**Easiest:** [Install Surfcast from the Chrome Web Store](https://chromewebstore.google.com/detail/surfcast/obebibanbidjbmnjoiggddlghkndghml) — no build required.
+
+Building from source (unpacked, for Chromium-based browsers):
 
 ### 1. Prerequisites
 

@@ -144,7 +144,7 @@ interface BgReq {
   } & ConfVersionReq
   [kBgReq.showHUD]: {
     /** kTip */ k?: kTip | 0
-    /** yank panel */ y?: BOOL
+    /** yank panel title, or 1 for "Yank" (copy confirmation) */ y?: string | 1
     /** text */ t?: string;
     /** long */ l?: BOOL
     /** duration */ d?: 0 | 1 | 2 | 0.0001

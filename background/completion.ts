@@ -1089,6 +1089,13 @@ Completers = {
   },
   rSortByRelevancy_ (a: Suggestion, b: Suggestion): number { return b.r - a.r; }
 },
+    if (!suggestions.length && !queryTerms.length) {
+      // No saved layouts yet: show the hint instead of an empty list.
+      const hint = new Suggestion("layout", "", "", "No available layout · Save layout first. e.g.: type save layout work"
+          , get2ndArg, 0)
+      hint.textSplit = ""
+      suggestions.push(hint)
+    }
 knownCs = {
   __proto__: null as never,
   bookm: [SugType.kBookmark as never, bookmarkEngine] as CompleterList,

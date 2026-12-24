@@ -250,7 +250,7 @@ set_requestHandlers([
       }
     }
     if (req.y && req.t) {
-      showYankPanel(req.t)
+      showYankPanel(req.t, req.y === 1 ? "Yank" : req.y)
     } else {
       req.k && hudTip(req.k, req.d, req.t)
     }

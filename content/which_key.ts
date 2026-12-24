@@ -178,15 +178,15 @@ export const hideYankPanel = (): void => {
   }
 }
 
-/** Yank/copy confirmation in the which-key glass panel style, instead of the HUD strip. */
-export const showYankPanel = (text: string): void => {
+/** Which-key glass panel confirmation, instead of the HUD strip. Defaults to the Yank/copy title. */
+export const showYankPanel = (text: string, titleText: string = "Yank"): void => {
   hideWhichKey()
   hideYankPanel()
   yankBox_ = createElement_("div")
   setClassName_s(yankBox_, "R WK" + fgCache.d)
   const title = createElement_("div")
   setClassName_s(title, "WKT")
-  appendNode_s(title, new Text("Yank"))
+  appendNode_s(title, new Text(titleText))
   appendNode_s(yankBox_, title)
   const row = createElement_("div")
   setClassName_s(row, "WKR")

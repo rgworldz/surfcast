@@ -59,7 +59,9 @@ export const safePost = <k extends keyof FgReq> (request: FgReq[k] & Req.baseFg<
     const r = OnChrome ? chrome.runtime : null
     // sometimes runtime may be undefined, found on Chrome 126 + Ubuntu24, although not reproduced on Win11
     if (OnChrome && (!r || !r.id)) { // in fact, only after BrowserVer.Min$runtime$$id$GetsUndefinedOnTurnOff
-      safeDestroy()
+      // The extension context is gone (hot reload): reload once so a fresh
+      // content script injects, instead of leaving keys to leak to the page.
+      reloadPageForInvalidContext_()
       return
     }
     safeCall(runtimeConnect)

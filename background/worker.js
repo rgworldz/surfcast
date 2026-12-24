@@ -27,6 +27,7 @@ import "./main.js"
 //#region dynamic
 import "./browsing_data_manager.js"
 import "./completion_utils.js"
+import "./layouts.js"
 import "./completion.js"
 import * as action_icon from "./action_icon.js"
 __moduleMap.action_icon   = __moduleMap.action_icon   || action_icon

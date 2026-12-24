@@ -966,11 +966,29 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     if (sel === -1) {
       const input = a.input_.value.trim();
       if (!input) {
+        // Layout/delete modes have no URL fallback: Enter on an empty
+        // list must dismiss, not strand the launcher with keys dead.
+        if (a.mode_.o === "layout" || a.mode_.o === "delete") { a.hide_(); }
         return;
       }
       if ((options.searchInput === false || options.itemField) && !event && !input.includes("://")) {
         if (!input.includes(":")) { return }
         try { new URL(input); } catch { return; }
+      }
+    }
+    // Bare `save layout <name>` (and legacy typed `delete layout <name>`
+    // without a completion row). Checked before the timer deferral below,
+    // and by input text alone (not sel): fetch_ returns without posting
+    // for this prefix, so no omni_ response would flush a deferred
+    // onEnter_ via postUpdate_. A stale selection_ from the previous omni_
+    // response must not defer it either.
+    if (a.mode_.o === "omni" && !a.mode_.e) {
+      const raw = a.input_.value.trim().replace(a.spacesRe_, " ");
+      const m = (<RegExpOne> /^(save|delete)\s+layout\s+(.+)$/i).exec(raw)
+      if (m) {
+        VPort_.post_({ H: kFgReq.layout, a: m[1].toLowerCase() === "save" ? "save" : "delete", n: m[2].trim() });
+        a.hide_();
+        return
       }
     }
     if (newSel != null || !a.timer_) { /* empty */ }
@@ -1679,6 +1697,12 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
       a.useInput_ = true;
       if (a.options_.icase) {
         mode.q = mode.q.toLowerCase();
+      }
+      // First query from reset_ (useInput_ was false): the layout branch
+      // above was skipped, so set the engine gate here too.
+      if (a.mode_.o === "layout") {
+        mode.t = CompletersNS.SugType.Empty;
+        mode.e = CompletersNS.SugType.layout;
       }
     }
     VPort_.post_(mode);

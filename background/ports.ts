@@ -492,6 +492,15 @@ export const safePost = <K extends keyof FullBgReq>(port: Port, req: Req.bg<K>):
 
 const show2 = (tipId: kTip | undefined, text: string | 0): void => { showHUD(text + "", tipId) }
 
+/** Which-key/yank-panel confirmation posted to an explicit page port.
+ * Unlike showHUD (global cPort, released when the vomnibar hides), this
+ * resolves the live top-frame port for the tab, so vomnibar-triggered
+ * actions still show the panel. */
+export const showPanel_ = (port: Port | null | undefined, text: string): void => {
+  const target = findCPort(port) || cPort
+  target && safePost(target, { N: kBgReq.showHUD, H: ensureInnerCSS(target.s), y: "Layout", t: text })
+}
+
 export const showHUD = (text: string | Promise<string | 0>, tipId?: kTip): void => {
   if (typeof text !== "string") { void text.then(/*#__NOINLINE__*/ show2.bind(null, tipId)); return }
   const isCopy = tipId === kTip.noUrlCopied || tipId === kTip.noTextCopied

@@ -20,6 +20,7 @@ type PersistentKeys = keyof SettingsNS.PersistentSettings
 
 let newSettingsToBroadcast_: Extract<SettingsUpdateMsg["d"], string[]> | null = null
 let toSaveCache: SafeDict<unknown> | null = null
+let saveFlushResolvers_: (() => void)[] | null = null
 export let needToUpgradeSettings_ = 0
 
 export const legacyStorage_mv2_ = Build.MV3 ? null : localStorage
@@ -120,7 +121,6 @@ export const setInLocal_ = (key: SettingsNS.LocalSettingNames
     storageCache_.delete(key)
   }
 }
-
 export const getInLocal_ = <T = unknown> (key: `${string}|${string}`): T | undefined => storageCache_.get(key) as any
 
 const saveAllLocally = (): void => {
@@ -129,8 +129,30 @@ const saveAllLocally = (): void => {
   for (let [key, value] of Object.entries!(toSet)) {
     value === null && (toRemove.push(key), delete toSet[key])
   }
-  local_.remove(toRemove)
-  local_.set(toSet)
+  const done = (): void => {
+    const resolvers = saveFlushResolvers_
+    saveFlushResolvers_ = null
+    resolvers && resolvers.forEach(resolve => resolve())
+  }
+  // MV3/MV2 callback form resolves via runtimeError_(); the promise form
+  // (Firefox) settles on either outcome. Either way the batch has been
+  // handed to chrome.storage.local by the time flushLocal_ resolves.
+  if (OnFirefox) {
+    void Promise.all([local_.remove(toRemove), local_.set(toSet)]).then(done, done)
+  } else {
+    local_.remove(toRemove, done)
+    local_.set(toSet, done)
+  }
+}
+
+/** Resolve once the pending `toSaveCache` batch has been handed to
+ * `chrome.storage.local`. Lets callers (e.g. settings import) know the
+ * write is durable instead of only queued behind a 0ms timer. */
+export const flushLocal_ = (): Promise<void> => {
+  if (!toSaveCache) { return Promise.resolve() }
+  return new Promise<void>(resolve => {
+    (saveFlushResolvers_ || (saveFlushResolvers_ = [])).push(resolve)
+  })
 }
 
 export const postUpdate_ = (<K extends keyof SettingsWithDefaults> (key: K, value?: SettingsWithDefaults[K]): void => {

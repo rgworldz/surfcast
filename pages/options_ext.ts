@@ -110,7 +110,7 @@ interface ExportedSettings extends Dict<any> {
 
 let _lastBlobURL = "";
 
-const buildExportedFile = (now: Date, want_static: boolean): { text: string, options: number } => {
+const buildExportedFile = async (now: Date, want_static: boolean): Promise<{ text: string, options: number }> => {
   let exported_object: ExportedSettings | null;
   exported_object = Object.create(null) as ExportedSettings & SafeObject;
   exported_object.name = "Surfcast";
@@ -145,6 +145,18 @@ const buildExportedFile = (now: Date, want_static: boolean): { text: string, opt
     }
   }
   omniBlockListRe = null
+  // Saved layouts live in chrome.storage.local as `layout|<name>` objects, not
+  // in the persistent settings above; fetch the whole local cache and copy
+  // only those entries so a reinstall can be restored from the export file.
+  try {
+    const localCache = await post_(kPgReq.getStorage, null)
+    for (const key of Object.keys(localCache)) {
+      if (key.startsWith("layout|")) {
+        exported_object[key] = localCache[key]
+        storedKeys.push(key as (keyof SettingsNS.PersistentSettings))
+      }
+    }
+  } catch { /* local cache unavailable: export settings without layouts */ }
   if ((exported_object as Dict<any> as SettingsNS.SettingsWithDefaults).keyLayout != null) {
     const keyLayout = (exported_object as Dict<any> as SettingsNS.SettingsWithDefaults).keyLayout
     if (keyLayout & (kKeyLayout.alwaysIgnore | kKeyLayout.ignoreIfAlt))
@@ -172,14 +184,15 @@ const buildExportedFile = (now: Date, want_static: boolean): { text: string, opt
   return { text: exported_data, options: storedKeys.length }
 }
 
-exportBtn_.onclick = function (event): void {
+exportBtn_.onclick = async function (event): Promise<void> {
   if (_lastBlobURL) {
     URL.revokeObjectURL(_lastBlobURL);
     _lastBlobURL = "";
   }
   const now = new Date()
   const all_static = event ? event.ctrlKey || event.metaKey || event.shiftKey : false
-  const blob_data = buildExportedFile(now, all_static).text, d_s = formatDate_(now)
+  const exported = await buildExportedFile(now, all_static)
+  const blob_data = exported.text, d_s = formatDate_(now)
   let file_name = "surfcast-";
   if (all_static) {
     file_name += "settings";
@@ -298,7 +311,7 @@ async function _importSettings(time: number, new_data: ExportedSettings, is_reco
     return;
   }
   const now = new Date()
-  const old_settings_file = buildExportedFile(now, false)
+  const old_settings_file = await buildExportedFile(now, false)
   Object.setPrototypeOf(new_data, null)
   {
     const dict2 = new_data[OnFirefox ? "firefox" : OnEdge ? "edge" : OnSafari ? "safari"
@@ -441,9 +454,13 @@ async function _importSettings(time: number, new_data: ExportedSettings, is_reco
         return bgSettings_.set_(key as SettingKeys, new_value as never)
       }
     } else if (key.includes("|")) {
-      new_value = "" + new_value
+      // `layout|<name>` values are LayoutData objects; coercing them to a
+      // string would corrupt the layout, so restore them as objects.
+      if (!key.startsWith("layout|")) {
+        new_value = "" + new_value
+      }
       logUpdate("save", key, new_value);
-      return post_(kPgReq.setInLocal, { key, val: new_value })
+      return post_(kPgReq.setInLocal, { key, val: new_value as string | LayoutData })
     }
   })).catch((err): void => { logUpdate("[ERROR] saving fields failed", "cause:", err) })
   enableNextTick_(kReadyInfo.NONE, kReadyInfo.LOCK)

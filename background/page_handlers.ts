@@ -282,9 +282,13 @@ const pageRequestHandlers_: {
     }
     return dict
   },
-  /** kPgReq.setInLocal: */ ({ key, val }): void => {
+  /** kPgReq.setInLocal: */ async ({ key, val }): Promise<void> => {
     if (!key.includes("|")) { return }
     settings_.setInLocal_(key as `${string}|${string}`, val)
+    // Wait for the batched storage write before answering, so an import
+    // caller that is about to remove/reinstall the extension does not
+    // lose the layout before it reaches chrome.storage.local.
+    await settings_.flushLocal_()
   },
   /** kPgReq.updateOmniPayload: */ ({ key, val }, port): void => {
     const tabId = port && port.s && port.s.tabId_ || curTabId_

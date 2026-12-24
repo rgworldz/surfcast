@@ -9,7 +9,7 @@ import {
   Tabs_, downloadFile, getTabUrl, runtimeError_, selectTab, selectWndIfNeed, R_, Q_, browser_, getCurWnd, makeWindow, Windows_,
   executeScript_, getFindCSS_cr_
 } from "./browser"
-import { convertToUrl_, createSearchUrl_, normalizeSVG_ } from "./normalize_urls"
+import { convertToUrl_, createSearchUrl_, lastUrlType_, normalizeSVG_ } from "./normalize_urls"
 import {
   showHUD, complainLimits, ensureInnerCSS, getParentFrame, getPortUrl_, safePost, getCurFrames_, getFrames_,
   waitForPorts_, postTeeTask_, resetOffscreenPort_
@@ -233,10 +233,12 @@ export const showVomnibar = (forceInner?: boolean, skipAutoSwitch?: boolean): vo
   }
   // Single-match tab jump: with a keyword (e.g. a `<leader>v<key>` site-tab
   // mapping), if exactly one tab matches and it is not the current tab, go
-  // straight to it instead of opening the tab list. Zero/multiple matches
-  // (or only the current tab matches) fall through to the omnibar as before.
-  // Matching mirrors the tab completer: escaped keyword regex (case-insensitive
-  // when all-lowercase) tested against the tab URL and title.
+  // straight to it instead of opening the tab list. With no matches, open
+  // the keyword URL directly instead of pre-filling the omnibar with it.
+  // Multiple matches (or only the current tab matches) fall through to the
+  // tab list. Matching mirrors the tab completer: escaped keyword regex
+  // (case-insensitive when all-lowercase) tested against the tab URL and
+  // title.
   if (!skipAutoSwitch && optUrl == null) {
     const rawOpts = get_cOptions<C.showVomnibar, true>()
     const kw = typeof rawOpts.keyword === "string" ? rawOpts.keyword.trim() : ""
@@ -250,6 +252,15 @@ export const showVomnibar = (forceInner?: boolean, skipAutoSwitch?: boolean): vo
         if (matched.length === 1 && matched[0].id !== curTabId_) {
           selectTab(matched[0].id, selectWndIfNeed)
           return
+        }
+        if (matched.length === 0) {
+          const target = convertToUrl_(kw, null, Urls.WorkType.ActAnyway)
+          if (typeof target === "string" && lastUrlType_ <= Urls.Type.MaxOfInputIsPlainUrl) {
+            replaceCmdOptions<C.openUrl>(
+                { reuse: rawOpts.newtab ? ReuseType.newFg : ReuseType.current })
+            openUrlWithActions(target, Urls.WorkType.FakeType)
+            return
+          }
         }
         showVomnibar(forceInner, true)
       }, (): void => showVomnibar(forceInner, true))

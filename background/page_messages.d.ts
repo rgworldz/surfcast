@@ -56,7 +56,7 @@ export interface PgReq {
   }, ExtApiResult<unknown> ]
   [kPgReq.selfTabId]: [ void, number ]
   [kPgReq.getStorage]: [ GlobalConsts.kIsHighContrast | null, Dict<unknown> ]
-  [kPgReq.setInLocal]: [ { key: string, val: string | null }, void ]
+  [kPgReq.setInLocal]: [ { key: string, val: string | LayoutData | null }, void ]
   [kPgReq.updateOmniPayload]: [ { key: keyof SettingsNS.DirectVomnibarItems,
       val: Values<SettingsNS.DirectVomnibarItems>[1] }, void ]
   [kPgReq.showInit]: [ void, { os: kOS } ]

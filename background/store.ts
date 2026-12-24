@@ -62,7 +62,7 @@ export const searchEngines_ = {
 }
 export const omniPayload_ = {
   v: OnChrome ? IsEdg_ ? -CurCVer_ : CurCVer_ : OnFirefox ? CurFFVer_ : 0,
-  c: "", i: 0, l: 0, m: null, n: 0, s: "", t: ""
+  c: "", i: 0, l: 0, m: null, n: 0, s: "", t: "", y: false
 } satisfies SettingsNS.DeclaredVomnibarPayload as SettingsNS.VomnibarPayload
 export const vomnibarBgOptions_: {
   actions: string[], maxBoxHeight_: number, maxWidthInPixel_?: [number, string]

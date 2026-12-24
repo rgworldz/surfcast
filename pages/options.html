@@ -635,6 +635,7 @@ host.com##.class,#id-selector
             <button type="button" class="theme-tile" data-theme="theme-dracula" style="--tile-a:#282a36;--tile-b:#21222c;--tile-accent:#ff79c6"><span class="theme-swatch"></span><span class="theme-name">Dracula</span></button>
             <button type="button" class="theme-tile" data-theme="theme-mahsuri" style="--tile-a:#1c0707;--tile-b:#090202;--tile-accent:#d02028"><span class="theme-swatch"></span><span class="theme-name">Mahsuri</span></button>
             <button type="button" class="theme-tile" data-theme="theme-retro-82" style="--tile-a:#00172e;--tile-b:#001123;--tile-accent:#faa968"><span class="theme-swatch"></span><span class="theme-name">Retro 82</span></button>
+            <button type="button" class="theme-tile" data-theme="theme-retro-82-light" style="--tile-a:#f5f0e6;--tile-b:#eee8dc;--tile-accent:#d2691e"><span class="theme-swatch"></span><span class="theme-name">Retro 82 Light</span></button>
           </div>
         </td>
         <td class="help"><div class="help-inner line-help">Pick a palette for the Launcher. The matching <var>theme-*</var> token is written into Launcher settings (<var>styles</var>); other style tokens are preserved. Gruvbox, Solarized and Catppuccin (Latte/Mocha) pairs follow your OS light/dark appearance within the family.</div></td>
@@ -647,6 +648,12 @@ host.com##.class,#id-selector
               <div class="gui-row">
                 <label class="gui-switch"><input type="checkbox" id="vgDark" /> Dark mode</label>
                 <label class="gui-switch"><input type="checkbox" id="vgMonoUrl" /> Monospace URLs</label>
+              </div>
+              <div class="gui-row">
+                <span class="gui-label">Launcher layout</span>
+                <span class="gui-segmented" id="vgLayout">
+                  <button type="button" data-layout="extended">Extended</button><button type="button" data-layout="compact">Compact</button>
+                </span>
               </div>
               <div class="gui-row">
                 <span class="gui-label">Show time</span>
@@ -678,7 +685,7 @@ host.com##.class,#id-selector
             <textarea id="vomnibarOptions" class="code" data-model="JSON" lang="en" hidden></textarea>
             
           </td>
-          <td class="help"><div class="help-inner line-help">Max matches and query interval control result count and search debounce. Dark mode is overridden by a theme token when one is selected in Appearance. Sizes are advanced geometry and must match the Launcher CSS; use Reset if the launcher clips.</div></td>
+          <td class="help"><div class="help-inner line-help">Max matches and query interval control result count and search debounce. Dark mode is overridden by a theme token when one is selected in Appearance. Launcher layout: Extended always shows the list; Compact shows only the search bar until you type. Sizes are advanced geometry and must match the Launcher CSS; use Reset if the launcher clips.</div></td>
         </tr>
         <tr data-pane="vomnibar">
           <td class="caption" data-i="86_2">Auto substitution of various text</td>

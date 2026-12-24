@@ -70,6 +70,11 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     const a = Vomnibar_;
     a.mode_.o = ((options.mode || "") + "") as CompletersNS.ValidTypes || "omni";
     a.mode_.t = CompletersNS.SugType.Empty;
+    /* Mode-specific hints name the surface, not the generic omni prompt.
+       input_ is still null on first activation (init_() runs from reset_()),
+       so only apply once bound; reset_() reapplies from mode_.o. */
+    a.input_ && (a.input_.placeholder = a.mode_.o === "bookm" ? "Search or open bookmark…"
+        : a.mode_.o === "tab" ? "Search tab or switch to tab…" : "Search or type URL…");
     a.updateQueryFlag_(CompletersNS.QueryFlags.TabInCurrentWindow, !!options.currentWindow);
     a.updateQueryFlag_(CompletersNS.QueryFlags.PreferNewOpened, (options.preferTabs || "").includes("new"));
     a.updateQueryFlag_(CompletersNS.QueryFlags.TabTreeFromStart, options.tree === "from-start");
@@ -196,7 +201,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
   _canvas: null as HTMLCanvasElement | null,
   input_: null as never as HTMLInputElement & Ensure<HTMLInputElement
       , "selectionDirection" | "selectionEnd" | "selectionStart">,
-  hint_: null as never as HTMLElement,
   docSt_: null as never as CSSStyleDeclaration,
   bodySt_: null as never as CSSStyleDeclaration,
   inputBar_: null as never as HTMLElement,
@@ -231,6 +235,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
       ) as SettingsNS.ConstItems["o"][1],
   mappedKeyRegistry_: null as SettingsNS.AllVomnibarItems["m"][1],
   keyLayout_: 0,
+  compact_: false,
   maxMatches_: 0,
   queryInterval_: 0,
   heightIfEmpty_: VomnibarNS.PixelData.OthersIfEmpty,
@@ -293,6 +298,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     a.mode_.q = a.inputText_ = a.resMode_ = ""
     a.mode_.o = "omni";
     a.mode_.t = CompletersNS.SugType.Empty;
+    a.input_ && (a.input_.placeholder = "Search or type URL…")
     a.isSearchOnTop_ = false
     if (!a.doEnter_ || !VPort_) {
       (<RegExpOne> /a?/).test("")
@@ -326,6 +332,9 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     // also clear @timer
     a.update_(0)
     if (a.init_) { a.init_(); }
+    /* input_ may just have been bound by init_(); (re)apply the mode hint. */
+    a.input_ && (a.input_.placeholder = a.mode_.o === "bookm" ? "Search or open bookmark…"
+        : a.mode_.o === "tab" ? "Search tab or switch to tab…" : "Search or type URL…");
     a.input_.value = a.inputText_;
     start! <= end! && a.input_.setSelectionRange(start!, end!)
     document.body!.dataset.mode = a.mode_.o
@@ -463,6 +472,10 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     a.selection_ = sel
     a.updateInput_()
     a.footHint_()
+    /* Compact-hidden: no rows painted, so index-based class writes would
+       deref undefined. Keep selection bookkeeping; Enter still uses
+       completions_ directly. */
+    if (!ref.length) { return }
     old >= 1 && ref[old - 1].classList.remove("p");
     old >= 0 && ref[old].classList.remove("s");
     sel >= 1 && ref[sel - 1].classList.add("p");
@@ -472,23 +485,13 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
   footHint_ (this: void): void {
     const a = Vomnibar_
     const isMac = ((a.os_ || Build.OS) & kBOS.MAC) !== 0 || (navigator.userAgent || "").includes("Macintosh")
-    const mod = isMac ? "\u2318\u23ce" : "\u2303\u23ce"
+    const enter = isMac ? "⌘↵" : "⌃↵"
     const sel = a.completions_ && a.selection_ >= 0 ? a.completions_[a.selection_] as SuggestionE : null
-    document.body!.style.setProperty("--vc-foot", sel && sel.folderPath
-        ? `"↵ open folder · ${mod} open all in new tab · esc close"`
-        : `"↵ open · ${mod} new tab · esc close"`)
-    /* right-side search-bar hint, shown only while the query is empty.
-     * Enter's target follows the mode's newtab default (b/o: current tab,
-     * B/O: new tab, where Shift+Enter flips back to the current tab). */
-    const mode = a.mode_.o, hintEl = a.hint_
-    if (hintEl) {
-      const text = mode === "bookm" || mode === "omni" || mode === "bomni"
-          ? sel && sel.folderPath ? `↵ open folder · ${mod} open all in new tab`
-            : a.options_ && a.options_.newtab ? "↵ open in new tab · ⇧↵ current tab"
-            : `↵ open in current tab · ${mod} new tab`
-          : ""
-      hintEl.textContent = text
-      hintEl.hidden = !text || !!a.input_.value
+    const foot = a.list_.querySelector(".b > #foot") as HTMLElement | null
+    if (foot) {
+      foot.innerHTML = sel && sel.folderPath
+          ? `<kbd>↵</kbd> open folder · <kbd>${enter}</kbd> open all in new tab · <kbd>esc</kbd> close`
+          : `<kbd>↵</kbd> open · <kbd>${enter}</kbd> new tab · <kbd>esc</kbd> close`
     }
   },
   _keyNames: [kChar.space, kChar.pageup, kChar.pagedown, kChar.end, kChar.home,
@@ -1269,7 +1272,16 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
   },
   omni_ (response: BgVomnibarSpecialReq[kBgReq.omni_omni]): void {
     const a = Vomnibar_, autoSelect = a.options_.autoSelect
-    const completions = response.l, len = completions.length, notEmpty = len > 0, oldH = a.height_, list = a.list_;
+    const completions = response.l, len = completions.length
+    /* Compact: keep only the search bar until the query is non-empty. The
+       completions stay cached (Enter/navigation keep working); only the
+       list paint and the iframe height are suppressed. Tab mode is exempt:
+       Shift-T lists all open tabs immediately, even in compact mode.
+       Layout/delete modes are exempt too: `sl` opens with an empty query
+       but must show the saved layouts by default, like tab mode. */
+    const hideList = a.compact_ && !["tab", "layout", "delete"].includes(a.mode_.o)
+        && !(response.c & CompletersNS.QComponent.queryOrOffset)
+    const notEmpty = len > 0 && !hideList, oldH = a.height_, list = a.list_;
     const height = a.height_ = Math.ceil(notEmpty ? len * a.itemHeight_ + a.baseHeightIfNotEmpty_ : a.heightIfEmpty_),
     wdZoom = Build.MinCVer < BrowserVer.MinEnsuredChildFrameUseTheSameDevicePixelRatioAsParent
           && (Build.BTypes === BrowserType.Chrome as number
@@ -1285,12 +1297,11 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     a.sugTypes_ = response.s;
     a.resMode_ = response.r && response.r + " "
     a.completions_ = completions;
-    a.isSearchOnTop_ = len > 0 && completions[0].e === "search" && !(completions[0] as CompletersNS.SearchSuggestion).n
+    a.isSearchOnTop_ = !hideList && len > 0 && completions[0].e === "search" && !(completions[0] as CompletersNS.SearchSuggestion).n
     a.selection_ = a.isSearchOnTop_ || (autoSelect == null ? response.a : autoSelect && notEmpty) ? 0 : -1
     a.isSelOriginal_ = true;
     a.ParseCompletions_(a.completions_)
-    a.renderItems_(a.completions_, list);
-    a.footHint_()
+    hideList ? (list.textContent = "") : a.renderItems_(a.completions_, list);
     if (!oldH) { a.bodySt_.display = "" }
     a.toggleInputMode_()
     if (Build.BTypes === BrowserType.Firefox as number
@@ -1309,6 +1320,8 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
       }
       list.lastElementChild.classList.add("b");
     }
+    /* after .b exists, so the footer keycaps paint on first frame */
+    a.footHint_()
     if (a.onUpdate_ === a.toggleAlt_) {
       a.toggleAlt_()
       a.onUpdate_ = null
@@ -1409,13 +1422,17 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
   },
   updateOptions_ (delta: Req.bg<kBgReq.omni_updateOptions>["d"], confVer: number): void {
     VUtils_.safer_(delta)
-    if (!Vomnibar_.init_) {
-      const styles = delta.t
-      styles != null && Vomnibar_.onStyleUpdate_(` ${styles} `)
-      delta.c != null && Vomnibar_.onCss_(delta.c)
-    }
+    /* Styles apply both pre-init (from the omni_init secret payload) and
+       live after init_: a theme switch in Options broadcasts
+       omni_updateOptions with the new `t` token, and gating on !init_
+       dropped it, leaving the iframe on the previous theme until reload.
+       onStyleUpdate_ is idempotent for unchanged tokens. */
+    const styles = delta.t
+    styles != null && Vomnibar_.onStyleUpdate_(` ${styles} `)
+    delta.c != null && Vomnibar_.onCss_(delta.c)
     delta.n != null && (Vomnibar_.maxMatches_ = delta.n);
     delta.i != null && (Vomnibar_.queryInterval_ = delta.i)
+    delta.y != null && (Vomnibar_.compact_ = delta.y)
     delta.m !== undefined && (Vomnibar_.mappedKeyRegistry_ = delta.m)
     delta.l != null && (Vomnibar_.keyLayout_ = delta.l)
     if (delta.s != null) {
@@ -1498,7 +1515,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     listen = addEventListener,
     input = a.input_ = document.getElementById("input") as typeof Vomnibar_.input_;
     a.inputBar_ = document.getElementById("bar") as HTMLElement
-    a.hint_ = document.getElementById("hint") as HTMLElement
     a.barCls_ = (input.parentElement as HTMLElement).classList;
     list.onmouseover = list.oncontextmenu = a.OnMenu_;
     (document.getElementById("close") as HTMLElement).onclick = function (): void { return Vomnibar_.hide_(); };
@@ -2240,11 +2256,6 @@ if (Build.BTypes === BrowserType.Chrome as number ? false : !(Build.BTypes & Bro
       (payload.o || (Vomnibar_.keyIdCorrectionOffset_old_cr_ = 300))
     }
     if (Build.OS & (Build.OS - 1)) { Vomnibar_.os_ = payload.o }
-    /* footer hint glyph follows the primary modifier: Cmd on macOS, Ctrl elsewhere */
-    const isMac_ = ((Vomnibar_.os_ || Build.OS) & kBOS.MAC) !== 0
-        || (navigator.userAgent || "").includes("Macintosh")
-    document.body!.style.setProperty("--vc-foot"
-        , isMac_ ? `"↵ open · ⌘↵ new tab · esc close"` : `"↵ open · ⌃↵ new tab · esc close"`)
     Vomnibar_.styles_ = ` ${payload.t} `
     Vomnibar_.customCss_ = payload.c
     Vomnibar_.updateOptions_(payload, confVersion)

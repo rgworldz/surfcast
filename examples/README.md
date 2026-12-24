@@ -10,10 +10,12 @@ Tokens: `theme-mocha`, `theme-latte` (Catppuccin), `theme-onedark`,
 `theme-gruvbox-light`, `theme-rose-pine` (Dawn/light), `theme-kanagawa`,
 `theme-everforest`, `theme-solarized` (yellow), `theme-solarized-light`,
 `theme-ayu` (orange), `theme-dracula` (pink), `theme-mahsuri` (blood red),
-`theme-retro-82` (navy/amber). The six before Mahsuri use the palettes
-shipped with Omarchy (Osaka Jade from `omacom/omarchy-osaka-jade-theme`);
-Mahsuri mirrors the Scene theme `rg8/mahsuri`, Retro 82 mirrors the Scene
-theme `omarchy/retro-82` (dark variant only). Theme blocks sit after the
+`theme-retro-82` (navy/amber), `theme-retro-82-light` (cream/charcoal/amber).
+The six before Mahsuri use the palettes shipped with Omarchy (Osaka Jade
+from `omacom/omarchy-osaka-jade-theme`); Mahsuri mirrors the Scene theme
+`rg8/mahsuri`, Retro 82 mirrors the Scene theme `omarchy/retro-82` (dark
+variant only — the light variant is derived from the dark palette and
+paired with it, so either tile follows the OS within the family). Theme blocks sit after the
 built-in `dark` block in
 `front/vomnibar.html`, so a theme wins over `dark` when both are present.
 

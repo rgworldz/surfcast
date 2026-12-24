@@ -669,7 +669,7 @@ void settings_.ready_.then((): void => {
 updateHooks_.vomnibarOptions = (options: SettingsNS.BackendSettings["vomnibarOptions"] | null): void => {
   const defaultOptions = settings_.defaults_.vomnibarOptions,
   payload = omniPayload_
-  let isSame = true
+  let isSame = true, newCompact = !!defaultOptions.compact
   let { actions, maxMatches, queryInterval, styles, sizes } = defaultOptions
   if (options !== defaultOptions && options && typeof options === "object") {
     const newMaxMatches = Math.max(3, Math.min((options.maxMatches | 0) || maxMatches
@@ -681,10 +681,12 @@ updateHooks_.vomnibarOptions = (options: SettingsNS.BackendSettings["vomnibarOpt
     rawNewStyles = options.styles,
     newStyles = rawNewStyles instanceof Array ? rawNewStyles : ((rawNewStyles || "") + "").trim(),
     newQueryInterval = Math.max(0, Math.min(newInterval >= 0 ? newInterval : queryInterval, 1200))
+    newCompact = !!options.compact
     isSame = maxMatches === newMaxMatches && queryInterval === newQueryInterval
               && newSizes === sizes && actions as never as string === newActions
               && styles === newStyles
               && options.exitOnClick === defaultOptions.exitOnClick
+              && newCompact === defaultOptions.compact
     if (!isSame) {
       actions = newActions
       maxMatches = newMaxMatches
@@ -697,6 +699,7 @@ updateHooks_.vomnibarOptions = (options: SettingsNS.BackendSettings["vomnibarOpt
     options.queryInterval = newQueryInterval
     options.sizes = newSizes
     options.styles = newStyles
+    options.compact = newCompact
   }
   let finalStyles = styles instanceof Array ? styles.join(" ") : styles
   if (OnFirefox && !Build.MV3 && isHighContrast_ff_ && !(<RegExpOne> /(^|\s)high-contrast(\s|$)/).test(finalStyles)) {
@@ -707,13 +710,15 @@ updateHooks_.vomnibarOptions = (options: SettingsNS.BackendSettings["vomnibarOpt
   payload.i = queryInterval
   payload.s = sizes
   payload.t = finalStyles
+  payload.y = newCompact
   MediaWatcher_.update_(MediaNS.kName.PrefersReduceMotion, 0)
   MediaWatcher_.update_(MediaNS.kName.PrefersColorScheme, 0)
   settings_.broadcastOmniConf_({
     n: maxMatches,
     i: queryInterval,
     s: sizes,
-    t: payload.t
+    t: payload.t,
+    y: newCompact
   })
   vomnibarBgOptions_.actions = actions.split(" ")
   const sizes2 = sizes.split(",")

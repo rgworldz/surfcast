@@ -23,28 +23,29 @@ body{
 	--vc-accent:#5e5ce6;
 	--vc-accent-soft:rgba(94,92,230,.14);
 	--vc-accent-border:rgba(94,92,230,.20);
-	--vc-bg:linear-gradient(160deg,rgba(255,255,255,0.60),rgba(255,255,255,0.51));
 	--vc-bg-solid:rgba(250,250,252,.92);
-	--vc-blur:blur(54px) saturate(1.9);
+	--vc-blur:blur(28px) saturate(180%);
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 68%,transparent);
 	--vc-border:rgba(255,255,255,.75);
-	--vc-edge:rgba(20,20,40,.10);
-	--vc-field:rgba(255,255,255,.58);
+	--vc-edge:rgba(255,255,255,.75);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,transparent 45%,rgba(0,0,0,.12) 100%);
 	--vc-field-border:rgba(20,20,40,.09);
+	--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-ink:#17171d;
-	--vc-muted:#6d6f7a;
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(20,20,40,.08);
 	--vc-tile:rgba(20,20,40,.06);
-	--vc-sel:linear-gradient(90deg,rgba(20,20,40,.13),rgba(20,20,40,.07));
-	--vc-sel-border:rgba(20,20,40,.09);
-	--vc-hover:rgba(20,20,40,.05);
-	--vc-match:rgba(255,190,60,.50);
-	--vc-shadow:0 4px 12px rgba(15,15,35,.16),0 1px 4px rgba(15,15,35,.08),inset 0 1px 0 rgba(255,255,255,.85);
+	--vc-hover:rgba(0,0,0,.05);
+	--vc-match:var(--vc-accent);
 	animation:vc-in 170ms cubic-bezier(.2,.9,.25,1);
-	background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,0) 42%),var(--vc-bg);
+	background:var(--vc-glass-sheen),var(--vc-bg);
 	backdrop-filter:var(--vc-blur);
 	-webkit-backdrop-filter:var(--vc-blur);
+	border:1px solid rgba(255,255,255,.14);
+	border-top:0;
 	border-radius:20px;
-	box-shadow:var(--vc-shadow);
 	box-sizing:border-box;
 	color:var(--vc-ink);
 	font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Heiti SC","WenQuanYi Micro Hei",sans-serif;
@@ -55,13 +56,11 @@ body{
 	white-space:nowrap;
 }
 @keyframes vc-in{from{opacity:0;transform:translateY(7px) scale(.995)}to{opacity:1;transform:none}}
-body::before{background:linear-gradient(90deg,transparent,var(--vc-accent-border),rgba(255,120,200,.35),transparent);content:"";height:1px;left:18px;opacity:.75;pointer-events:none;position:absolute;right:18px;top:0;}
-body::after{border:.5px solid var(--vc-edge);border-radius:20px;bottom:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.50),inset 1px 0 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(20,20,40,.10);content:"";left:0;pointer-events:none;position:absolute;right:0;top:0;}
 .inactive{opacity:.72;transition:opacity 167ms 33ms;}
 #bar{
 	background:transparent;
 	border-bottom:1px solid transparent;
-	border-radius:19px 19px 0 0;
+	border-radius:20px 20px 0 0;
 	box-sizing:content-box;
 	contain:strict;
 	font-size:0;
@@ -69,36 +68,37 @@ body::after{border:.5px solid var(--vc-edge);border-radius:20px;bottom:0;box-sha
 	padding:10px 12px;
 	position:relative;
 }
-#bar.empty{border-bottom-color:transparent;border-radius:17px;}
 #toolbar{color:var(--vc-muted);opacity:0;padding-right:2px;position:absolute;right:20px;top:20px;transition:opacity 120ms 80ms;}
 #toolbar,.label{-webkit-user-select:none;user-select:none;}#toolbar:hover,.inactive #toolbar{opacity:1;}
 .button{border-radius:7px;contain:strict;cursor:default;display:inline-block;fill:currentColor;height:20px;margin-left:8px;
 stroke:currentColor;width:20px;}.button:hover{background:var(--vc-hover);color:var(--vc-ink);}
-#input{background:var(--vc-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888a96' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3 20 20'/%3E%3C/svg%3E") 12px center/18px no-repeat;border:.5px solid var(--vc-field-border);border-radius:12px;
-box-shadow:inset 0 1px 0 rgba(255,255,255,.30);
-box-sizing:border-box;caret-color:var(--vc-accent);color:var(--vc-ink);contain:strict;font-size:20px;font-weight:450;height:40px;outline:none;padding:0 34px 0 38px;width:100%;}
-#input:focus{border-color:var(--vc-accent-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 0 0 2px var(--vc-accent-soft);}
-#input::placeholder{color:var(--vc-muted);font-weight:400;}
-#hint{color:var(--vc-muted);font-size:13px;font-weight:500;opacity:.75;pointer-events:none;position:absolute;right:52px;top:50%;transform:translateY(-50%);user-select:none;-webkit-user-select:none;white-space:nowrap;}
-#list{border-radius:0 0 19px 19px;contain:content;padding:2px 8px 0;scrollbar-color:rgba(120,120,130,.45) transparent;scrollbar-width:thin;}
+#input{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888a96' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3 20 20'/%3E%3C/svg%3E") 12px center/18px no-repeat;border:0;border-radius:0;
+box-sizing:border-box;caret-color:var(--vc-ink);color:var(--vc-ink);contain:strict;font-size:20px;font-weight:450;height:40px;outline:none;padding:0 34px 0 38px;width:100%;}
+#input::placeholder{color:var(--vc-muted);font-weight:400;opacity:.75;}
+#list{border-radius:0 0 20px 20px;contain:content;padding:2px 8px 0;scrollbar-color:rgba(120,120,130,.45) transparent;scrollbar-width:thin;}
 #list::-webkit-scrollbar{width:8px;}
 #list::-webkit-scrollbar-thumb{background:rgba(120,120,130,.38);border-radius:99px;}
 #list::-webkit-scrollbar-thumb:hover{background:rgba(120,120,130,.6);}
 #list::-webkit-scrollbar-track{background:transparent;}
-.item{border:.5px solid transparent;border-radius:12px;box-sizing:border-box;color:var(--vc-ink);contain:strict;height:52px;padding:6px 10px;position:relative;}
-.b{border-radius:12px;height:78px;position:relative;}
-.b::after{border-top:1px solid var(--vc-line);bottom:5px;color:var(--vc-muted);content:var(--vc-foot,"↵ open · ⌘↵ new tab · esc close");font-size:11px;font-weight:500;left:8px;line-height:16px;padding:4px 2px 0 0;position:absolute;right:8px;text-align:right;}
+.item{border:.5px solid transparent;border-radius:10px;box-sizing:border-box;color:var(--vc-ink);contain:strict;height:52px;padding:6px 10px;position:relative;}
+.b{border-radius:10px;height:78px;position:relative;}
+.b{--vc-foot-gap:24px;}
+#foot{display:none;}
+.b>#foot{bottom:6px;color:var(--vc-muted);display:flex;font-size:11px;font-weight:400;gap:6px;height:var(--vc-foot-gap);justify-content:flex-end;left:8px;line-height:1;padding:0 10px;position:absolute;right:8px;}
+#foot kbd{color:var(--vc-ink);font:inherit;font-size:11px;font-weight:700;}
 .item:hover{background-color:var(--vc-hover);}
-.alt .alt-index::after{background:var(--vc-bg-solid);border:.5px solid var(--vc-accent-border);border-radius:8px;box-shadow:0 2px 8px rgba(15,15,35,.18);color:var(--vc-accent);
+.alt .alt-index::after{background:var(--vc-bg-solid);border:.5px solid var(--vc-field-border);border-radius:8px;box-shadow:0 2px 8px rgba(15,15,35,.18);color:var(--vc-ink);
 content:attr(data-alt-index);font-size:13px;font-weight:600;
 height:26px;line-height:26px;position:absolute;left:12px;text-align:center;top:5px;width:26px}
 .p{border-color:transparent;}
-.item.s{background:var(--vc-sel);border-color:var(--vc-sel-border,var(--vc-accent-border));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(20,20,40,.06);}
+.item.s{background:var(--vc-sel);border-color:transparent;box-shadow:var(--vc-sel-shadow);}
 .b.s{background-repeat:no-repeat;background-size:100% 52px;border-color:transparent;}
-.b.s::after{border-top-color:color-mix(in srgb,var(--vc-ink) 16%,transparent);color:var(--vc-muted);color:color-mix(in srgb,var(--vc-ink) 72%,transparent);}
-.top{align-items:center;display:flex;gap:9px;height:24px;overflow:hidden;
+.b.s>#foot{color:color-mix(in srgb,var(--vc-ink) 72%,transparent);}
+.top{align-items:center;display:flex;gap:9px;height:24px;overflow:hidden;position:relative;
 font-size:15px;font-weight:550;line-height:24px;}
-.title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.top::after{content:"↵";color:var(--vc-muted);display:none;font-size:14px;font-weight:600;line-height:1;opacity:.85;position:absolute;right:0;top:50%;transform:translateY(-50%);}
+.item.s .top::after{display:block;}
+.title{flex:1 1 auto;min-width:0;padding-right:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .icon{border-radius:9px;box-sizing:border-box;fill:var(--vc-muted);fill:var(--vc-c,var(--vc-muted));flex:0 0 28px;height:28px;margin:0;padding:5px;width:28px;}
 .tab,.math{stroke:var(--vc-muted);stroke:var(--vc-c,var(--vc-muted));stroke-width:4;fill:none;}
 .label,.time{color:var(--vc-muted);display:inline-block;flex:0 0 auto;font-size:12px;font-weight:450;}
@@ -108,10 +108,12 @@ font-size:15px;font-weight:550;line-height:24px;}
 .bottom{color:var(--vc-muted);height:16px;line-height:16px;margin-left:37px;overflow:hidden;text-overflow:ellipsis;}
 a{color:var(--vc-muted);cursor:default;font-size:12.5px;text-decoration:none;}
 .mono-url a{font-family:Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;}
-match{color:var(--vc-ink);font-weight:700;}
-.title>match{background:linear-gradient(transparent 58%,var(--vc-match) 58%);text-decoration:none;}
-.bottom match{background:linear-gradient(transparent 58%,var(--vc-match) 58%);}
-#close{stroke-linecap:round;stroke-linejoin:round;stroke-width:2.4;}
+match{color:var(--vc-ink);font-weight:700;opacity:1;}
+.title>match{background:none;text-decoration:none;}
+.bottom match{background:none;}
+#close{border-radius:50%;box-sizing:border-box;fill:var(--vc-muted);height:26px;line-height:26px;padding:3px;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.4;width:26px;}
+#close:hover{background:color-mix(in srgb, var(--vc-ink) 12%, transparent);color:var(--vc-ink);}
+#close:focus-visible{outline:1px solid rgba(255,255,255,.14);outline-offset:1px;}
 .level-2{margin-left:14px}.level-3{margin-left:28px}.level-4{margin-left:42px}.level-5{margin-left:56px}
 .less-motion .inactive, .less-motion #toolbar{transition:none;}
 .less-motion{animation:none !important;}
@@ -136,26 +138,26 @@ body{
 	--vc-accent:#a5a0ff;
 	--vc-accent-soft:rgba(122,119,255,.28);
 	--vc-accent-border:rgba(165,160,255,.34);
-	--vc-bg:linear-gradient(160deg,rgba(56,56,66,0.58),rgba(30,30,38,0.66));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(30,30,36,.95);
 	--vc-border:rgba(255,255,255,.14);
-	--vc-edge:rgba(255,255,255,.12);
-	--vc-field:rgba(255,255,255,.07);
 	--vc-field-border:rgba(255,255,255,.10);
 	--vc-ink:#f5f5f7;
-	--vc-muted:rgba(235,235,245,.56);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(255,255,255,.10);
 	--vc-tile:rgba(255,255,255,.11);
-	--vc-sel:linear-gradient(90deg,rgba(255,255,255,.25),rgba(255,255,255,.13));
-	--vc-sel-border:rgba(255,255,255,.08);
 	--vc-hover:rgba(255,255,255,.06);
-	--vc-match:rgba(255,190,60,.42);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.42),0 1px 4px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.12);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 #toolbar{color:var(--vc-muted);opacity:.8;}
 .top,match{color:var(--vc-ink);}a{color:var(--vc-muted);}
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 </style>
 	<style id="theme-mocha">
 /* Catppuccin Mocha. Enable via vomnibarOptions.styles token "theme-mocha"; pair with examples/themes/catppuccin-mocha.css. */
@@ -163,22 +165,23 @@ body{
 	--vc-accent:#cba6f7;
 	--vc-accent-soft:rgba(203,166,247,.18);
 	--vc-accent-border:rgba(203,166,247,.35);
-	--vc-bg:linear-gradient(135deg,rgba(30,30,46,0.74),rgba(24,24,37,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(24,24,37,.95);
 	--vc-border:rgba(205,214,244,.16);
-	--vc-edge:rgba(205,214,244,.12);
-	--vc-field:rgba(205,214,244,.07);
 	--vc-field-border:rgba(205,214,244,.12);
 	--vc-ink:#cdd6f4;
-	--vc-muted:rgba(205,214,244,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(205,214,244,.10);
 	--vc-tile:rgba(205,214,244,.09);
-	--vc-sel:linear-gradient(90deg,rgba(203,166,247,.32),rgba(203,166,247,.12));
 	--vc-hover:rgba(205,214,244,.07);
-	--vc-match:rgba(249,226,175,.38);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 </style>
 	<style id="theme-latte">
@@ -187,20 +190,20 @@ body{
 	--vc-accent:#8839ef;
 	--vc-accent-soft:rgba(136,57,239,.12);
 	--vc-accent-border:rgba(136,57,239,.25);
-	--vc-bg:linear-gradient(135deg,rgba(239,241,245,0.76),rgba(230,233,239,0.73));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 68%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(239,241,245,.96);
 	--vc-border:rgba(76,79,105,.14);
-	--vc-edge:rgba(76,79,105,.10);
-	--vc-field:rgba(255,255,255,.65);
 	--vc-field-border:rgba(76,79,105,.12);
 	--vc-ink:#4c4f69;
-	--vc-muted:rgba(76,79,105,.62);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(76,79,105,.10);
 	--vc-tile:rgba(76,79,105,.07);
-	--vc-sel:linear-gradient(90deg,rgba(136,57,239,.16),rgba(136,57,239,.07));
 	--vc-hover:rgba(76,79,105,.06);
-	--vc-match:rgba(223,142,29,.35);
-	--vc-shadow:0 1px 4px rgba(76,79,105,.16),inset 0 1px 0 rgba(255,255,255,.85);
+	--vc-match:var(--vc-accent);
 	color-scheme:light;
 }
 </style>
@@ -210,22 +213,23 @@ body{
 	--vc-accent:#61afef;
 	--vc-accent-soft:rgba(97,175,239,.18);
 	--vc-accent-border:rgba(97,175,239,.32);
-	--vc-bg:linear-gradient(135deg,rgba(40,44,52,0.75),rgba(33,37,43,0.80));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(33,37,43,.96);
 	--vc-border:rgba(171,178,191,.16);
-	--vc-edge:rgba(171,178,191,.12);
-	--vc-field:rgba(171,178,191,.08);
 	--vc-field-border:rgba(171,178,191,.12);
 	--vc-ink:#d7dee9;
-	--vc-muted:rgba(171,178,191,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(171,178,191,.10);
 	--vc-tile:rgba(171,178,191,.09);
-	--vc-sel:linear-gradient(90deg,rgba(97,175,239,.30),rgba(97,175,239,.12));
 	--vc-hover:rgba(171,178,191,.07);
-	--vc-match:rgba(229,192,123,.38);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 </style>
 	<style id="theme-tokyonight">
@@ -234,22 +238,23 @@ body{
 	--vc-accent:#7aa2f7;
 	--vc-accent-soft:rgba(122,162,247,.18);
 	--vc-accent-border:rgba(122,162,247,.34);
-	--vc-bg:linear-gradient(135deg,rgba(26,27,38,0.75),rgba(22,22,30,0.80));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(22,22,30,.96);
 	--vc-border:rgba(192,202,245,.15);
-	--vc-edge:rgba(192,202,245,.11);
-	--vc-field:rgba(192,202,245,.07);
 	--vc-field-border:rgba(192,202,245,.11);
 	--vc-ink:#c0caf5;
-	--vc-muted:rgba(192,202,245,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(192,202,245,.10);
 	--vc-tile:rgba(192,202,245,.09);
-	--vc-sel:linear-gradient(90deg,rgba(122,162,247,.30),rgba(122,162,247,.12));
 	--vc-hover:rgba(192,202,245,.07);
-	--vc-match:rgba(224,175,104,.38);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 </style>
 	<style id="theme-osaka-jade">
@@ -258,22 +263,23 @@ body{
 	--vc-accent:#509475;
 	--vc-accent-soft:rgba(80,148,117,.18);
 	--vc-accent-border:rgba(80,148,117,.34);
-	--vc-bg:linear-gradient(135deg,rgba(17,28,24,0.76),rgba(12,21,18,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(12,21,18,.96);
 	--vc-border:rgba(193,196,151,.16);
-	--vc-edge:rgba(193,196,151,.12);
-	--vc-field:rgba(193,196,151,.07);
 	--vc-field-border:rgba(193,196,151,.12);
 	--vc-ink:#c1c497;
-	--vc-muted:rgba(193,196,151,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(193,196,151,.10);
 	--vc-tile:rgba(193,196,151,.09);
-	--vc-sel:linear-gradient(90deg,rgba(80,148,117,.32),rgba(80,148,117,.12));
 	--vc-hover:rgba(193,196,151,.07);
-	--vc-match:rgba(247,232,178,.38);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 </style>
 	<style id="theme-nord">
@@ -282,22 +288,23 @@ body{
 	--vc-accent:#81a1c1;
 	--vc-accent-soft:rgba(129,161,193,.18);
 	--vc-accent-border:rgba(129,161,193,.34);
-	--vc-bg:linear-gradient(135deg,rgba(46,52,64,0.76),rgba(38,44,54,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(38,44,54,.96);
 	--vc-border:rgba(216,222,233,.16);
-	--vc-edge:rgba(216,222,233,.12);
-	--vc-field:rgba(216,222,233,.07);
 	--vc-field-border:rgba(216,222,233,.12);
 	--vc-ink:#d8dee9;
-	--vc-muted:rgba(216,222,233,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(216,222,233,.10);
 	--vc-tile:rgba(216,222,233,.09);
-	--vc-sel:linear-gradient(90deg,rgba(129,161,193,.32),rgba(129,161,193,.12));
 	--vc-hover:rgba(216,222,233,.07);
-	--vc-match:rgba(235,203,139,.38);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 </style>
 	<style id="theme-gruvbox">
@@ -306,22 +313,23 @@ body{
 	--vc-accent:#7daea3;
 	--vc-accent-soft:rgba(125,174,163,.18);
 	--vc-accent-border:rgba(125,174,163,.34);
-	--vc-bg:linear-gradient(135deg,rgba(40,40,40,0.76),rgba(31,31,31,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(31,31,31,.96);
 	--vc-border:rgba(212,190,152,.16);
-	--vc-edge:rgba(212,190,152,.12);
-	--vc-field:rgba(212,190,152,.07);
 	--vc-field-border:rgba(212,190,152,.12);
 	--vc-ink:#d4be98;
-	--vc-muted:rgba(212,190,152,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(212,190,152,.10);
 	--vc-tile:rgba(212,190,152,.09);
-	--vc-sel:linear-gradient(90deg,rgba(125,174,163,.32),rgba(125,174,163,.12));
 	--vc-hover:rgba(212,190,152,.07);
-	--vc-match:rgba(216,166,87,.38);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 </style>
 	<style id="theme-gruvbox-light">
@@ -330,20 +338,20 @@ body{
 	--vc-accent:#458588;
 	--vc-accent-soft:rgba(69,133,136,.16);
 	--vc-accent-border:rgba(69,133,136,.28);
-	--vc-bg:linear-gradient(135deg,rgba(251,241,199,0.76),rgba(242,229,188,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 68%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(242,229,188,.96);
 	--vc-border:rgba(60,56,54,.14);
-	--vc-edge:rgba(60,56,54,.10);
-	--vc-field:rgba(255,255,255,.65);
 	--vc-field-border:rgba(60,56,54,.12);
 	--vc-ink:#3c3836;
-	--vc-muted:rgba(60,56,54,.62);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(60,56,54,.10);
 	--vc-tile:rgba(60,56,54,.07);
-	--vc-sel:linear-gradient(90deg,rgba(69,133,136,.18),rgba(69,133,136,.08));
 	--vc-hover:rgba(60,56,54,.06);
-	--vc-match:rgba(181,118,20,.35);
-	--vc-shadow:0 1px 4px rgba(60,56,54,.16),inset 0 1px 0 rgba(255,255,255,.85);
+	--vc-match:var(--vc-accent);
 	color-scheme:light;
 }
 </style>
@@ -353,20 +361,20 @@ body{
 	--vc-accent:#56949f;
 	--vc-accent-soft:rgba(86,148,159,.16);
 	--vc-accent-border:rgba(86,148,159,.28);
-	--vc-bg:linear-gradient(135deg,rgba(250,244,237,0.76),rgba(242,233,225,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 68%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(242,233,225,.97);
 	--vc-border:rgba(87,82,121,.14);
-	--vc-edge:rgba(87,82,121,.10);
-	--vc-field:rgba(255,255,255,.65);
 	--vc-field-border:rgba(87,82,121,.12);
 	--vc-ink:#575279;
-	--vc-muted:rgba(87,82,121,.62);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(87,82,121,.10);
 	--vc-tile:rgba(87,82,121,.07);
-	--vc-sel:linear-gradient(90deg,rgba(86,148,159,.18),rgba(86,148,159,.08));
 	--vc-hover:rgba(87,82,121,.06);
-	--vc-match:rgba(234,157,52,.38);
-	--vc-shadow:0 1px 4px rgba(60,50,90,.16),inset 0 1px 0 rgba(255,255,255,.85);
+	--vc-match:var(--vc-accent);
 	color-scheme:light;
 }
 </style>
@@ -376,22 +384,23 @@ body{
 	--vc-accent:#7e9cd8;
 	--vc-accent-soft:rgba(126,156,216,.18);
 	--vc-accent-border:rgba(126,156,216,.34);
-	--vc-bg:linear-gradient(135deg,rgba(31,31,40,0.76),rgba(24,24,32,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(24,24,32,.96);
 	--vc-border:rgba(220,215,186,.16);
-	--vc-edge:rgba(220,215,186,.12);
-	--vc-field:rgba(220,215,186,.07);
 	--vc-field-border:rgba(220,215,186,.12);
 	--vc-ink:#dcd7ba;
-	--vc-muted:rgba(220,215,186,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(220,215,186,.10);
 	--vc-tile:rgba(220,215,186,.09);
-	--vc-sel:linear-gradient(90deg,rgba(126,156,216,.32),rgba(126,156,216,.12));
 	--vc-hover:rgba(220,215,186,.07);
-	--vc-match:rgba(230,195,132,.38);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 </style>
 	<style id="theme-everforest">
@@ -400,22 +409,23 @@ body{
 	--vc-accent:#7fbbb3;
 	--vc-accent-soft:rgba(127,187,179,.18);
 	--vc-accent-border:rgba(127,187,179,.34);
-	--vc-bg:linear-gradient(135deg,rgba(45,53,59,0.76),rgba(37,45,51,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(37,45,51,.96);
 	--vc-border:rgba(211,198,170,.16);
-	--vc-edge:rgba(211,198,170,.12);
-	--vc-field:rgba(211,198,170,.07);
 	--vc-field-border:rgba(211,198,170,.12);
 	--vc-ink:#d3c6aa;
-	--vc-muted:rgba(211,198,170,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(211,198,170,.10);
 	--vc-tile:rgba(211,198,170,.09);
-	--vc-sel:linear-gradient(90deg,rgba(127,187,179,.32),rgba(127,187,179,.12));
 	--vc-hover:rgba(211,198,170,.07);
-	--vc-match:rgba(219,188,127,.38);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 </style>
 	<style id="theme-solarized">
@@ -424,22 +434,23 @@ body{
 	--vc-accent:#b58900;
 	--vc-accent-soft:rgba(181,137,0,.18);
 	--vc-accent-border:rgba(181,137,0,.34);
-	--vc-bg:linear-gradient(135deg,rgba(0,43,54,0.76),rgba(7,54,66,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(7,54,66,.96);
 	--vc-border:rgba(147,161,161,.16);
-	--vc-edge:rgba(147,161,161,.12);
-	--vc-field:rgba(147,161,161,.07);
 	--vc-field-border:rgba(147,161,161,.12);
 	--vc-ink:#b9cbcb;
-	--vc-muted:rgba(147,161,161,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(147,161,161,.10);
 	--vc-tile:rgba(147,161,161,.09);
-	--vc-sel:linear-gradient(90deg,rgba(181,137,0,.32),rgba(181,137,0,.12));
 	--vc-hover:rgba(147,161,161,.07);
-	--vc-match:rgba(203,75,22,.45);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 </style>
 	<style id="theme-solarized-light">
@@ -448,20 +459,20 @@ body{
 	--vc-accent:#b58900;
 	--vc-accent-soft:rgba(181,137,0,.16);
 	--vc-accent-border:rgba(181,137,0,.28);
-	--vc-bg:linear-gradient(135deg,rgba(253,246,227,0.76),rgba(238,232,213,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 68%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(238,232,213,.96);
 	--vc-border:rgba(88,110,117,.14);
-	--vc-edge:rgba(88,110,117,.10);
-	--vc-field:rgba(255,255,255,.65);
 	--vc-field-border:rgba(88,110,117,.12);
 	--vc-ink:#586e75;
-	--vc-muted:rgba(88,110,117,.62);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(88,110,117,.10);
 	--vc-tile:rgba(88,110,117,.07);
-	--vc-sel:linear-gradient(90deg,rgba(181,137,0,.18),rgba(181,137,0,.08));
 	--vc-hover:rgba(88,110,117,.06);
-	--vc-match:rgba(203,75,22,.35);
-	--vc-shadow:0 1px 4px rgba(88,110,117,.16),inset 0 1px 0 rgba(255,255,255,.85);
+	--vc-match:var(--vc-accent);
 	color-scheme:light;
 }
 </style>
@@ -471,22 +482,23 @@ body{
 	--vc-accent:#ffb454;
 	--vc-accent-soft:rgba(255,180,84,.18);
 	--vc-accent-border:rgba(255,180,84,.34);
-	--vc-bg:linear-gradient(135deg,rgba(11,14,20,0.76),rgba(17,21,28,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(17,21,28,.96);
 	--vc-border:rgba(191,189,182,.16);
-	--vc-edge:rgba(191,189,182,.12);
-	--vc-field:rgba(191,189,182,.07);
 	--vc-field-border:rgba(191,189,182,.12);
 	--vc-ink:#bfbdb6;
-	--vc-muted:rgba(191,189,182,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(191,189,182,.10);
 	--vc-tile:rgba(191,189,182,.09);
-	--vc-sel:linear-gradient(90deg,rgba(255,180,84,.30),rgba(255,180,84,.12));
 	--vc-hover:rgba(191,189,182,.07);
-	--vc-match:rgba(231,197,71,.40);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 </style>
 	<style id="theme-dracula">
@@ -495,22 +507,23 @@ body{
 	--vc-accent:#ff79c6;
 	--vc-accent-soft:rgba(255,121,198,.18);
 	--vc-accent-border:rgba(255,121,198,.34);
-	--vc-bg:linear-gradient(135deg,rgba(40,42,54,0.76),rgba(33,34,44,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(33,34,44,.96);
 	--vc-border:rgba(248,248,242,.16);
-	--vc-edge:rgba(248,248,242,.12);
-	--vc-field:rgba(248,248,242,.07);
 	--vc-field-border:rgba(248,248,242,.12);
 	--vc-ink:#f8f8f2;
-	--vc-muted:rgba(248,248,242,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(248,248,242,.10);
 	--vc-tile:rgba(248,248,242,.09);
-	--vc-sel:linear-gradient(90deg,rgba(255,121,198,.30),rgba(255,121,198,.12));
 	--vc-hover:rgba(248,248,242,.07);
-	--vc-match:rgba(241,250,140,.42);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 </style>
 	<style id="theme-mahsuri">
@@ -519,22 +532,23 @@ body{
 	--vc-accent:#d02028;
 	--vc-accent-soft:rgba(208,32,40,.18);
 	--vc-accent-border:rgba(208,32,40,.34);
-	--vc-bg:linear-gradient(135deg,rgba(28,7,7,0.76),rgba(9,2,2,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(9,2,2,.96);
 	--vc-border:rgba(236,220,217,.16);
-	--vc-edge:rgba(236,220,217,.12);
-	--vc-field:rgba(236,220,217,.07);
 	--vc-field-border:rgba(236,220,217,.12);
 	--vc-ink:#ecdcd9;
-	--vc-muted:rgba(236,220,217,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(236,220,217,.10);
 	--vc-tile:rgba(236,220,217,.09);
-	--vc-sel:linear-gradient(90deg,rgba(208,32,40,.30),rgba(208,32,40,.12));
 	--vc-hover:rgba(236,220,217,.07);
-	--vc-match:rgba(239,179,156,.42);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
 </style>
 	<style id="theme-retro-82">
@@ -543,22 +557,46 @@ body{
 	--vc-accent:#faa968;
 	--vc-accent-soft:rgba(250,169,104,.18);
 	--vc-accent-border:rgba(250,169,104,.34);
-	--vc-bg:linear-gradient(135deg,rgba(0,23,46,0.76),rgba(0,17,35,0.78));
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 52%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:rgba(255,255,255,.12);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-bg-solid:rgba(0,17,35,.96);
 	--vc-border:rgba(246,220,172,.16);
-	--vc-edge:rgba(246,220,172,.12);
-	--vc-field:rgba(246,220,172,.07);
 	--vc-field-border:rgba(246,220,172,.12);
 	--vc-ink:#f6dcac;
-	--vc-muted:rgba(246,220,172,.60);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
 	--vc-line:rgba(246,220,172,.10);
 	--vc-tile:rgba(246,220,172,.09);
-	--vc-sel:linear-gradient(90deg,rgba(250,169,104,.30),rgba(250,169,104,.12));
 	--vc-hover:rgba(246,220,172,.07);
-	--vc-match:rgba(251,185,134,.38);
-	--vc-shadow:0 4px 12px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+	--vc-match:var(--vc-accent);
 	color-scheme:dark;
-.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.28)}
+
+.title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
+}
+</style>
+	<style id="theme-retro-82-light">
+/* Retro 82 Light. Enable via vomnibarOptions.styles token "theme-retro-82-light"; pair with examples/themes/retro-82-light.css. Light counterpart of omarchy/retro-82 (cream parchment, deep charcoal, amber) — no light variant ships upstream; derived from the dark palette, paired with theme-retro-82. */
+body{
+	--vc-accent:#d2691e;
+	--vc-accent-soft:rgba(210,105,30,.12);
+	--vc-accent-border:rgba(210,105,30,.25);
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 68%,transparent);
+	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
+	--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent);
+	--vc-sel-border:transparent;
+	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+	--vc-bg-solid:rgba(245,240,230,.96);
+	--vc-border:rgba(43,43,58,.14);
+	--vc-field-border:rgba(43,43,58,.12);
+	--vc-ink:#2b2b3a;
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-line:rgba(43,43,58,.10);
+	--vc-tile:rgba(43,43,58,.07);
+	--vc-hover:rgba(43,43,58,.06);
+	--vc-match:var(--vc-accent);
+	color-scheme:light;
 }
 </style>
 	<style id="readability">
@@ -577,8 +615,7 @@ body::after{content:"";}body{box-shadow:none;}
 <body style="display: none;">
 <div id="bar">
 	<input type="text" id="input" spellcheck="false" autocomplete="off" autocapitalize="off"
-			inputmode="search" enterkeyhint="Go" />
-	<div id="hint" hidden></div>
+			inputmode="search" enterkeyhint="Go" placeholder="Search or type URL…" />
 	<div id="toolbar">
 		<span role="button" class="button" id="close" title="Close"><svg class="btn_svg" viewBox="0 0 20 20">
 			<path d="M6 6l8 8zM6 14L14 6"></path></svg></span>
@@ -595,6 +632,7 @@ body::after{content:"";}body{box-shadow:none;}
 		<div class="bottom">
 			<a>{{textSplit}}</a>
 		</div>
+		<div id="foot"></div>
 	</div></script>
 </div>
 </body>

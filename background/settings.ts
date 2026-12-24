@@ -544,7 +544,8 @@ js\\:|Js: javascript:\\ $S; JavaScript`,
           + "," + VomnibarNS.PixelData.MaxWidthInPixel
           ,
       styles: "mono-url",
-      exitOnClick: true
+      exitOnClick: true,
+      compact: false
     },
     vomnibarPage: "front/vomnibar.html",
     waitForEnter: true

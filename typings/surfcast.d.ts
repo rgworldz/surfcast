@@ -335,7 +335,8 @@ declare namespace SettingsNS {
     /** maxMatchNumber */ n: ["maxMatches", number];
     /** queryInterval */ i: ["queryInterval", number];
     /** comma-joined size numbers */ s: ["sizes", string];
-    /** styles */ t: ["styles", string]
+    /** styles */ t: ["styles", string];
+    /** hide the result list until the query is non-empty */ y: ["compact", boolean]
   }
   interface VomnibarBackendItems extends SelectNVType<Omit<VomnibarOptionItems, "t">> {
     actions: string;

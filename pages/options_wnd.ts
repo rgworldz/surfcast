@@ -669,20 +669,46 @@ nextTick_((): void => {
   const pairedDark_: { [t: string]: string } = {
     "theme-gruvbox": "theme-gruvbox", "theme-gruvbox-light": "theme-gruvbox",
     "theme-solarized": "theme-solarized", "theme-solarized-light": "theme-solarized",
-    "theme-mocha": "theme-mocha", "theme-latte": "theme-mocha"
+    "theme-mocha": "theme-mocha", "theme-latte": "theme-mocha",
+    "theme-retro-82": "theme-retro-82", "theme-retro-82-light": "theme-retro-82"
   }
   const pairedLight_: { [t: string]: string } = {
     "theme-gruvbox": "theme-gruvbox-light", "theme-gruvbox-light": "theme-gruvbox-light",
     "theme-solarized": "theme-solarized-light", "theme-solarized-light": "theme-solarized-light",
-    "theme-mocha": "theme-latte", "theme-latte": "theme-latte"
+    "theme-mocha": "theme-latte", "theme-latte": "theme-latte",
+    "theme-retro-82": "theme-retro-82-light", "theme-retro-82-light": "theme-retro-82-light"
+  }
+  /* Publish the active theme's palette as --theme-* on <html> so Options
+     surfaces (active nav, toggles, swatch ring, inputs) tint live with the
+     pick, without waiting for a save/reload. Each tile already carries its
+     palette in --tile-a/--tile-b/--tile-accent. */
+  const publishThemeVars = (tile: Element | null): void => {
+    const root = (document.documentElement as HTMLElement).style
+    const cs = tile ? getComputedStyle(tile) : null
+    const a = cs ? cs.getPropertyValue("--tile-a").trim() : ""
+    const b = cs ? cs.getPropertyValue("--tile-b").trim() : ""
+    const accent = cs ? cs.getPropertyValue("--tile-accent").trim() : ""
+    if (!a || !b || !accent) { return }
+    root.setProperty("--theme-bg", a)
+    root.setProperty("--theme-bg-2", b)
+    root.setProperty("--theme-accent", accent)
+    root.setProperty("--theme-fg", luminance_(a) < .6 ? "#f5f5f7" : "#17171d")
+  }
+  const luminance_ = (color: string): number => {
+    const m = (<RegExpI> /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i).exec(color || "")
+    return m ? (parseInt(m[1], 16) * 299 + parseInt(m[2], 16) * 587 + parseInt(m[3], 16) * 114) / 1000 : 1
   }
   const sync = (): void => {
     const obj = readObj()
     let theme = obj ? tokensOf(obj).find(t => t.startsWith("theme-")) || "" : ""
     if (pairedDark_[theme]) { theme = themeDarkMedia_.matches ? pairedDark_[theme] : pairedLight_[theme] }
+    let activeTile: Element | null = null
     for (const tile of tiles) {
-      tile.classList.toggle("active", (tile.getAttribute("data-theme") || "") === theme)
+      const active = (tile.getAttribute("data-theme") || "") === theme
+      tile.classList.toggle("active", active)
+      active && (activeTile = tile)
     }
+    publishThemeVars(activeTile)
   }
   themeDarkMedia_.addEventListener("change", sync)
   let saveChain: Promise<void> = Promise.resolve()
@@ -723,7 +749,7 @@ nextTick_((): void => {
   if (!ta || !$("#vomniGui")) { return }
   const el = <T extends HTMLElement> (sel: string): (T & { checked: boolean, value: string }) | null =>
       $(sel) as (T & { checked: boolean, value: string }) | null
-  const defaults: Dict<any> = { actions: "", maxMatches: 10, queryInterval: 333, sizes: "83,27,52,0.8,832", styles: "mono-url" }
+  const defaults: Dict<any> = { actions: "", compact: false, maxMatches: 10, queryInterval: 333, sizes: "83,27,52,0.8,832", styles: "mono-url" }
   const readObj = (): Dict<any> | null => {
     const text = ta.value.trim()
     if (!text) { return { ...defaults } }
@@ -755,6 +781,9 @@ nextTick_((): void => {
     for (const btn of $$("#vgTime button")) {
       btn.classList.toggle("active", (btn.getAttribute("data-time") || "") === timeTok)
     }
+    for (const btn of $$("#vgLayout button")) {
+      btn.classList.toggle("active", (btn.getAttribute("data-layout") || "") === (obj["compact"] ? "compact" : "extended"))
+    }
     const mm = el<HTMLInputElement>("#vgMaxMatches"), qi = el<HTMLInputElement>("#vgQueryInterval")
     mm && (mm.value = String(clampNum(+obj["maxMatches"] || 10, 3, 25)))
     qi && (qi.value = String(clampNum(+obj["queryInterval"] || 0, 0, 1200)))
@@ -781,6 +810,11 @@ nextTick_((): void => {
   bindToggle("#vgMonoUrl", "styles", "mono-url")
   bindToggle("#vgOpener", "actions", "opener")
   bindToggle("#vgIcase", "actions", "icase")
+  for (const btn of $$("#vgLayout button")) {
+    btn.addEventListener("click", (): void => {
+      apply(obj => { obj["compact"] = (btn.getAttribute("data-layout") || "") === "compact" })
+    })
+  }
   for (const btn of $$("#vgTime button")) {
     btn.addEventListener("click", (): void => {
       const tok = btn.getAttribute("data-time") || ""

@@ -61,7 +61,9 @@ const loadExt_ = (): Promise<void> => {
       if (i) { break }
     }
     if (!i) { return [enDict] }
-    return Promise.all([enDict, fetchFile_(`/_locales/${i}/messages.json`)])
+    /* getAcceptLanguages() returns BCP 47 tags ("zh-TW") but _locales dirs use
+       underscores ("zh_TW"); fetching the hyphen form 404s and rejects. */
+    return Promise.all([enDict, fetchFile_(`/_locales/${i.replace("-", "_")}/messages.json`)])
   }).then((arr): void => {
     extPayload_ = new Map<string, string>()
     i18nReadyExt_ = 1

@@ -66,17 +66,86 @@ const cssNum = (re) => {
 check("PixelData.Item mirrors .item height",
     pixel("Item") !== null && pixel("Item") === +((vomnibarHtml.match(/\.item\{[^}]*height:(\d+)px/) || [])[1] || -1),
     "front/vomnibar.html vs typings/surfcast.d.ts");
+check("Leader popup and Help Dialog share Vomnibar Liquid Glass (blur(28px), sheen, 52% translucent base, 18px, catchlight .24)",
+    (() => { const wk = (ui.match(/^\.WK\{[^}]*\}/m) || [""])[0];
+      const hd = read("front/help_dialog.html");
+      const hdRule = (hd.match(/^#HDlg \{[\s\S]*?\n\}/m) || [""])[0];
+      return wk.includes("linear-gradient(180deg,rgba(255,255,255,.10),transparent 45%,rgba(0,0,0,.10) 100%),color-mix(in srgb,var(--sc-panel-bg) 52%,transparent)")
+        && wk.includes("backdrop-filter:blur(28px) saturate(180%)") && wk.includes("-webkit-backdrop-filter:blur(28px) saturate(180%)")
+        && wk.includes("border:1px solid rgba(255,255,255,.14)") && wk.includes("border-radius:18px")
+        && wk.includes("box-shadow:inset 0 1px 0 rgba(255,255,255,.24)") && !wk.includes("0 24px 60px")
+        && !wk.includes("clip-path") && !wk.includes("drop-shadow")
+        && hdRule.includes("linear-gradient(180deg, rgba(255,255,255,.10), transparent 45%, rgba(0,0,0,.10) 100%)")
+        && hdRule.includes("color-mix(in srgb, var(--sc-panel-bg,") && hdRule.includes(") 52%, transparent)")
+        && hdRule.includes("backdrop-filter: blur(28px) saturate(180%)") && hdRule.includes("-webkit-backdrop-filter: blur(28px) saturate(180%)")
+        && hdRule.includes("border-radius: 18px") && hdRule.includes("box-shadow: inset 0 1px 0 rgba(255,255,255,.24)")
+        && hd.includes(".H:not(.D)>#HDlg") && hd.includes(") 68%, transparent)")
+        && !hd.includes("0 24px 60px") && !hd.includes("clip-path") && !hd.includes("drop-shadow"); })(),
+    "front/surfcast.css .WK + front/help_dialog.html #HDlg: no opaque navy, no outer shadow, no clip-path/filter");
+check("Glass keycaps use fg 8% fill + 1px rim + inset .18 + accent text; filter is a recessed well",
+    (() => { const hd = read("front/help_dialog.html");
+      const wk = (ui.match(/^\.WKK\{[^}]*\}/m) || [""])[0];
+      const key = (hd.match(/^\.HelpKey \{[\s\S]*?\n\}/m) || [""])[0];
+      const dkey = (hd.match(/^\.D \.HelpKey \{[\s\S]*?\n\}/m) || [""])[0];
+      const filt = (hd.match(/^#helpFilter \{[\s\S]*?\n\}/m) || [""])[0];
+      const foc = (hd.match(/^#helpFilter:focus \{[\s\S]*?\n\}/m) || [""])[0];
+      return wk.includes("background:color-mix(in srgb,var(--sc-panel-ink) 8%,transparent)")
+        && wk.includes("border:1px solid rgba(255,255,255,.14)") && wk.includes("border-radius:8px")
+        && wk.includes("box-shadow:inset 0 1px 0 rgba(255,255,255,.18)") && wk.includes("color:var(--sc-wk-key)") && !wk.includes("currentColor")
+        && key.includes("background: color-mix(in srgb, var(--sc-panel-ink, #1c1c22) 8%, transparent)")
+        && key.includes("border: 1px solid rgba(255,255,255,.14)") && key.includes("border-radius: 8px")
+        && key.includes("box-shadow: inset 0 1px 0 rgba(255,255,255,.18)") && key.includes("color: var(--sc-wk-key, #b06f0a)")
+        && dkey.includes("color: var(--sc-wk-key, #ffd964)")
+        && filt.includes("background: color-mix(in srgb, var(--sc-panel-bg, rgba(28,28,34,.68)) 35%, rgba(0,0,0,.20))")
+        && filt.includes("box-shadow: inset 0 1px 2px rgba(0,0,0,.30)")
+        && foc.includes("outline: none") && foc.includes("0 0 0 2px color-mix(in srgb, var(--sc-wk-title, #5e5ce6) 35%, transparent)")
+        && !hd.includes("border-bottom: 2px solid"); })(),
+    "front/surfcast.css .WKK + front/help_dialog.html .HelpKey/#helpFilter");
+check("Vomnibar glass base is theme-tinted (color-mix of --vc-bg-solid, no neutral hardcode) and .Omnibar carries the rounding",
+    !vomnibarHtml.includes("clip-path") && !vomnibarHtml.includes("drop-shadow")
+    && !/(^|[;\n])\s*filter:/m.test(vomnibarHtml) && !/(^|[;\n])\s*-webkit-filter:/m.test(vomnibarHtml)
+    && !vomnibarHtml.includes("--vc-bg:rgba(16,16,20,.58)")
+    && /^html\{[^}]*background-image:linear-gradient\(rgba\(0,0,0,0\),rgba\(0,0,0,0\)\);/m.test(vomnibarHtml)
+    && /--vc-blur:blur\(28px\) saturate\(180%\);/.test(vomnibarHtml)
+    && !vomnibarHtml.includes("--vc-shadow") && !/^\tbody\{[^}]*box-shadow:/m.test(vomnibarHtml)
+    && /^body\{[\s\S]*?border-top:0;/m.test(vomnibarHtml)
+    && !vomnibarHtml.includes("box-shadow:inset 0 1px 0 rgba(255,255,255,.10)")
+    && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) (52|68)%,transparent\);/g) || []).length === 20
+    && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) 68%,transparent\);/g) || []).length === 6
+    && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) 52%,transparent\);/g) || []).length === 14
+    && /^\.Omnibar\{[^}]*background:transparent;border:none;border-radius:18px;[^}]*overflow:hidden;/m.test(ui)
+    && !/^\.Omnibar\{[^}]*box-shadow/m.test(ui)
+    && !/^\.Omnibar\{[^}]*clip-path/m.test(ui),
+    "front/vomnibar.html all 19 --vc-bg blocks derive from --vc-bg-solid (52% dark, 68% light, matching #HDlg) + .Omnibar rounding");
 check("PixelData.MaxWidthInPixel mirrors .Omnibar width",
     pixel("MaxWidthInPixel") !== null && cssNum(/\.Omnibar\{[^}]*width:min\(80vw \+ 24px,(\d+)px/) === pixel("MaxWidthInPixel"),
     "front/surfcast.css vs typings/surfcast.d.ts");
 check("PixelData.InputBar mirrors #bar height+padding (40+10+10)",
     pixel("InputBar") === 60 && /#bar\{[^}]*height:40px/.test(vomnibarHtml), "front/vomnibar.html");
-check("bookm/omni modes show a subtle current/new-tab hint at the search bar's right side",
+check("#input has no bottom divider line and carries the pre-type placeholder hint",
+    (() => { const inputRule = (vomnibarHtml.match(/^#input\{[^}]*\}/m) || [""])[0]
+        , focusRule = (vomnibarHtml.match(/^#input:focus\{[^}]*\}/m) || [""])[0]
+        , phRule = (vomnibarHtml.match(/^#input::placeholder\{[^}]*\}/m) || [""])[0];
+      return inputRule.includes("border:0") && !inputRule.includes("border-bottom")
+        && !focusRule.includes("border-bottom-color") && !focusRule.includes("0 1px 0 0")
+        && phRule.includes("color:var(--vc-muted)") && phRule.includes("opacity:.75")
+        && /<input[^>]*id="input"[^>]*placeholder="Search or type URL…"/.test(vomnibarHtml)
+        && (read("front/vomnibar.ts").match(/a\.input_ && \(a\.input_\.placeholder = a\.mode_\.o === "bookm"/g) || []).length === 2
+        && read("front/vomnibar.ts").includes('a.mode_.o === "tab" ? "Search tab or switch to tab…" : "Search or type URL…"')
+        && read("front/vomnibar.ts").includes('a.input_ && (a.input_.placeholder = "Search or type URL…")'); })(),
+    "front/vomnibar.html #input + front/vomnibar.ts activate_/reset_/onHidden_ (no divider; bookm/tab placeholders, null-guarded)");
+check("shortcut hints live only in the bottom footer as plain inline text (no pill/keycap badges)",
     (() => { const v = read("front/vomnibar.ts");
-      return v.includes("open in current tab") && v.includes("open in new tab")
-        && v.includes("hintEl.hidden") && vomnibarHtml.includes('id="hint"')
-        && /#hint\{[^}]*opacity:\.75[^}]*right:52px/.test(vomnibarHtml); })(),
-    "front/vomnibar.ts footHint_ right-side #hint overlay (b/B/o/O modes, empty query only)");
+      const foot = (vomnibarHtml.match(/^\.b>#foot\{[^}]*\}/m) || [""])[0];
+      const kbd = (vomnibarHtml.match(/^#foot kbd\{[^}]*\}/m) || [""])[0];
+      return !vomnibarHtml.includes('id="hint"') && !/#hint\{/.test(vomnibarHtml)
+        && !v.includes("hintEl.hidden") && !v.includes('id="hint"')
+        && v.includes(".b > #foot") && vomnibarHtml.includes('id="foot"')
+        && foot.includes("color:var(--vc-muted)") && foot.includes("font-weight:400")
+        && !foot.includes("background") && !foot.includes("border") && !foot.includes("border-radius")
+        && kbd.includes("color:var(--vc-ink)") && kbd.includes("font-weight:700")
+        && !kbd.includes("background") && !kbd.includes("border") && !kbd.includes("border-radius") && !kbd.includes("box-shadow") && !kbd.includes("padding"); })(),
+    "front/vomnibar.ts footHint_ + front/vomnibar.html .b>#foot/#foot kbd (plain text, no badges)");
 
 for (const enumName of ["kBgCmd", "kFgCmd"]) {
   const m = messagesDts.match(new RegExp("declare const enum " + enumName + " \\{([^}]+)\\}"));
@@ -234,6 +303,19 @@ const defaultVals = (name) => {
   return colorVals(line);
 };
 const lightVals = defaultVals("defaultLightVals_"), darkVals = defaultVals("defaultDarkVals_");
+check("Light Vomnibar blocks use a dark-ink selection fill (white .12 is invisible on a light panel)",
+    (() => { const blocks = [...vomnibarHtml.matchAll(/<style(?: id="([^"]+)")?>([\s\S]*?)<\/style>/g)];
+      const inkFill = "--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent)";
+      const whiteFill = "--vc-sel:rgba(255,255,255,.12)";
+      for (const [, id, body] of blocks) {
+        if (!body.includes("--vc-sel:")) { continue }
+        const light = !!id && body.includes("color-scheme:light") || !id;
+        if (light && !body.includes(inkFill)) { return false }
+        if (!light && !body.includes(whiteFill)) { return false }
+      }
+      return (vomnibarHtml.match(/--vc-sel:color-mix\(in srgb,var\(--vc-ink\) 14%,transparent\);/g) || []).length === 6
+        && (vomnibarHtml.match(/--vc-sel:rgba\(255,255,255,\.12\);/g) || []).length === 14; })(),
+    "front/vomnibar.html: base + 5 light themes derive --vc-sel from --vc-ink; 14 dark blocks keep the white veil");
 check("Default palette ships both light and dark variants (25 tokens, contrasting hudBg)",
     lightVals.length === 25 && darkVals.length === 25
     && (luminance(lightVals[19]) || 0) > .6 && (luminance(darkVals[19]) || 1) <= .6,
@@ -246,6 +328,14 @@ check("paired theme families follow the OS within the family (ui_css resolution 
     uiCss.includes("themePairs_") && uiCss.includes("pairedThemeToken_")
     && read("pages/options_wnd.ts").includes("pairedDark_"),
     "background/ui_css.ts selectedThemeToken_/setMediaState_ must resolve Gruvbox/Solarized/Latte-Mocha pairs by OS appearance; pages/options_wnd.ts sync must highlight the resolved variant");
+check("Retro 82 Light is a paired light variant (palette, Vomnibar block, Options tile, pair maps)",
+    uiCss.includes('"theme-retro-82-light":')
+    && uiCss.includes('"theme-retro-82": "theme-retro-82-light"')
+    && vomnibarHtml.includes('<style id="theme-retro-82-light">')
+    && /<style id="theme-retro-82-light">[\s\S]*?color-scheme:light;/.test(vomnibarHtml)
+    && read("pages/options.html").includes('data-theme="theme-retro-82-light"')
+    && read("pages/options_wnd.ts").includes('"theme-retro-82-light": "theme-retro-82-light"'),
+    "theme-retro-82-light must mirror the dark palette in cream/charcoal and pair with theme-retro-82 in themePairs_ + pairedDark_/pairedLight_");
 check("CSS rebuild fires when the baked palette key changes, not only on payload change (builtVarsKey_)",
     read("background/ui_css.ts").includes("builtVarsKey_"),
     "background/ui_css.ts themeVarsBlock_ must record builtVarsKey_ and setMediaState_ must rebuild when varsKeyNow !== builtVarsKey_ (first light resolution leaves the d payload at \"\")");
@@ -366,6 +456,27 @@ check("leader change auto-rewrites custom mappings below to the new leader",
       return w.includes("lastLeaderToken_") && w.includes("isValidLeaderKeyOption_")
         && b.includes("repairJunkLeaderLines_"); })(),
     "pages/options_wnd.ts leader-change rewrite of custom mappings below");
+check("Launcher layout Extended/Compact: compact flag plumbs settings -> payload -> iframe gate + GUI segmented control",
+    (() => { const s = read("background/settings.ts"), t = read("background/tools.ts")
+        , d = read("typings/surfcast.d.ts"), st = read("background/store.ts")
+        , v = read("front/vomnibar.ts"), h = read("pages/options.html"), w = read("pages/options_wnd.ts")
+      return s.includes("compact: false") && d.includes('y: ["compact", boolean]')
+        && st.includes('t: "", y: false') && t.includes("payload.y = newCompact")
+        && t.includes("y: newCompact") && t.includes("options.compact = newCompact")
+        && v.includes("compact_: false") && v.includes("delta.y != null && (Vomnibar_.compact_ = delta.y)")
+        && v.includes('const hideList = a.compact_ && !["tab", "layout", "delete"].includes(a.mode_.o)')
+        && v.includes('Layout/delete modes are exempt too')
+        && v.includes('a.mode_.o === "tab" ? "Search tab or switch to tab…" : "Search or type URL…"')
+        && v.includes('hideList ? (list.textContent = "") : a.renderItems_')
+        && h.includes('id="vgLayout"') && h.includes('data-layout="extended"') && h.includes('data-layout="compact"')
+        && w.includes('$$("#vgLayout button")') && w.includes('obj["compact"] ='); })(),
+    "background/settings.ts + tools.ts + typings + front/vomnibar.ts + pages/options.html/options_wnd.ts");
+check("Live theme switch repaints the initialized vomnibar (updateOptions_ applies styles unconditionally)",
+    (() => { const v = read("front/vomnibar.ts");
+      const fn = (v.match(/updateOptions_ \(delta[\s\S]*?\n  \},/) || [""])[0];
+      return fn.includes('styles != null && Vomnibar_.onStyleUpdate_') && !fn.includes('if (!Vomnibar_.init_)')
+        && fn.includes('delta.c != null && Vomnibar_.onCss_(delta.c)'); })(),
+    "front/vomnibar.ts updateOptions_: a !init_ gate dropped omni_updateOptions `t` after first init, so theme switches only took effect on reload");
 check("leader key is a recorder pill (formatted shortcut, Record Shortcut waiting state, clear segment)",
     (() => { const h = read("pages/options.html"), d = read("pages/options_defs.ts");
       return h.includes('id="leaderKeyRecord"') && h.includes('id="leaderKeyHint"')

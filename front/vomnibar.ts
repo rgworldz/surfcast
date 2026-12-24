@@ -999,6 +999,27 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
       a.onUpdate_ = a.onEnter_;
       return;
     }
+    // Layout rows: plain Enter replaces the window, Cmd/Ctrl+Enter adds.
+    // In delete mode the same rows delete instead.
+    if (sel >= 0 && (a.completions_[sel] as SuggestionE).e === "layout") {
+      // Empty `t` is the "Save layout first" hint row: dismiss, don't invoke.
+      if (!(a.completions_[sel] as SuggestionE).t) { a.hide_(); return }
+      VPort_.post_({ H: kFgReq.layout, a: a.mode_.o === "delete" ? "delete" : "invoke"
+          , n: (a.completions_[sel] as SuggestionE).t
+          , r: !(eventKey & KeyStat.PrimaryModifier) });
+      a.hide_();
+      return
+    }
+    // Delete mode with no selected row: Enter on a typed name deletes it.
+    if (a.mode_.o === "delete" && sel === -1) {
+      const dm = (<RegExpOne> /^delete\s+layout\s+(.+)$/i)
+          .exec(a.input_.value.trim().replace(a.spacesRe_, " "))
+      if (dm) {
+        VPort_.post_({ H: kFgReq.layout, a: "delete", n: dm[1].trim() });
+        a.hide_();
+        return
+      }
+    }
     // bookmark folder row: Enter drills into the folder ("/path" search) instead of navigating;
     // Cmd/Ctrl+Enter (PrimaryModifier) falls through: the background opens all bookmarks in the folder
     if (sel >= 0 && !(eventKey & KeyStat.PrimaryModifier)) {
@@ -1674,6 +1695,60 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     let mode: Req.fg<kFgReq.omni> = a.mode_
       , str: string, newMatchType = CompletersNS.MatchType.Default;
     a.timer_ = -1;
+    // Layout prefixes: `save layout <name>` is a bare action (Enter handles
+    // it); `delete layout` completes from saved layouts and Enter deletes;
+    // `layout <name>` switches to the layout completer. Only in the plain
+    // omni mode, never inside a filtered mode.
+    if (a.useInput_ && a.mode_.o === "omni" && !a.mode_.e) {
+      const raw = a.input_.value.trim().replace(a.spacesRe_, " ");
+      const dm = (<RegExpOne> /^delete\s+layout(?:\s+(.*))?$/i).exec(raw)
+      if (dm) {
+        // Sticky switch: mode.o persists across fetches, so the bare
+        // `delete layout` prefix keeps completing instead of falling
+        // through to the omni engines.
+        mode.o = "delete";
+        mode.q = (dm[1] || "").trim();
+        mode.t = CompletersNS.SugType.Empty;
+        mode.e = CompletersNS.SugType.layout;
+        VPort_.post_(mode);
+        return
+      }
+      const m = (<RegExpOne> /^save\s+layout(?:\s+(.*))?$/i).exec(raw)
+        || (<RegExpOne> /^layout(?:\s+(.*))?$/i).exec(raw);
+      if (m) {
+        a.lastQuery_ = raw;
+        if (m[0].toLowerCase().startsWith("layout")) {
+          mode.o = "layout";
+          mode.q = (m[1] || "").trim();
+          mode.t = CompletersNS.SugType.Empty;
+          mode.e = CompletersNS.SugType.layout;
+          VPort_.post_(mode);
+          return
+        }
+        // save action prefix: show no completions, keep the input for Enter.
+        // Flush any deferred onUpdate_ (e.g. an Enter deferred by update_):
+        // this path posts nothing, so no omni_ response would flush it.
+        if (a.completions_.length) { a.completions_ = []; a.selection_ = -1 }
+        a.postUpdate_();
+        return
+      }
+    }
+    // Layout / delete modes (opened via `<leader>sl` / `Vomnibar.activateLayouts`,
+    // or switched to from the `layout` / `delete layout` prefixes above):
+    // query the layout engine directly. Without this, mode.e stays Empty and
+    // the background gates the layout engine out, leaving an empty list and
+    // Enter dead. Delete mode keeps the `delete layout` prefix in the input.
+    if (a.useInput_ && (a.mode_.o === "layout" || a.mode_.o === "delete")) {
+      const raw = a.input_.value.trim().replace(a.spacesRe_, " ");
+      const m = (<RegExpOne> /^layout(?:\s+(.*))?$/i).exec(raw)
+        || (<RegExpOne> /^delete\s+layout(?:\s+(.*))?$/i).exec(raw);
+      a.lastQuery_ = raw;
+      mode.q = m ? (m[1] || "").trim() : raw;
+      mode.t = CompletersNS.SugType.Empty;
+      mode.e = CompletersNS.SugType.layout;
+      VPort_.post_(mode);
+      return
+    }
     if (a.useInput_) {
       a.lastQuery_ = str = a.input_.value.trim();
       if (a.isInputComposing_) {

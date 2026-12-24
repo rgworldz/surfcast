@@ -546,6 +546,8 @@ const hintLabelsPretty_: { [cmd: string]: string } = {
   "Vomnibar.activateHistory": "History",
   "Vomnibar.activateHistoryInNewTab": "History (new tab)",
   "Vomnibar.activateTabs": "All tabs",
+  "Vomnibar.activateLayouts": "Layouts",
+  "Vomnibar.activateSaveLayout": "Save layout",
   "Vomnibar.activateUrl": "Launcher (URL)",
   "Vomnibar.activateEditUrl": "Edit URL",
   "scrollPageDown": "Page down",
@@ -800,7 +802,9 @@ const defaultKeyMappings_ = (leader: string = leaderKey_()): string =>
   " p "    +AsC_("openCopiedUrlInCurrentTab")              + " yf "    + AsC_("LinkHints.activateCopyLinkUrl")        +
   " B "    +AsC_("Vomnibar.activateBookmarksInNewTab")     + " F "     + AsC_("LinkHints.activateOpenInNewTab")       +
   " O "    +AsC_("Vomnibar.activateInNewTab")              + " P "     + AsC_("openCopiedUrlInNewTab")                +
-  " T "    +AsC_("Vomnibar.activateTabs")                  + " <a-f> " + AsC_("LinkHints.activateWithQueue")          +
+  " T "    +AsC_("Vomnibar.activateTabs")          + " <a-f> " + AsC_("LinkHints.activateWithQueue")      +
+  " sl "   +AsC_("Vomnibar.activateLayouts")      + " sc "    + AsC_("Vomnibar.activateSaveLayout")       +
+  " S "    +AsC_("Vomnibar.activateSaveLayout")   +
   " yv "   +AsC_("LinkHints.activateSelect")               + " yi "    + AsC_("LinkHints.activateCopyImage")          +
   ` ${leader}vA ` + AsC_("addSiteTabShortcut")              + ` ${leader}S ` + AsC_("focusOptions")                  +
   ` ${leader}R `  + AsC_("reloadAllTabs")                     +
@@ -879,6 +883,8 @@ export const availableCommands_: { readonly [key in kCName]: CommandsNS.Descript
   "Vomnibar.activateInNewTab": [ kBgCmd.showVomnibar, kCxt.bg, 0, { newtab: 1 } ],
   "Vomnibar.activateTabs": [ kBgCmd.showVomnibar, kCxt.bg, 1, { mode: "tab", newtab: 1 } ],
   "Vomnibar.activateTabSelection": [ kBgCmd.showVomnibar, kCxt.bg, 1, { mode: "tab", newtab: 1 } ],
+  "Vomnibar.activateLayouts": [ kBgCmd.showVomnibar, kCxt.bg, 1, { mode: "layout" } ],
+  "Vomnibar.activateSaveLayout": [ kBgCmd.showVomnibar, kCxt.bg, 1, { url: "save layout " } ],
   "Vomnibar.activateUrl": [ kBgCmd.showVomnibar, kCxt.bg, 0, { url: true } ],
   "Vomnibar.activateUrlInNewTab": [ kBgCmd.showVomnibar, kCxt.bg, 0, { url: true, newtab: 1 } ],
   addBookmark: [ kBgCmd.addBookmark, kCxt.bg, /* 20 in all_commands.ts */ 0 ],

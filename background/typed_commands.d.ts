@@ -385,6 +385,8 @@ interface CmdNameIds {
   "Vomnibar.activateInNewTab": kBgCmd.showVomnibar
   "Vomnibar.activateTabs": kBgCmd.showVomnibar
   "Vomnibar.activateTabSelection": kBgCmd.showVomnibar
+  "Vomnibar.activateLayouts": kBgCmd.showVomnibar
+  "Vomnibar.activateSaveLayout": kBgCmd.showVomnibar
   "Vomnibar.activateUrl": kBgCmd.showVomnibar
   "Vomnibar.activateUrlInNewTab": kBgCmd.showVomnibar
   addBookmark: kBgCmd.addBookmark

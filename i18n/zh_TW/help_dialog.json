@@ -73,6 +73,8 @@
   "Vomnibar.activateHistoryInNewTab": "搜尋歷史記錄並在新分頁打開",
   "Vomnibar.activateInNewTab": "搜尋混合內容並在新分頁打開",
   "Vomnibar.activateTabs": "在所有分頁中搜尋",
+  "Vomnibar.activateLayouts": "顯示已儲存的分頁佈局",
+  "Vomnibar.activateSaveLayout": "將當前視窗的分頁儲存為佈局",
   "addBookmark": "將分頁添加到書籤",
   "autoCopy": "複製選中文字、網頁標題或網址",
   "autoOpen": "打開或搜尋選中文字或已複製的網址",

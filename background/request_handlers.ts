@@ -27,6 +27,7 @@ import {
 } from "./run_commands"
 import { parseEmbeddedOptions, runKeyWithCond } from "./run_keys"
 import { FindModeHistory_, Marks_ } from "./tools"
+import { saveLayout_, deleteLayout_, invokeLayout_ } from "./layouts"
 import { focusOrLaunch_, openJSUrl, openUrlReq, parseOpenPageUrlOptions } from "./open_urls"
 import {
   initHelp, openImgReq, framesGoBack, enterVisualMode, showVomnibar, parentFrame, nextFrame, performFind, focusFrame,
@@ -754,6 +755,13 @@ set_reqH_([
         clearInterval(timer)
       }
     }, 17)
+  },
+  /** kFgReq.layout: */ (req: FgReq[kFgReq.layout], port): void => {
+    const name = (req.n || "").trim()
+    if (!name) { showHUD("Layout name required"); return }
+    if (req.a === "save") { saveLayout_(name, port) }
+    else if (req.a === "delete") { deleteLayout_(name, port) }
+    else { invokeLayout_(name, !!req.r, port) }
   }
 ])
 

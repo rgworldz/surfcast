@@ -107,7 +107,8 @@ declare const enum kFgReq {
   framesGoBack, i18n, cssLearnt, visualMode, respondForRunKey,
   downloadLink, wait, optionToggled, keyFromOmni, pages,
   showUrl, omniCopy, omniCopied, didLocalMarkTask, recheckTee,
-  afterTee, _deleted1, syncStatus, focusCurTab, END,
+  afterTee, _deleted1, syncStatus, focusCurTab, layout,
+  END,
   msg = 90, teeRes = 92, inject = 99,
   command = "command", id = "id", shortcut = "shortcut", focus = "focus", tip = "tip",
 }
@@ -602,6 +603,19 @@ interface FgReqWithRes {
   [kFgReq.blank]: 0
 }
 
+/** one saved tab inside a layout */
+interface LayoutTab {
+  /** url */ u: string;
+  /** title */ t: string;
+  /** pinned */ p: boolean;
+  /** active (the tab that was focused when saved) */ a: boolean;
+}
+/** a named set of tabs, stored as `layout|<name>` in chrome.storage.local */
+interface LayoutData {
+  /** layout name */ n: string;
+  /** saved unix seconds */ s: number;
+  /** tabs in saved order */ t: LayoutTab[];
+}
 interface FgReq {
   [kFgReq.fromInjectedPages]: {
     handler: kFgReq & string | 42
@@ -796,6 +810,11 @@ interface FgReq {
     ]
   }
   [kFgReq.focusCurTab]: {}
+  [kFgReq.layout]: {
+    /** action */ a: "save" | "delete" | "invoke";
+    /** layout name */ n: string;
+    /** replace current window's tabs (invoke only) */ r?: boolean;
+  }
 }
 
 interface TeeReq {

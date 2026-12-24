@@ -66,6 +66,8 @@
   "Vomnibar.activateHistoryInNewTab": "Open a history in a new tab",
   "Vomnibar.activateInNewTab": "Open URL, history, … in a new tab",
   "Vomnibar.activateTabs": "Search through your open tabs",
+  "Vomnibar.activateLayouts": "Show saved tab layouts",
+  "Vomnibar.activateSaveLayout": "Save the current window's tabs as a layout",
   "addBookmark": "Add tabs into a bookmark folder",
   "autoCopy": "Copy selected text or current frame's title or URL",
   "autoOpen": "Open selected or copied text in a new tab",

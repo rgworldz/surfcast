@@ -13,10 +13,9 @@ import {
   ComputeWordRelevancy, get2ndArg, match2_, prepareHTML_, getWordRelevancy_, cutTitle, highlight, shortenUrl, sortBy0,
   SearchKeywords_, sync_maxScoreP_, sync_timeAgo_, maxScoreP_
 } from "./completion_utils"
-import {
-  BlockListFilter_, BookmarkManager_, UrlDecoder_, HistoryManager_, TestNotBlocked_, getRecentSessions_, BrowserUrlItem,
-  omniBlockList_
-} from "./browsing_data_manager"
+import { BlockListFilter_, BookmarkManager_, UrlDecoder_, HistoryManager_, TestNotBlocked_, getRecentSessions_, BrowserUrlItem,
+  omniBlockList_ } from "./browsing_data_manager"
+import { listLayouts_ } from "./layouts"
 
 import MatchType = CompletersNS.MatchType;
 import SugType = CompletersNS.SugType;
@@ -1089,6 +1088,20 @@ Completers = {
   },
   rSortByRelevancy_ (a: Suggestion, b: Suggestion): number { return b.r - a.r; }
 },
+layoutEngine = {
+  filter_ (_query: CompletersNS.QueryStatus, _index: number): void {
+    if (!(allExpectedTypes & SugType.layout)) {
+      Completers.next_([], SugType.layout)
+      return
+    }
+    const suggestions: Suggestion[] = []
+    for (const layout of listLayouts_()) {
+      if (queryTerms.length && !match2_(layout.n, layout.n)) { continue }
+      const sug = new Suggestion("layout", "", layout.n, layout.t.length + " tabs"
+          , get2ndArg, layout.s)
+      sug.textSplit = layout.n
+      suggestions.push(sug)
+    }
     if (!suggestions.length && !queryTerms.length) {
       // No saved layouts yet: show the hint instead of an empty list.
       const hint = new Suggestion("layout", "", "", "No available layout · Save layout first. e.g.: type save layout work"
@@ -1096,6 +1109,10 @@ Completers = {
       hint.textSplit = ""
       suggestions.push(hint)
     }
+    suggestions.sort((a, b) => b.r - a.r)
+    Completers.next_(suggestions, SugType.layout)
+  }
+},
 knownCs = {
   __proto__: null as never,
   bookm: [SugType.kBookmark as never, bookmarkEngine] as CompleterList,
@@ -1103,7 +1120,10 @@ knownCs = {
   history: [SugType.kHistory as never, historyEngine] as CompleterList,
   omni: [SugType.Full as never, searchEngine, domainEngine, historyEngine, bookmarkEngine, tabEngine] as CompleterList,
   search: [SugType.search as never, searchEngine] as CompleterList,
-  tab: [SugType.tab as never, tabEngine] as CompleterList
+  tab: [SugType.tab as never, tabEngine] as CompleterList,
+  layout: [SugType.layout as never, layoutEngine] as CompleterList,
+  // `delete layout` completion: same engine as layout, Enter deletes.
+  delete: [SugType.layout as never, layoutEngine] as CompleterList
 }
 
 Completion_.filter_ = (query: string, options: CompletersNS.FullOptions, callback: CompletersNS.Callback): void => {

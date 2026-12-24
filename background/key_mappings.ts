@@ -803,7 +803,7 @@ const defaultKeyMappings_ = (leader: string = leaderKey_()): string =>
   " B "    +AsC_("Vomnibar.activateBookmarksInNewTab")     + " F "     + AsC_("LinkHints.activateOpenInNewTab")       +
   " O "    +AsC_("Vomnibar.activateInNewTab")              + " P "     + AsC_("openCopiedUrlInNewTab")                +
   " T "    +AsC_("Vomnibar.activateTabs")          + " <a-f> " + AsC_("LinkHints.activateWithQueue")      +
-  " sl "   +AsC_("Vomnibar.activateLayouts")      + " sc "    + AsC_("Vomnibar.activateSaveLayout")       +
+  " sl "   +AsC_("Vomnibar.activateLayouts")      +
   " S "    +AsC_("Vomnibar.activateSaveLayout")   +
   " yv "   +AsC_("LinkHints.activateSelect")               + " yi "    + AsC_("LinkHints.activateCopyImage")          +
   ` ${leader}vA ` + AsC_("addSiteTabShortcut")              + ` ${leader}S ` + AsC_("focusOptions")                  +

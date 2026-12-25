@@ -2176,7 +2176,10 @@ VPort_ = {
     try {
       VPort_.connect_(PortType.omnibar | PortType.reconnect)
     } catch {
-      VPort_ = null as never;
+      // Keep the VPort_ object alive: later event handlers call
+      // VPort_.post_() unguarded, and nulling it makes those crash with
+      // "Cannot read properties of null" after a context/port failure.
+      VPort_._port = null
       this.postToOwner_ && this.postToOwner_({ N: VomnibarNS.kFReq.broken });
       return
     }

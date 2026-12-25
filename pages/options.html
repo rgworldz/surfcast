@@ -567,6 +567,21 @@ key: https://c.com/$s/space=\s\ space_end
           </div></td>
         </tr>
         <tr data-pane="search">
+          <td class="caption" data-i="vomnibarNewTab">Vomnibar on new tab</td>
+          <td>
+            <label class="booleanOption" tabindex="-1" aria-hidden="true">
+              <input id="vomnibarNewTab" type="checkbox" tabindex="-1" aria-hidden="true"
+                  data-model="Boolean" />
+              <span data-i="vomnibarNewTabDesc" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+                >Open the Vomnibar as the browser new-tab page</span>
+            </label>
+          </td>
+          <td class="help"><div class="help-inner">
+            When on, a new tab opens the Vomnibar instead of the default new-tab page.
+            Uncheck to use the browser's default new-tab page; takes effect on the next new tab.
+          </div></td>
+        </tr>
+        <tr data-pane="search">
           <td class="caption" data-i="68">Previous patterns</td>
           <td>
             <input id="previousPatterns" type="text" data-model="NonEmptyText" autocomplete="off" />

@@ -106,6 +106,14 @@ export const BookmarkManager_ = {
     } catch { // permission revoked
       BookmarkManager_._didLoad(BookmarkStatus.revoked)
     }
+    // Never leave onLoad_ pending: if the callback is lost, every empty
+    // vomnibar query would hang waiting for it.
+    BookmarkManager_._timer = setTimeout((): void => {
+      if (bookmarkCache_.status_ === BookmarkStatus.initing) {
+        BookmarkManager_._timer = 0
+        BookmarkManager_._didLoad(BookmarkStatus.revoked)
+      }
+    }, 1000)
   },
   readTree_ (tree?: BookmarkNS.BookmarkTreeNode[]): void {
     let iterPath_ = "", iterPid_ = "", iterDepth_ = 0

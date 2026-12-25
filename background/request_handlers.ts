@@ -223,6 +223,17 @@ set_reqH_([
     set_cRepeat(type || cRepeat > 0 ? 1 : -1)
     set_cKey(request.k)
     replaceCmdOptions<kBgCmd.nextFrame>(request.f || {})
+    if (request.nt) {
+      // Top-level vomnibar page (chrome_url_overrides new tab): extension
+      // pages cannot navigate to chrome://new-tab-page themselves, so the
+      // background does it. chrome://newtab is the override target, so
+      // navigating back to it would loop.
+      const tabId = port.s.tabId_
+      if (tabId >= 0) {
+        tabsUpdate(tabId, { url: OnEdge ? "edge://newtab" : "chrome://new-tab-page" }, runtimeError_)
+      }
+      return
+    }
     let ref: Frames.Frames | undefined
     if (type !== Frames.NextType.current) {
       type === Frames.NextType.parent ? parentFrame() : nextFrame()

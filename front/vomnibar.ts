@@ -65,6 +65,8 @@ if (typeof VApi == "object" && VApi && typeof VApi.d == "function") {
 // eslint-disable-next-line no-var
 var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_ || "", Vomnibar_ = {
   pageType_: VomnibarNS.PageType.Default,
+  /** top-level page (e.g. new tab via chrome_url_overrides), not an iframe */
+  topLevel_: false,
   activate_ (options: Options): void {
     VUtils_.safer_(options);
     const a = Vomnibar_;
@@ -100,6 +102,13 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     if (a.mode_.e) { a.mode_.o = "omni" }
     a.baseHttps_ = null;
     let { url, keyword, p: search } = options, start: number | undefined;
+    // Top-level new-tab page: no parent iframe to size, so cap the panel at
+    // the same geometry the iframe uses instead of spanning the window.
+    if (a.topLevel_ && document.body) {
+      document.body.classList.add("top-level")
+      document.body.style.width = Math.min(innerWidth * a.wndRatioX_, a.maxWidthInPixel_) + "px"
+      document.body.style.margin = "64px auto 0"
+    }
     let [parWidth, parHeight, parScale] = options.w
     let scale = Build.MinCVer < BrowserVer.MinEnsuredChildFrameUseTheSameDevicePixelRatioAsParent
             && (Build.BTypes === BrowserType.Chrome as number
@@ -115,7 +124,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
           && Math.abs(parScale - scale) > 1e-3) {
         const maxH = (options satisfies Pick<CmdOptions[kFgCmd.vomnibar], "s"|"t"> as Pick<CmdOptions[kFgCmd.vomnibar]
             , "s" | "t"> as CmdOptions[kFgCmd.vomnibar]).h, topVH = 50 - maxH * scale / parScale / parHeight * 60
-        VPort_.postToOwner_({ N: VomnibarNS.kFReq.scaled_old_cr
+        VPort_.postToOwner_ && VPort_.postToOwner_({ N: VomnibarNS.kFReq.scaled_old_cr
             , t: topVH > 6400 / parHeight ? topVH.toFixed(1) : "" })
       }
       a.onInnerWidth_(parScale / scale * frameElWidth)
@@ -251,12 +260,41 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
   show_ (): void {
     const a = Vomnibar_
     a.showing_ = true;
-    setTimeout(a.focus_, 0);
+    // Top-level new-tab page: verify real DOM focus, not just activeElement
+    // (the first new-tab document can keep focus in the omnibox with
+    // document.hasFocus() false; see the top-level navigation above).
+    if (a.topLevel_) { a.focusTopLevel_() } else { setTimeout(a.focus_, 0); }
     ((document.body as Element).addEventListener as typeof addEventListener)("wheel", a.onWheel_
         , { passive: false, capture: true })
   },
+  focusTopLevel_ (): void {
+    const a = Vomnibar_, input = a.input_
+    let tries = 0
+    const focused = (): boolean => !!input && document.hasFocus() && document.activeElement === input
+    const tryFocus = (): void => {
+      if (focused() || tries++ >= 60) { return }
+      window.focus()
+      input.focus()
+      if (!focused()) { setTimeout(tryFocus, 50) }
+    }
+    const onWinFocus = (): void => {
+      if (!focused()) { tries = 0; tryFocus() }
+    }
+    addEventListener("focus", onWinFocus, { once: true })
+    tryFocus()
+  },
   hide_ (fromContent?: BOOL): void {
     const a = Vomnibar_, el = a.input_;
+    // Top-level page: there is no parent to hide the iframe from, so a plain
+    // dismiss (Esc / close button, no pending Enter) reloads to the browser
+    // new-tab page. An Enter (doEnter_) keeps the normal navigation path.
+    // chrome://newtab is itself the chrome_url_overrides target, and
+    // chrome://new-tab-page cannot be navigated from an extension page, so
+    // the background does the navigation via tabs.update.
+    if (a.topLevel_ && !a.doEnter_) {
+      VPort_.post_({ H: kFgReq.nextFrame, t: Frames.NextType.current, o: true, nt: true, k: a.lastKey_ })
+      return
+    }
     a.isActive_ = a.showing_ = a.isEditing_ = a.codeFocusReceived_ = false
     a.isInputComposing_ = a._canvas = null
     a.codeFocusTime_ = a.blurWanted_ = a.inputType_ = a._listenedAltDown = 0;
@@ -289,7 +327,8 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     }
   },
   onHidden_ (): void {
-    VPort_ && VPort_.postToOwner_({ N: VomnibarNS.kFReq.hide })
+    // Top-level page has no parent owner; guard the no-op postToOwner_ too.
+    VPort_.postToOwner_ && VPort_.postToOwner_({ N: VomnibarNS.kFReq.hide })
     const a = Vomnibar_;
     a.timer_ = a.height_ = a.matchType_ = a.sugTypes_ = a.wheelStart_ = a.wheelTime_ = a.actionType_ = a.inputType_ =
     a.total_ = a.lastKey_ = a.inOldShift_ = a.wheelDelta_ = VUtils_.timeCache_ = 0
@@ -747,7 +786,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
         a.lastScrolling_ = event.timeStamp
         a.last_scrolling_key_ = -n
         window.onkeyup = Vomnibar_.HandleKeydown_;
-        VPort_.postToOwner_({ N: VomnibarNS.kFReq.scroll, k: key, b: char });
+        VPort_.postToOwner_ && VPort_.postToOwner_({ N: VomnibarNS.kFReq.scroll, k: key, b: char });
         return;
       } else if (char === kChar.delete || char === kChar.tab) {
         a.keyResult_ = SimpleKeyResult.Suppress;
@@ -1291,7 +1330,8 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
       N: VomnibarNS.kFReq.style, h: height * wdZoom
     };
     if (!a.isActive_) { return; }
-    if (height > oldH) { VPort_.postToOwner_(msg) }
+    // postToOwner_ is unbound on a top-level page (no parent iframe owner).
+    if (height > oldH && VPort_.postToOwner_) { VPort_.postToOwner_(msg) }
     a.total_ = response.t;
     a.matchType_ = response.m;
     a.sugTypes_ = response.s;
@@ -1327,7 +1367,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
       a.onUpdate_ = null
     }
     height >= oldH ? a.postUpdate_()
-        : requestAnimationFrame((): void => { VPort_.postToOwner_(msg); Vomnibar_.postUpdate_() })
+        : requestAnimationFrame((): void => { VPort_.postToOwner_ && VPort_.postToOwner_(msg); Vomnibar_.postUpdate_() })
   },
   postUpdate_ (): void {
     let func: typeof Vomnibar_.onUpdate_;
@@ -1362,6 +1402,36 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     VPort_.post_({ H: kFgReq.omniToggleMedia, t: req.t, b: req.b, v: enable })
   },
   onStyleUpdate_ (omniStyles: string): void {
+    // Top-level new-tab page: dark background by default, regardless of the
+    // OS/browser theme. The background media watcher is a stub on MV3 until
+    // the tee resolves, so omni_init often arrives light. A light member of
+    // a paired theme family is swapped for its dark mate; unpaired theme
+    // tokens carry their own palette and are left alone.
+    if (Vomnibar_.topLevel_) {
+      // A light theme token wins over the `dark` base sheet by source order,
+      // so swap it even when a stray `dark` token is present (the stored
+      // setting commonly carries both).
+      let darkMate = ""
+      for (const t of omniStyles.split(/\s+/)) {
+        darkMate = t === "theme-gruvbox-light" ? "theme-gruvbox"
+            : t === "theme-solarized-light" ? "theme-solarized"
+            : t === "theme-latte" ? "theme-mocha"
+            : t === "theme-retro-82-light" ? "theme-retro-82" : darkMate
+        if (darkMate) { break }
+      }
+      if (darkMate === "theme-gruvbox") {
+        omniStyles = omniStyles.replace("theme-gruvbox-light", "theme-gruvbox")
+      } else if (darkMate === "theme-solarized") {
+        omniStyles = omniStyles.replace("theme-solarized-light", "theme-solarized")
+      } else if (darkMate === "theme-mocha") {
+        omniStyles = omniStyles.replace("theme-latte", "theme-mocha")
+      } else if (darkMate === "theme-retro-82") {
+        omniStyles = omniStyles.replace("theme-retro-82-light", "theme-retro-82")
+      } else if (!omniStyles.split(/\s+/).some(t => t.startsWith("theme-"))
+          && !omniStyles.includes(" dark ")) {
+        omniStyles += " dark "
+      }
+    }
     Vomnibar_.styles_ = omniStyles;
     const body = document.body as HTMLBodyElement
     const dark = omniStyles.includes(" dark ")
@@ -1475,7 +1545,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
       VPort_.post_({ H: kFgReq.cmd, i: 0 })
       if (a.pageType_ !== VomnibarNS.PageType.inner && VPort_) {
         setTimeout(function (): void {
-          VPort_ && !VPort_._port && VPort_.postToOwner_({ N: VomnibarNS.kFReq.broken });
+          VPort_ && !VPort_._port && VPort_.postToOwner_ && VPort_.postToOwner_({ N: VomnibarNS.kFReq.broken });
         }, 50);
       }
     } else {
@@ -1635,7 +1705,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
       if (hasChar && !isSameChar) { stop = 3 }
       else if (Vomnibar_.last_scrolling_key_ > 0) { stop = event.type[3] < kChar.e ? 0 : 2 }
       else if (stop || (now = event.timeStamp) - Vomnibar_.lastScrolling_ > 40 || now < Vomnibar_.lastScrolling_) {
-        VPort_.postToOwner_({ N: stop ? VomnibarNS.kFReq.stopScroll : VomnibarNS.kFReq.scrollGoing })
+        VPort_.postToOwner_ && VPort_.postToOwner_({ N: stop ? VomnibarNS.kFReq.stopScroll : VomnibarNS.kFReq.scrollGoing })
         Vomnibar_.lastScrolling_ = now;
       }
       if (stop) {
@@ -1811,7 +1881,8 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
   },
   navigateToUrl_ (req: Req.fg<kFgReq.openUrl>, reuse: ReuseType): void {
     if ((<RegExpI> /^javascript:/i).test(req.u!)) {
-      VPort_.postToOwner_({ N: VomnibarNS.kFReq.evalJS, u: req.u! });
+      // Top-level page has no parent frame to eval into.
+      VPort_.postToOwner_ && VPort_.postToOwner_({ N: VomnibarNS.kFReq.evalJS, u: req.u! });
       return;
     }
     // not set .formatted, so that convertToUrl is always called with Urls.WorkType.EvenAffectStatus
@@ -1857,7 +1928,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     Vomnibar_.timer_ > 0 && clearTimeout(Vomnibar_.timer_);
     VPort_._port?.disconnect()
     VPort_._port = null
-    VPort_.postToOwner_({ N: VomnibarNS.kFReq.unload });
+    VPort_.postToOwner_ && VPort_.postToOwner_({ N: VomnibarNS.kFReq.unload });
   }
 },
 VUtils_ = {
@@ -2106,7 +2177,7 @@ VPort_ = {
       VPort_.connect_(PortType.omnibar | PortType.reconnect)
     } catch {
       VPort_ = null as never;
-      this.postToOwner_({ N: VomnibarNS.kFReq.broken });
+      this.postToOwner_ && this.postToOwner_({ N: VomnibarNS.kFReq.broken });
       return
     }
     VPort_._port!.postMessage<K>(request)
@@ -2116,7 +2187,7 @@ VPort_ = {
     name === kBgReq.omni_omni ? Vomnibar_.options_ && Vomnibar_.omni_(response) :
     name === kBgReq.omni_parsed ? Vomnibar_.parsed_(response) :
     name === kBgReq.omni_init ? Vomnibar_.secret_ && Vomnibar_.secret_(response) :
-    name === kBgReq.omni_returnFocus ? VPort_.postToOwner_({ N: VomnibarNS.kFReq.focus, l: response.l }) :
+    name === kBgReq.omni_returnFocus ? VPort_.postToOwner_ && VPort_.postToOwner_({ N: VomnibarNS.kFReq.focus, l: response.l }) :
     name === kBgReq.omni_toggleStyle ? Vomnibar_.toggleStyle_(response) :
     name === kBgReq.omni_updateOptions ? Vomnibar_.updateOptions_(response.d, response.v) :
     name === kBgReq.omni_refresh
@@ -2176,6 +2247,25 @@ if (Build.BTypes === BrowserType.Chrome as number ? false : !(Build.BTypes & Bro
     location.href = "about:blank";
     return;
   }
+  const isTop = top === window
+  if (isTop && location.protocol === "chrome-extension:") {
+    // chrome_url_overrides starts the new-tab document with focus in the
+    // omnibox, and Chrome ignores input.focus() there (activeElement changes
+    // but document.hasFocus() stays false). Navigating to this page's own URL
+    // with a marker makes Chrome hand focus to the new document; strip the
+    // marker before connecting so the background still sees vomnibarPage_f.
+    (document.documentElement as HTMLElement).classList.add("top-level")
+    if (!(<RegExpOne> /[?&]top=1(?:&|$)/).test(location.search)) {
+      // location.href (not replace): a committed navigation to a new URL is
+      // what makes Chrome hand focus to the page; replace/reload can keep it
+      // in the omnibox.
+      location.href = location.href + (location.search ? "&" : "?") + "top=1"
+      return
+    }
+    const search = location.search.replace(<RegExpG & RegExpSearchable<1>> /([?&])top=1(?:&|$)/,
+        (m: string, sep: string): string => m.endsWith("&") ? sep : "")
+    history.replaceState(null, "", location.pathname + search + location.hash)
+  }
   let curEl: HTMLScriptElement | undefined | null;
   if (location.pathname.startsWith("/front/") || !(curEl = document.currentScript as HTMLScriptElement | null)) {
     /* is inner or web */
@@ -2224,7 +2314,10 @@ if (Build.BTypes === BrowserType.Chrome as number ? false : !(Build.BTypes & Bro
       handler(data[1], event.ports[0] as VomnibarNS.IframePort, data[2])
     }
   },
-  autoUnloadTimer = !Build.NDEBUG && (Build.BTypes & BrowserType.Edge || Build.BTypes & BrowserType.Chrome
+  // Top-level page: the timer would blank the new tab at 700ms before
+  // omni_init arrives. The port path clears it in secret_() instead.
+  autoUnloadTimer = isTop ? 0
+      : !Build.NDEBUG && (Build.BTypes & BrowserType.Edge || Build.BTypes & BrowserType.Chrome
         && Build.MinCVer < BrowserVer.MinSafeGlobal$frameElement
         ? ((): Element | null | void => { try { return frameElement } catch { /* empty */ } })() : frameElement)
       ? 0 : setTimeout(function (): void {
@@ -2234,8 +2327,13 @@ if (Build.BTypes === BrowserType.Chrome as number ? false : !(Build.BTypes & Bro
     }
     location.href = "about:blank"
   }, 700)
-  Vomnibar_.secret_ = function (this: void, { l: payload, s: secret, v: confVersion }): void {
+  Vomnibar_.secret_ = function (this: void, { l: payload, s: secret, v: confVersion, topLevel, nt }: {
+      l: SettingsNS.VomnibarPayload, s: string, v: number, topLevel?: boolean, nt?: boolean }): void {
     Vomnibar_.secret_ = null;
+    clearTimeout(autoUnloadTimer);
+    if (topLevel || isTop) {
+      Vomnibar_.topLevel_ = true;
+    }
     if (!secret) { // see the original project/issues/3832
       _sec = "2"; unsafeMsg.length = 0
       removeEventListener("message", onUnknownMsg, true)
@@ -2258,8 +2356,36 @@ if (Build.BTypes === BrowserType.Chrome as number ? false : !(Build.BTypes & Bro
     if (Build.OS & (Build.OS - 1)) { Vomnibar_.os_ = payload.o }
     Vomnibar_.styles_ = ` ${payload.t} `
     Vomnibar_.customCss_ = payload.c
+    // Dark-by-default on the top-level new-tab page: force the token at the
+    // payload level so the first paint is dark even if the background
+    // media watcher never resolves. onStyleUpdate_ swaps light paired
+    // theme tokens for their dark mates.
+    if (Vomnibar_.topLevel_ && !payload.t.includes(" dark ")
+        && !( <RegExpOne> /theme-\S/ ).test(payload.t)) {
+      payload = { ...payload, t: payload.t + " dark" }
+      Vomnibar_.styles_ = ` ${payload.t} `
+    }
     Vomnibar_.updateOptions_(payload, confVersion)
     _sec = secret;
+    if (Vomnibar_.topLevel_) {
+      // chrome_url_overrides keeps the tab URL at chrome://newtab/ even when
+      // the setting is off, so the page itself must fall back to the real
+      // default new-tab page instead of auto-activating. Extension pages
+      // cannot navigate to chrome://new-tab-page themselves, so ask the
+      // background to do it via tabs.update.
+      if (nt !== true) {
+        VPort_.post_({ H: kFgReq.nextFrame, t: Frames.NextType.current, o: true, nt: true, k: kKeyCode.None });
+        return;
+      }
+      // No parent iframe owner to post the secret to: self-activate directly.
+      // The body is hidden until show_() (postUpdate_ from reset_).
+      const topOpts = { t: VomnibarNS.PageType.inner, w: [innerWidth, innerHeight, devicePixelRatio] } as Options;
+      Vomnibar_.activate_(topOpts);
+      // Focus is taken over by show_() -> focusTopLevel_() once the first
+      // omni_ response shows the body; calling focus_() here would bail
+      // on showing_ === false.
+      return;
+    }
     for (const i of unsafeMsg) {
       if (i[0] === secret) {
         unsafeMsg.length = 0;

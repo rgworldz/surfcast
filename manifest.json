@@ -12,6 +12,9 @@
     "service_worker": "background/worker.js",
     "type": "module"
   },
+  "chrome_url_overrides": {
+    "newtab": "front/vomnibar.html"
+  },
   "commands": {
     "createTab": { "description": "__MSG_createTab_s__" },
     "goBack": { "description": "__MSG_goBack_s__" },
@@ -121,8 +124,8 @@
   ],
   "short_name": "Surfcast",
   "update_url": "https://clients2.google.com/service/update2/crx",
-  "version": "0.9.0",
-  "version_name": "0.9.0",
+  "version": "0.10.0",
+  "version_name": "0.10.0",
   "web_accessible_resources": [ {
     "resources": [ "content/*", "front/vomnibar*", "lib/*" ],
     "matches": [ "<all_urls>", "chrome-extension://*/*" ],

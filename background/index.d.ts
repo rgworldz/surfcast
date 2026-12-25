@@ -321,6 +321,8 @@ declare namespace SettingsNS {
     showInIncognito: boolean;
     titleIgnoreList: string
     vomnibarPage: string;
+    /** auto-activate the vomnibar on the browser new-tab page (chrome_url_overrides) */
+    vomnibarNewTab: boolean;
     omniBlockList: string;
     keyLayout: kKeyLayout
   }

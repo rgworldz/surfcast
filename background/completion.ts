@@ -84,6 +84,15 @@ const bookmarkEngine = {
         BookmarkManager_.onLoad_ = (): void => {
           if (!query.o) { bookmarkEngine.listFolders_() }
         }
+        // getTree may never return (permission race on a fresh profile);
+        // without this the whole completion hangs and the empty-query
+        // history list never paints.
+        setTimeout((): void => {
+          if (!query.o && bookmarkCache_.status_ === BookmarkStatus.initing) {
+            BookmarkManager_.onLoad_ = null
+            bookmarkEngine.listFolders_()
+          }
+        }, 300)
       } else {
         bookmarkEngine.listFolders_()
         return

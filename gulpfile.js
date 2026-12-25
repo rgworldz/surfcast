@@ -391,6 +391,10 @@ var Tasks = {
     if (manifest.chrome_url_overrides && Object.keys(manifest.chrome_url_overrides) == 0) {
       delete manifest.chrome_url_overrides;
     }
+    // chrome_url_overrides is Chromium-only; Firefox/Safari builds must not ship it
+    if (!(browser & (BrowserType.Chrome | BrowserType.Edge))) {
+      delete manifest.chrome_url_overrides;
+    }
     if (!optional && optional.length == 0) {
       delete manifest.optional_permissions
     } else {

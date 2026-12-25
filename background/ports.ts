@@ -1,6 +1,6 @@
 import {
   needIcon_, cPort, set_cPort, reqH_, contentPayload_, omniPayload_, innerCSS_, extAllowList_, framesForTab_, findCSS_,
-  framesForOmni_, getNextFakeTabId, curTabId_, vomnibarPage_f, OnChrome, CurCVer_, OnEdge, setIcon_, lastKeptTabId_,
+  framesForOmni_, getNextFakeTabId, curTabId_, vomnibarPage_f, settingsCache_, OnChrome, CurCVer_, OnEdge, setIcon_, lastKeptTabId_,
   keyFSM_, keyHintLabels_, mappedKeyRegistry_, CONST_, mappedKeyTypes_, recencyForTab_, replaceTeeTask_, OnFirefox, UseZhLang_, blank_,
   set_lastKeptTabId_, omniConfVer_, contentConfVer_, saveRecency_, set_offscreenPort_, teeTask_
 } from "./store"
@@ -85,7 +85,11 @@ export const OnConnect = (port: Frames.Port, type: PortType): void => {
   const isInactive = OnChrome && (Build.MinCVer >= BrowserVer.MinPortSenderLifecycle || !!lifecycle)
       && lifecycle !== "active"
   const sender = /*#__NOINLINE__*/ formatPortSender(port)
+  // chrome_url_overrides keeps the tab URL at chrome://newtab/, not the
+  // extension URL, so accept the browser new-tab URLs as omni pages too.
   const url = sender.url_, isOmni = url === vomnibarPage_f
+      || url.startsWith(vomnibarPage_f + "?")
+      || url === "chrome://newtab" || url === "chrome://newtab/" || url === "edge://newtab"
   if (type > PortType.reconnect - 1 || isOmni) {
     if (type === PortType.CloseSelf) {
       sender.tabId_ >= 0 && !sender.frameId_ &&
@@ -239,7 +243,11 @@ const _onOmniConnect = (port: Frames.Port, type: PortType, isOmniUrl: boolean): 
           port.postMessage({ N: kBgReq.omni_updateOptions, d: omniPayload_, v: omniConfVer_ })
         }
       } else {
-        port.postMessage({ N: kBgReq.omni_init, l: omniPayload_, s: getOmniSecret_(false), v: omniConfVer_ })
+        // Refresh, don't reuse a possibly stale secret: the top-level
+        // new-tab page only connects once and getOmniSecret_(false) returns
+        // "" after the 8s VomnibarSecretTimeout, leaving a blank page.
+        port.postMessage({ N: kBgReq.omni_init, l: omniPayload_, s: getOmniSecret_(true), v: omniConfVer_
+            , topLevel: port.s.frameId_ === 0, nt: settingsCache_.vomnibarNewTab })
       }
       return
     }

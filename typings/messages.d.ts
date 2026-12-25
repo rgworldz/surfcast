@@ -197,6 +197,10 @@ interface BgVomnibarSpecialReq {
   [kBgReq.omni_init]: {
     /** secret */ s: string
     /** payload */ l: SettingsNS.VomnibarPayload;
+    /** top-level page (new tab), not an iframe: self-activate instead of waiting for a parent */
+    topLevel?: boolean;
+    /** vomnibarNewTab setting: whether the top-level new-tab page auto-activates */
+    nt?: boolean;
   } & ConfVersionReq
   [kBgReq.omni_parsed]: {
     /** id */ i: number;
@@ -672,6 +676,8 @@ interface FgReq {
     /** key */ k: kKeyCode;
     /** fallback options */ f?: Req.FallbackOptions;
     /** focus at once, because on-omni-exit */ o?: boolean
+    /** top-level new-tab page: navigate this tab to the default new-tab page */
+    nt?: boolean
   };
   [kFgReq.exitGrab]: {};
   [kFgReq.execInChild]: FgReqWithRes[kFgReq.execInChild]

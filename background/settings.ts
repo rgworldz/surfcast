@@ -533,6 +533,7 @@ js\\:|Js: javascript:\\ $S; JavaScript`,
     showAdvancedCommands: true,
     showInIncognito: false,
     smoothScroll: true,
+    vomnibarNewTab: true,
     titleIgnoreList: "",
     vomnibarOptions: {
       actions: "" as never,

@@ -55,6 +55,13 @@ body{
 	position:relative;
 	white-space:nowrap;
 }
+/* Top-level new-tab page only (added before the one-time navigation): dark
+   canvas behind the translucent glass panel; iframe pages keep the transparent
+   root so the panel corners/shadow do not clip. */
+html.top-level{background-color:#141416;color-scheme:dark;}
+/* Top-level new-tab page only (set from activate_): keep the panel centered
+   like the iframe; iframe pages leave width/margin unset and size to 100%. */
+body.top-level{margin:64px auto 0;width:min(80vw,832px);}
 @keyframes vc-in{from{opacity:0;transform:translateY(7px) scale(.995)}to{opacity:1;transform:none}}
 .inactive{opacity:.72;transition:opacity 167ms 33ms;}
 #bar{

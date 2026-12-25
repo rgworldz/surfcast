@@ -195,6 +195,21 @@ check("manifest declares no unused permissions (notifications, favicon, download
       return all.every(p => !["notifications", "favicon", "downloads.shelf"].includes(p));
     })(),
     "Web Store rejects unused permissions: keep notifications, favicon and downloads.shelf out of the manifests unless the code calls them");
+check("new-tab speed dial (topSites) + plain-text mode hints; Esc on the launcher clears instead of leaving",
+    (() => {
+      const m = JSON.parse(read("manifest.json")), v = read("front/vomnibar.ts"), h = read("front/vomnibar.html");
+      const modes = (h.match(/^#modes\{[^}]*\}/m) || [""])[0];
+      const hideAt = v.indexOf("if (a.topLevel_ && !a.doEnter_) {");
+      return (m.permissions || []).includes("topSites")
+        && read("gulpfile.js").includes('"favicon offscreen tabGroups topSites"')
+        && v.includes("initDial_") && v.includes("syncModeHint_")
+        && h.includes('id="dial"') && h.includes('id="modes"')
+        && h.includes('data-p="t"') && h.includes('data-p="b"') && h.includes('data-p="h"')
+        && !modes.includes("background") && !modes.includes("border") && !modes.includes("kbd")
+        && hideAt >= 0 && v.slice(hideAt, hideAt + 400).includes('el.value = ""')
+        && !v.slice(hideAt, hideAt + 260).includes("nt: true");
+    })(),
+    "manifest topSites permission + gulpfile non-Chromium strip + front/vomnibar.ts initDial_/syncModeHint_ + front/vomnibar.html #dial/#modes plain text");
 check("homepage_url present and matches the HomePage_ default; wiki/help redirects are absolute upstream (surfcast://home and surfcast://wiki/* docs links)",
     (() => {
       const hp = JSON.parse(read("manifest.json")).homepage_url || "";

@@ -312,7 +312,7 @@ var Tasks = {
     }
     const permissions = manifest.permissions
     if (!(browser & BrowserType.Chrome)) {
-      for (const i of "favicon offscreen tabGroups".split(" ")) {
+      for (const i of "favicon offscreen tabGroups topSites".split(" ")) {
         permissions.splice((permissions.indexOf(i) + 1 || permissions.length + 1) - 1, 1)
       }
       delete manifest.optional_host_permissions

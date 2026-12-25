@@ -32,6 +32,7 @@ export function set_contentCommands_ (_newCmds: typeof contentCommands_): void {
 export function set_hookOnWnd (_newHookOnWnd: typeof hookOnWnd): void { hookOnWnd = _newHookOnWnd }
 
 export const post_ = <k extends keyof FgReq>(request: FgReq[k] & Req.baseFg<k>): 1 | void => {
+  if (!port_) { safeCall(runtimeConnect) } // first key after load: connect, don't drop it
   if (port_) {
     // MV3 Port.postMessage returns a promise that rejects when this page is frozen in
     // back/forward cache; swallow it so it does not surface as an unchecked runtime.lastError.

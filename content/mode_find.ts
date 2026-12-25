@@ -8,7 +8,7 @@ import {
   whenNextIsEsc_, isRepeated_, consumeKey_mac
 } from "../lib/keyboard_utils"
 import {
-  attachShadow_, getSelectionFocusEdge_, deepActiveEl_unsafe_, setClassName_s, compareDocumentPosition, kGCh, hasTag_,
+  attachShadow_, getSelectionFocusEdge_, deepActiveEl_unsafe_, setClassName_s, toggleClass_s, compareDocumentPosition, kGCh, hasTag_,
   getEditableType_, scrollIntoView_, SafeEl_not_ff_, GetParent_unsafe_, focus_, fullscreenEl_unsafe_, docEl_unsafe_,
   getSelection_, isSelected_, docSelectable_, isHTML_, createElement_, CLK, MDW, removeEl_s, appendNode_s, isNode_,
   setDisplaying_s, findAnchor_, isSafeEl_, textContent_s, modifySel, parentNode_unsafe_s, selOffset_, blur_unsafe,
@@ -108,7 +108,6 @@ let styleInHUD: HTMLStyleElement | null = null
 let onUnexpectedBlur: ((this: unknown, event?: Event) => void) | null = null
 let doesCheckAlive: BOOL = 0
 let highlighting: (() => void) | undefined | 0
-let isSmall: boolean
 let postLock: Element | null = null
 let cachedInnerText: { /** innerText */ i: string, /** timestamp */ t: number, n: boolean } | null | undefined
 let deactivate: (i: FindAction) => void
@@ -244,11 +243,15 @@ export const activate = (options: CmdOptions[kFgCmd.findMode]): void => {
         countEl.dataset.surfcast = suppressOnInput_ ? VTr(kTip.paused)
             : !parsedQuery_ ? "" : VTr(count > 1 ? kTip.nMatches : count ? kTip.oneMatch
             : hasResults ? kTip.someMatches : kTip.noMatches, [count])
+        toggleClass_s(countEl, "NM", !!parsedQuery_ && !suppressOnInput_ && !hasResults && matchCount === 0)
     }
-    count = (dimSize_(input_, kDim.scrollW) + countEl.offsetWidth + 35) & ~31
-    if (!isSmall || count > 151) {
-      outerBox_.style.width = ((isSmall = count < 152) ? 0 as number | string as string : count + "px")
-    }
+    // Fit the measured prefix + query + counter (+ gap, padding, border)
+    // and round UP to a 32px step: rounding down cut the counter's
+    // trailing ")" off the iframe's right edge. The 360px cap lets long
+    // queries scroll inside the input instead.
+    count = min_(360, (((dimSize_(input_, kDim.scrollW) + countEl.offsetWidth
+        + (input_.previousElementSibling as SafeHTMLElement).offsetWidth + 52) + 31) & ~31))
+    outerBox_.style.width = count + "px"
   }
   const scrollTo_ = (action: 0 | 1 | 2 | 3 | 9): void => { // up, left, right, down
     const sel = getSelectionOf(OnChrome ? Build.MinCVer >= BrowserVer.MinShadowDOMV0 ? root_! : root_ || innerDoc_
@@ -329,7 +332,7 @@ export const activate = (options: CmdOptions[kFgCmd.findMode]): void => {
     lastInputTime_ = isActive = 0
     i === FindAction.ExitNoAnyFocus ? hookSel(1) : focus()
     coords && scrollToMark(coords)
-    hasResults = isSmall = notEmpty = wholeWord = false
+    hasResults = notEmpty = wholeWord = false
     wrapAround = true
     removeHandler_(kHandler.find)
     outerBox_ && removeEl_s(outerBox_)
@@ -459,7 +462,6 @@ const onLoad2 = (): void => {
     };
     addElement(0, "s")
     const el = input_ = addElement(0, "i")
-    addElement(0, "h");
     if (OnFirefox && !Build.DetectAPIOnFirefox) {
       el.contentEditable = "true";
       setupEventListener(wnd, "paste", Stop_, 1, 1);
@@ -537,6 +539,7 @@ const onLoad2 = (): void => {
     setDisplaying_s(outerBox_, 1)
     replaceOrSuppressMost_(kHandler.find, onHostKeydown)
     setFirstQuery(query0_)
+    showCount(0)
     // fix that: Ctrl+F, "a", focus content, press `/` to enter find mode, then activeElement is indeed the <span ce>
     // but it's not in "input mode" and no characters can be typed
     OnChrome && timeout_(doFocus, 100)

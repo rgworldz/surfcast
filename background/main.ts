@@ -1,6 +1,6 @@
 import {
   framesForTab_, framesForOmni_, OnChrome, CurCVer_, OnEdge, OnFirefox, os_, curTabId_, bgC_,
-  set_visualWordsRe_, bgIniting_, Completion_, CONST_, keyFSM_, reqH_, set_bgIniting_, set_hasGroupPermission_ff_,
+  set_visualWordsRe_, bgIniting_, Completion_, CONST_, reqH_, set_bgIniting_, set_hasGroupPermission_ff_,
   onInit_, set_onInit_, set_cPort, lastKeptTabId_, set_lastKeptTabId_, CurFFVer_
 } from "./store"
 import * as BgUtils_ from "./utils"
@@ -50,11 +50,12 @@ set_onInit_(((): void => {
         return
         // all code below requires all necessary have inited when calling this
       }
-      if (!keyFSM_) {
-        settings_.postUpdate_("keyMappings")
-        if (!OnEdge && Build.OS & kBOS.MAC && (Build.OS === kBOS.MAC as number || !os_)) {
-          visualKeys_["m-s-c"] = VisualAction.YankRichText
-        }
+      /* Always re-run once settings are ready: key_mappings.ts may have built a
+       * provisional default FSM at module load (before `leaderKey`/`keyMappings`
+       * resolved), so a truthy `keyFSM_` does not mean the real settings were applied. */
+      settings_.postUpdate_("keyMappings")
+      if (!OnEdge && Build.OS & kBOS.MAC && (Build.OS === kBOS.MAC as number || !os_)) {
+        visualKeys_["m-s-c"] = VisualAction.YankRichText
       }
       settings_.postUpdate_("exclusionListenHash")
       settings_.postUpdate_("vomnibarOptions")

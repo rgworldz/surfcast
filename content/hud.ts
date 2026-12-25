@@ -20,13 +20,14 @@ let timer: ValidTimeoutID = TimerID.None
 
 export { box as hud_box, text as hud_text, opacity_ as hud_opacity, timer as hud_tipTimer }
 
-/** One shared HUD tint for every non-normal mode (insert/visual/line/caret all use the
- * main theme accent via `.HUD.M` in surfcast.css — intentionally not differentiated);
- * "" is the neutral pill. */
-const hudModeClass_ = (): string =>
-  visual_mode_name || insert_global_ || raw_insert_lock ? "M" : ""
+/** Mode tint for every non-normal mode (`.HUD.M` in surfcast.css, the theme's
+ * `--sc-mode-*` accent); visual modes also get `.V`, so their status dot uses
+ * the match accent instead of the theme tint. */
 const applyHudMode_ = (): void => {
-  if (box) { toggleClass_s(box, "M", !!hudModeClass_()) }
+  if (box) {
+    toggleClass_s(box, "M", !!(visual_mode_name || insert_global_ || raw_insert_lock))
+    toggleClass_s(box, "V", !!visual_mode_name)
+  }
 }
 
 /** The mode HUD stays hidden while fullscreen (F11 / element fullscreen): hudShow is

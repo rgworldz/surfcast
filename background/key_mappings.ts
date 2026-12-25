@@ -1137,6 +1137,14 @@ if (bgIniting_ & BackendHandlersNS.kInitStat.settings) {
   if (!OnEdge && Build.OS & kBOS.MAC && (Build.OS === kBOS.MAC as number || !os_)) {
     visualKeys_["m-s-c"] = VisualAction.YankRichText
   }
+} else if (!keyFSM_) {
+  // First load: settings have not resolved yet, so the flag above is
+  // still unset and `keyFSM_`/`keyToCommandMap_` would be undefined when
+  // the first port connects — the first `/` would be dropped (second
+  // press works, once settings resolve). Build the default registry now;
+  // `updateHooks_.keyMappings` re-runs it when settings arrive.
+  parseKeyMappings_("")
+  populateKeyMap_(null)
 }
 
 /** Changing the leader key only re-prefixes the built-in leader defaults, so

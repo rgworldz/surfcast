@@ -235,6 +235,12 @@ set_requestHandlers([
     };
     if (isEnabled_) { // in case of $then / $else
       (contentCommands_ as TypeToCheck as TypeChecked)[request.c](safer(options || {}), request.n)
+    } else if (request.c === kFgCmd.findMode) {
+      // First `/` can arrive before `init` flips `isEnabled_`; retry
+      // shortly instead of dropping it (the user then has to press twice).
+      timeout_((): void => {
+        if (isEnabled_) { (contentCommands_ as TypeToCheck as TypeChecked)[request.c](safer(options || {}), request.n) }
+      }, 60)
     }
   } as (req: BaseExecute<object, keyof CmdOptions>) => void,
   /* kBgReq.showHUD: */ <VApiTy["t"]> function (req: BgReq[kBgReq.showHUD]): void {

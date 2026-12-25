@@ -422,8 +422,11 @@ export const isNotInViewport = (element: SafeElement, rect?: Rect): kInvisibilit
 
 export const isSelARange = (sel: Selection): boolean => sel.type === "Range"
 
-export const selRange_ = ((sel: Selection, ensured?: 1): Range | null =>
-  ensured || rangeCount_(sel) ? sel.getRangeAt(0) : null
+export const selRange_ = ((sel: Selection, _ensured?: 1): Range | null =>
+  // Always check rangeCount: callers pass `ensured` past a rangeCount check
+  // made on another Selection (or before focus moved), so an unguarded
+  // getRangeAt(0) throws IndexSizeError on pages that clear the selection.
+  rangeCount_(sel) ? sel.getRangeAt(0) : null
 ) as {
   (sel: Selection, ensured: 1): Range
   (sel: Selection, ensured?: BOOL | undefined): Range | null

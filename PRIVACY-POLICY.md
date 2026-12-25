@@ -25,7 +25,6 @@ Surfcast requires these permissions:
 * **`sessions`**: to allow you to restore closed tabs.
 * **`storage`**: used for local settings storage (`storage.local`) only; the `storage.sync` area is not used.
 * **`tabGroups`**: to follow and keep current tab groups during `moveTab*` commands and so on
-* **`topSites`**: to show your most visited sites as speed-dial tiles on the new-tab launcher (local only)
 * **`cookies`**: (on Firefox only) to follow tab containers during moving tabs and opening URLs
 * **`downloads`**: to let your browser directly download some links
 * **`scripting`**: to collect information about what items on webpages are clickable

@@ -100,6 +100,11 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     }
     a.mode_.e = ((engines as CompletersNS.SugType | "") || SugType2.Empty) | 0
     if (a.mode_.e) { a.mode_.o = "omni" }
+    /* Top-level launcher (chrome_url_overrides new tab): the self-activation
+       passes no engines, and an empty mode_.e gates every background engine
+       out (allowedEngines = 0), so the empty query would paint nothing.
+       Default to all engines, like a normal `:` open. */
+    if (a.topLevel_ && !a.mode_.e) { a.mode_.e = SugType2.Full }
     a.baseHttps_ = null;
     let { url, keyword, p: search } = options, start: number | undefined;
     // Top-level new-tab page: no parent iframe to size, so cap the panel at
@@ -245,7 +250,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
   mappedKeyRegistry_: null as SettingsNS.AllVomnibarItems["m"][1],
   keyLayout_: 0,
   compact_: false,
-  dialMap_: null as { [key: string]: string } | null,
   maxMatches_: 0,
   queryInterval_: 0,
   heightIfEmpty_: VomnibarNS.PixelData.OthersIfEmpty,
@@ -286,17 +290,13 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
   },
   hide_ (fromContent?: BOOL): void {
     const a = Vomnibar_, el = a.input_;
-    // Top-level new-tab launcher: Esc / close must not leave the launcher
-    // for the browser's default new-tab page. First Esc clears the query and
-    // resets the mode; an empty launcher stays put.
+    // Top-level new-tab launcher: Esc / close leaves the launcher for the
+    // browser's default new-tab page. Extension pages cannot navigate to
+    // chrome://new-tab-page themselves (and chrome://newtab is the override
+    // target, so navigating back would loop), so the background does it
+    // via tabs.update. A pending Enter keeps the normal navigation path.
     if (a.topLevel_ && !a.doEnter_) {
-      if (el && el.value) {
-        el.value = "";
-        a.mode_.o = "omni";
-        a.mode_.e = CompletersNS.SugType.Empty;
-        a.syncModeHint_();
-        a.OnInput_({ isComposing: false } as InputEvent);
-      }
+      VPort_.post_({ H: kFgReq.nextFrame, t: Frames.NextType.current, o: true, nt: true, k: a.lastKey_ });
       return
     }
     a.isActive_ = a.showing_ = a.isEditing_ = a.codeFocusReceived_ = false
@@ -384,7 +384,7 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     document.body!.dataset.mode = a.mode_.o
     a.syncModeHint_()
   },
-  /** New-tab launcher: mode placeholder + active prefix highlight in the hint row. */
+  /** New-tab launcher: mode placeholder. */
   syncModeHint_ (): void {
     const a = Vomnibar_, o = a.mode_.o;
     if (a.input_ && (a.topLevel_ || a.showing_)) {
@@ -392,61 +392,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
           : o === "tab" ? "Search tab or switch to tab…"
           : o === "history" ? "Search history…" : "Search or type URL…";
     }
-    document.body && document.body.setAttribute("data-prefix",
-        o === "bookm" ? "b" : o === "tab" ? "t" : o === "history" ? "h" : "");
-  },
-  /** New-tab launcher speed dial: top sites from chrome.topSites, one keycap letter each. */
-  initDial_ (): void {
-    const a = Vomnibar_;
-    if (!a.topLevel_) { return; }
-    const ts = typeof chrome !== "undefined" && chrome && (chrome as unknown as {
-      topSites?: { get?: (opts: { limit: number }, cb: (sites: Array<{ title?: string, url: string }>) => void) => void }
-    }).topSites;
-    if (ts && ts.get) {
-      try {
-        ts.get({ limit: 12 }, (sites): void => { a.renderDial_(sites || []); });
-      } catch { /* empty */ }
-    }
-  },
-  renderDial_ (sites: Array<{ title?: string, url: string }>): void {
-    const a = Vomnibar_, dial = document.getElementById("dial");
-    if (!dial) { return; }
-    const keys = "asdfghjk", seen = {} as { [host: string]: 1 }, map = {} as { [key: string]: string };
-    let n = 0;
-    for (const site of sites) {
-      const url = site && site.url || "";
-      let host = "";
-      try { host = new URL(url).hostname!; } catch { continue; }
-      if (host.indexOf("www.") === 0) { host = host.slice(4); }
-      if (!(<RegExpI> /^https?:/i).test(url) || !host || seen[host] || n >= keys.length) { continue; }
-      seen[host] = 1;
-      const key = keys.charAt(n++), label = host.split(".")[0] || host,
-        hue = (host.length * 47 + key.charCodeAt(0) * 31) % 360;
-      map[key] = url;
-      const tile = document.createElement("div");
-      tile.className = "tile";
-      tile.title = site.title || url;
-      const mono = document.createElement("span");
-      mono.className = "mono";
-      mono.style.setProperty("--h", "" + hue);
-      mono.textContent = (label.charAt(0) || "?").toUpperCase();
-      const name = document.createElement("span");
-      name.className = "name";
-      name.textContent = label;
-      const cap = document.createElement("span");
-      cap.className = "key";
-      cap.textContent = key;
-      tile.appendChild(mono);
-      tile.appendChild(name);
-      tile.appendChild(cap);
-      tile.onclick = (): void => { a.openDialUrl_(url); };
-      dial.appendChild(tile);
-    }
-    a.dialMap_ = map;
-    dial.hidden = !n;
-  },
-  openDialUrl_ (url: string): void {
-    VPort_.post_({ H: kFgReq.openUrl, f: false, r: ReuseType.current, u: url, o: null });
   },
   focus_ (this: void, focus?: false | TimerType.fake | "focus" | 1 | 2 | 3 | 4 | 5): void {
     const a = Vomnibar_;
@@ -759,15 +704,6 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
           e: focused ? [ a.input_.localName, a.input_.id, a.input_.className ] : ["body", "", ""] })
       a.inAlt_ && a.toggleAlt_()
       return
-    }
-    // Speed dial letter shortcut: only with an empty query and no modifier.
-    if (a.dialMap_ && !a.input_.value && key.length === 1
-        && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
-      const dialUrl = a.dialMap_[key.toLowerCase()];
-      if (dialUrl) {
-        a.openDialUrl_(dialUrl);
-        return
-      }
     }
     let action: AllowedActions = AllowedActions.nothing, ind: number;
     const char = (key.slice(key.lastIndexOf("-") + 1) || key && kChar.minus) as kChar,
@@ -1559,6 +1495,10 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     omniStyles = omniStyles.trim().replace(Vomnibar_.spacesRe_, " ");
     newClassName += " " + omniStyles
     body.classList.contains("inactive") && (newClassName += " inactive")
+    /* Preserve the top-level marker: body.top-level gates the gear button,
+       and this rebuild runs from updateOptions_ before
+       activate_() ever adds the class, then on every live style broadcast. */
+    Vomnibar_.topLevel_ && (newClassName += " top-level")
     newClassName = newClassName.trimLeft()
     body.className !== newClassName && (body.className = newClassName);
     if (!!(Vomnibar_.mode_.f & CompletersNS.QueryFlags.MonospaceURL) !== monospaceURL) {
@@ -1667,6 +1607,11 @@ var VCID_: string | undefined = VCID_ || "", VHost_: string | undefined = VHost_
     a.barCls_ = (input.parentElement as HTMLElement).classList;
     list.onmouseover = list.oncontextmenu = a.OnMenu_;
     (document.getElementById("close") as HTMLElement).onclick = function (): void { return Vomnibar_.hide_(); };
+    (document.getElementById("settings") as HTMLElement).onclick = function (): void {
+      if (typeof chrome !== "undefined" && chrome && chrome.runtime && chrome.runtime.openOptionsPage) {
+        try { chrome.runtime.openOptionsPage(); } catch { /* empty */ }
+      }
+    };
 
     listen("keydown", a.HandleKeydown_, true);
     listen("focus", a.OnWndFocus_, true);
@@ -2479,9 +2424,9 @@ if (Build.BTypes === BrowserType.Chrome as number ? false : !(Build.BTypes & Bro
       }
       // No parent iframe owner to post the secret to: self-activate directly.
       // The body is hidden until show_() (postUpdate_ from reset_).
-      const topOpts = { t: VomnibarNS.PageType.inner, w: [innerWidth, innerHeight, devicePixelRatio] } as Options;
+      const topOpts = { t: VomnibarNS.PageType.inner, w: [innerWidth, innerHeight, devicePixelRatio]
+          , engines: CompletersNS.SugType.Full } as Options;
       Vomnibar_.activate_(topOpts);
-      Vomnibar_.initDial_();
       // Focus is taken over by show_() -> focusTopLevel_() once the first
       // omni_ response shows the body; calling focus_() here would bail
       // on showing_ === false.

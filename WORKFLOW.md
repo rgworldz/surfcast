@@ -43,27 +43,19 @@ Git history is the record — no plans, handoffs, or session summaries in git.
 
 ## Develop loop
 
-1. `npm install` once (Node ≥ 18). `npm run tsc` for a fast typecheck.
-2. Edit, then `npm run debug` → `dist/`. Reload the extension card in
-   `chrome://extensions`, then hard-refresh already-open tabs (they keep
-   the old content script otherwise).
-3. Before committing, run `npm run verify` (full). Locally during work,
-   `npm run verify -- --quick` skips only the rebuild. Never pipe a build
-   through `| tail`/`| head` — it hides the exit code.
-4. `npm run rebuild` is the real production gate (gulp + custom mangler).
-   Debug `tsc` can pass code the rebuild rejects, e.g. `let`/`const`
-   inside loops captured by a closure — run the full verify once before
-   committing, not just `tsc`.
-5. `npm run snapshot` checkpoints git SHA/diff, env, and gate results to
-   gitignored `.snapshot/` before substantive edits; restore is by checking
-   out the recorded SHA, not by the snapshot itself.
+1. `npm install` once (Node ≥ 18).
+2. Edit → `npm run debug` → reload and hard-refresh (see `AGENTS.md`).
+3. Before committing run `npm run verify` (full); `-- --quick` is for local
+   work only. Never pipe a build through `| tail`/`| head` — it hides the
+   exit code. Machine-safety rule (one heavy command at a time) is in `AGENTS.md`.
+4. `npm run snapshot` checkpoints git SHA/diff, env, and gate results to
+   gitignored `.snapshot/` before substantive edits; restore means checking
+   out the recorded SHA, not using the snapshot.
 
 ## Verification
 
-- `npm run verify` gates, in order: `check-ui-contracts.js`,
-  `check-docs.js`, `tests/unit/leader-key-recorder.js`, `tsc`, then
-  `rebuild`. CI (`.github/workflows/check.yml`) runs exactly this on push
-  and PR, Node 18, `npm ci`.
+- `npm run verify` runs the gates in `scripts/verify.js` (includes `rebuild`);
+  CI (`.github/workflows/check.yml`) runs it on push and PR, Node 18, `npm ci`.
 - Edge cases the change names (inputs, orderings, error paths, limits)
   must be run as a test, script, or CLI call after the last edit —
   reasoning a case through is not verification.
@@ -73,23 +65,11 @@ Git history is the record — no plans, handoffs, or session summaries in git.
 
 ## Builds and release
 
-| Command | Output | When |
-|---|---|---|
-| `npm run debug` | `dist/` (MV3, MinCVer 89) | Day-to-day |
-| `npm run rebuild` | production `dist/` | Verify gate |
-| `npm run cws` | `surfcast-<version>.zip` | Web Store upload |
-| `scripts/make-dist-chrome.sh` | coexisting `dist-chrome/` copy | Running beside official Vimium C |
+Outputs and when to use them are in `AGENTS.md`; `scripts/` owns the release
+mechanics (clean-tree check, key stripping, empty-artifact guard).
 
-- `npm run cws` requires a clean tree (it refuses a dirty one so the
-  package embeds a real commit) and strips upstream `key`/`update_url`
-  from the manifest — CWS rejects a package carrying the upstream key.
-- `dist-chrome/` is a copy of `dist/` with the same fields stripped plus
-  `chrome://` host permissions removed; the script also fails on empty
-  build artifacts (truncated incremental builds persist).
-- Keep the shipped extension lightweight: no new runtime deps/assets
-  without need; `gulpfile.js` `_clean_build` drops intermediates from
-  `dist/`. Other browser variants live in `package.json` scripts
-  (`edge`, `mv3-firefox`, `mv2-*`) and are not the default path.
+- Other browser variants live in `package.json` scripts (`edge`,
+  `mv3-firefox`, `mv2-*`) and are not the default path.
 
 ## Docs
 

@@ -120,5 +120,25 @@ check("theme blocks load after the built-in dark block",
     darkAt >= 0 && blockThemes.every(t => vomnibar.indexOf(`<style id="${t}">`) > darkAt),
     "front/vomnibar.html style order (a theme must win over dark)");
 
+// Commands and script paths cited in tracked markdown must exist: stale prose commands
+// send agents down dead paths. Covers `npm run <script>` and scripts/, tests/, .github/ paths.
+{
+  const scripts = (JSON.parse(read("package.json") || "{}").scripts || {});
+  const badCmds = [];
+  const badPaths = [];
+  for (const f of md) {
+    const text = read(f);
+    for (const m of text.matchAll(/npm run ([A-Za-z0-9:_.-]+)/g)) {
+      if (!scripts[m[1]]) { badCmds.push(`${f} -> npm run ${m[1]}`); }
+    }
+    for (const m of text.matchAll(/(?:^|[\s`(])((?:\.github|scripts|tests)\/[A-Za-z0-9_./-]+)/g)) {
+      const p = m[1].replace(/[.,;:)]+$/, "");
+      if (!fs.existsSync(p)) { badPaths.push(`${f} -> ${p}`); }
+    }
+  }
+  check("npm run <script> commands in tracked md exist in package.json", badCmds.length === 0, badCmds.join(", "));
+  check("script/test/workflow paths in tracked md exist on disk", badPaths.length === 0, badPaths.join(", "));
+}
+
 console.log(failures ? `\n${failures} docs-policy failure(s)` : `\nall docs policies satisfied (${md.length} md files, ${totalMd} LOC)`);
 process.exit(failures ? 1 : 0);

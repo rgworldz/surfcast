@@ -17,6 +17,9 @@ Never add dated session-summary or archive files to git — git log + issues are
   closure. Never pipe a build into `| tail` — it hides the exit code.
 - After rebuilding: Reload the extension card, then hard-refresh open tabs
   (tabs keep the old content script otherwise).
+- Machine safety: run heavy commands (`verify`, `rebuild`, `debug`, `test`,
+  `prepare`) one at a time — never in parallel or in a retry loop. Prefer `tsc`.
+  Parallel builds have kernel-panicked a MacBook.
 
 ## Traps (each points at its enforcer or owner)
 

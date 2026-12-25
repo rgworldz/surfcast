@@ -65,35 +65,30 @@ body.top-level{margin:64px auto 0;width:min(80vw,832px);}
 @keyframes vc-in{from{opacity:0;transform:translateY(7px) scale(.995)}to{opacity:1;transform:none}}
 .inactive{opacity:.72;transition:opacity 167ms 33ms;}
 #bar{
+	align-items:center;
 	background:transparent;
 	border-bottom:1px solid transparent;
 	border-radius:20px 20px 0 0;
 	box-sizing:content-box;
 	contain:strict;
+	display:flex;
 	font-size:0;
 	height:40px;
 	padding:10px 12px;
-	position:relative;
 }
-#toolbar{color:var(--vc-muted);opacity:0;padding-right:2px;position:absolute;right:20px;top:20px;transition:opacity 120ms 80ms;}
+#toolbar{align-items:center;color:var(--vc-muted);display:flex;flex:0 0 auto;gap:6px;line-height:0;margin:0 0 0 6px;opacity:0;transition:opacity 120ms 80ms;}
+.btn_svg{display:block;flex:0 0 auto;height:20px;width:20px;}
+/* Toolbar glyphs share one box (viewBox 3.5 3.5 17 17, 20px). The round gear
+   fills 5.13-18.88; a diagonal X at that span reads larger, so the X is drawn
+   smaller (6.5-17.5) inside the same box to look the same size. */
 #toolbar,.label{-webkit-user-select:none;user-select:none;}#toolbar:hover,.inactive #toolbar{opacity:1;}
-.button{border-radius:7px;contain:strict;cursor:default;display:inline-block;fill:currentColor;height:20px;margin-left:8px;
-stroke:currentColor;width:20px;}.button:hover{background:var(--vc-hover);color:var(--vc-ink);}
+.button{align-items:center;background:transparent;border:0;border-radius:50%;box-sizing:border-box;color:var(--vc-muted);contain:strict;cursor:pointer;display:inline-flex;flex:0 0 auto;fill:currentColor;height:24px;justify-content:center;line-height:0;margin:0;padding:0;stroke:currentColor;width:24px;}.button:hover{background:var(--vc-hover);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);color:var(--vc-ink);}
+.button:focus-visible{outline:1px solid var(--vc-accent-border);outline-offset:1px;}
 #input{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888a96' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3 20 20'/%3E%3C/svg%3E") 12px center/18px no-repeat;border:0;border-radius:0;
-box-sizing:border-box;caret-color:var(--vc-ink);color:var(--vc-ink);contain:strict;font-size:20px;font-weight:450;height:40px;outline:none;padding:0 34px 0 38px;width:100%;}
+box-sizing:border-box;caret-color:var(--vc-ink);color:var(--vc-ink);contain:strict;flex:1 1 auto;min-width:0;font-size:20px;font-weight:450;height:40px;outline:none;padding:0 8px 0 38px;}
 #input::placeholder{color:var(--vc-muted);font-weight:400;opacity:.75;}
-#modes{color:var(--vc-muted);display:none;font-family:Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;font-size:11px;gap:14px;letter-spacing:.01em;padding:0 12px 6px;user-select:none;-webkit-user-select:none;}
-body.top-level #modes{display:flex;}
-#modes span{opacity:.65;}
-#modes b{font-weight:700;}
-body[data-prefix="t"] #modes [data-p="t"],body[data-prefix="b"] #modes [data-p="b"],body[data-prefix="h"] #modes [data-p="h"]{color:var(--vc-ink);opacity:1;}
-#dial{display:none;gap:8px;grid-template-columns:repeat(8,minmax(0,1fr));padding:2px 12px 12px;}
-body.top-level #dial:not([hidden]){display:grid;}
-.tile{align-items:center;background:var(--vc-tile);border:.5px solid var(--vc-field-border);border-radius:12px;box-sizing:border-box;color:var(--vc-ink);cursor:default;display:flex;gap:6px;height:36px;min-width:0;padding:0 8px;position:relative;text-decoration:none;}
-.tile:hover{background:var(--vc-hover);}
-.tile .mono{align-items:center;background:linear-gradient(160deg,hsl(var(--h) 62% 56%),hsl(calc(var(--h) + 34) 62% 44%));border-radius:8px;color:#fff;display:inline-flex;flex:0 0 22px;font-size:13px;font-weight:700;height:22px;justify-content:center;width:22px;}
-.tile .name{font-size:11.5px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.tile .key{background:var(--vc-bg-solid);border:.5px solid var(--vc-field-border);border-radius:5px;color:var(--vc-muted);font-family:Menlo,Monaco,monospace;font-size:9.5px;font-weight:700;line-height:12px;padding:0 4px;position:absolute;right:4px;top:-5px;}
+#settings{display:none;}
+body.top-level #settings{display:inline-flex;}
 #list{border-radius:0 0 20px 20px;contain:content;padding:2px 8px 0;scrollbar-color:rgba(120,120,130,.45) transparent;scrollbar-width:thin;}
 #list::-webkit-scrollbar{width:8px;}
 #list::-webkit-scrollbar-thumb{background:rgba(120,120,130,.38);border-radius:99px;}
@@ -130,9 +125,7 @@ a{color:var(--vc-muted);cursor:default;font-size:12.5px;text-decoration:none;}
 match{color:var(--vc-ink);font-weight:700;opacity:1;}
 .title>match{background:none;text-decoration:none;}
 .bottom match{background:none;}
-#close{border-radius:50%;box-sizing:border-box;fill:var(--vc-muted);height:26px;line-height:26px;padding:3px;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.4;width:26px;}
-#close:hover{background:color-mix(in srgb, var(--vc-ink) 12%, transparent);color:var(--vc-ink);}
-#close:focus-visible{outline:1px solid rgba(255,255,255,.14);outline-offset:1px;}
+#close{fill:currentColor;}
 .level-2{margin-left:14px}.level-3{margin-left:28px}.level-4{margin-left:42px}.level-5{margin-left:56px}
 .less-motion .inactive, .less-motion #toolbar{transition:none;}
 .less-motion{animation:none !important;}
@@ -636,11 +629,11 @@ body::after{content:"";}body{box-shadow:none;}
 	<input type="text" id="input" spellcheck="false" autocomplete="off" autocapitalize="off"
 			inputmode="search" enterkeyhint="Go" placeholder="Search or type URL…" />
 	<div id="toolbar">
-		<span role="button" class="button" id="close" title="Close"><svg class="btn_svg" viewBox="0 0 20 20">
-			<path d="M6 6l8 8zM6 14L14 6"></path></svg></span>
+		<span role="button" class="button" id="settings" title="Surfcast settings" hidden><svg class="btn_svg" viewBox="3.5 3.5 17 17" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.88"></circle><path d="M16.63 13.88a1.03 1.03 0 0 0 .21 1.14l.04.04a1.25 1.25 0 0 1 0 1.77 1.25 1.25 0 0 1-1.77 0l-.04-.04a1.03 1.03 0 0 0-1.14-.21 1.03 1.03 0 0 0-.63.94V17.63a1.25 1.25 0 0 1-1.25 1.25 1.25 1.25 0 0 1-1.25-1.25v-.06A1.03 1.03 0 0 0 10.13 16.63a1.03 1.03 0 0 0-1.14.21l-.04.04a1.25 1.25 0 0 1-1.77 0 1.25 1.25 0 0 1 0-1.77l.04-.04a1.03 1.03 0 0 0 .21-1.14 1.03 1.03 0 0 0-.94-.63H6.38a1.25 1.25 0 0 1-1.25-1.25 1.25 1.25 0 0 1 1.25-1.25h.06A1.03 1.03 0 0 0 7.38 10.13a1.03 1.03 0 0 0-.21-1.14l-.04-.04a1.25 1.25 0 0 1 0-1.77 1.25 1.25 0 0 1 1.77 0l.04.04a1.03 1.03 0 0 0 1.14.21H10.13a1.03 1.03 0 0 0 .63-.94V6.38a1.25 1.25 0 0 1 1.25-1.25 1.25 1.25 0 0 1 1.25 1.25v.06a1.03 1.03 0 0 0 .63.94 1.03 1.03 0 0 0 1.14-.21l.04-.04a1.25 1.25 0 0 1 1.77 0 1.25 1.25 0 0 1 0 1.77l-.04.04a1.03 1.03 0 0 0-.21 1.14V10.13a1.03 1.03 0 0 0 .94.63H17.63a1.25 1.25 0 0 1 1.25 1.25 1.25 1.25 0 0 1-1.25 1.25h-.06a1.03 1.03 0 0 0-.94.63z"></path></svg></span>
+		<span role="button" class="button" id="close" title="Close"><svg class="btn_svg" viewBox="3.5 3.5 17 17" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+			<path d="M6.5 6.5l11 11M6.5 17.5L17.5 6.5"></path></svg></span>
 	</div>
 </div>
-<div id="modes" aria-hidden="true"><span data-p="t"><b>t</b> tabs</span><span data-p="b"><b>b</b> bookmarks</span><span data-p="h"><b>h</b> history</span></div>
 <div id="list">
 <script type="text/x-template" id="template">
 	<div class="item" data-alt-index="{{altIndex}}">
@@ -655,6 +648,5 @@ body::after{content:"";}body{box-shadow:none;}
 		<div id="foot"></div>
 	</div></script>
 </div>
-<div id="dial" hidden></div>
 </body>
 </html>

@@ -187,29 +187,53 @@ check("store description (every _locales/*/messages.json) fits the Web Store 132
 check("manifest has no unrecognized keys (keywords is a Web Store dashboard field, not a manifest field)",
     (() => { const m = JSON.parse(read("manifest.json")); return !("keywords" in m); })(),
     "manifest.json: Chrome warns 'Unrecognized manifest key keywords'; store keywords belong in the Web Store listing, package.json keywords are the npm-side metadata");
-check("manifest declares no unused permissions (notifications, favicon, downloads.shelf)",
+check("manifest declares no unused permissions (notifications, favicon, downloads.shelf, topSites)",
     (() => {
       const m = JSON.parse(read("manifest.json")), v2 = JSON.parse(read("manifest.v2.json"));
       const all = [...(m.permissions || []), ...(m.optional_permissions || []),
         ...((v2["permissions[]"] || []).concat(v2["optional_permissions[]"] || []).filter(p => !p.startsWith("-")))];
-      return all.every(p => !["notifications", "favicon", "downloads.shelf"].includes(p));
+      return all.every(p => !["notifications", "favicon", "downloads.shelf", "topSites"].includes(p));
     })(),
-    "Web Store rejects unused permissions: keep notifications, favicon and downloads.shelf out of the manifests unless the code calls them");
-check("new-tab speed dial (topSites) + plain-text mode hints; Esc on the launcher clears instead of leaving",
+    "Web Store rejects unused permissions: keep notifications, favicon, downloads.shelf and topSites out of the manifests unless the code calls them");
+check("new-tab launcher is search-only: gear button in the toolbar, no dial, no quick launches, no topSites; Esc exits to the default new-tab page",
     (() => {
-      const m = JSON.parse(read("manifest.json")), v = read("front/vomnibar.ts"), h = read("front/vomnibar.html");
-      const modes = (h.match(/^#modes\{[^}]*\}/m) || [""])[0];
+      const m = JSON.parse(read("manifest.json")), v2 = JSON.parse(read("manifest.v2.json")),
+          v = read("front/vomnibar.ts"), h = read("front/vomnibar.html");
       const hideAt = v.indexOf("if (a.topLevel_ && !a.doEnter_) {");
-      return (m.permissions || []).includes("topSites")
-        && read("gulpfile.js").includes('"favicon offscreen tabGroups topSites"')
-        && v.includes("initDial_") && v.includes("syncModeHint_")
-        && h.includes('id="dial"') && h.includes('id="modes"')
-        && h.includes('data-p="t"') && h.includes('data-p="b"') && h.includes('data-p="h"')
-        && !modes.includes("background") && !modes.includes("border") && !modes.includes("kbd")
-        && hideAt >= 0 && v.slice(hideAt, hideAt + 400).includes('el.value = ""')
-        && !v.slice(hideAt, hideAt + 260).includes("nt: true");
+      return !(m.permissions || []).includes("topSites")
+        && !(v2["permissions[]"] || []).includes("topSites")
+        && !read("gulpfile.js").includes("topSites")
+        && !v.includes("initDial_") && !v.includes("dialMap_") && !v.includes("parseQuickLaunch_")
+        && !v.includes("topSites") && !v.includes("quickLaunch")
+        && v.includes("syncModeHint_")
+        && !h.includes('id="dial"') && !h.includes('id="modes"') && !h.includes('id="launcherFoot"')
+        && !read("background/settings.ts").includes("quickLaunch")
+        && !read("background/index.d.ts").includes("quickLaunch")
+        && !read("pages/options.html").includes("quickLaunch")
+        && !read("pages/options_wnd.ts").includes("quickLaunch")
+        && !read("pages/options.css").includes("ql-row")
+        /* Esc / close must leave the launcher (background navigates to
+           chrome://new-tab-page); staying put read as "Esc is broken". */
+        && hideAt >= 0 && v.slice(hideAt, hideAt + 260).includes("nt: true")
+        && !v.slice(hideAt, hideAt + 260).includes('el.value = ""')
+        /* onStyleUpdate_ rebuilds body.className from scratch; without the
+           top-level re-add, body.top-level-gated gear stays hidden from the
+           first omni_init onward. */
+        && v.includes('Vomnibar_.topLevel_ && (newClassName += " top-level")')
+        /* Self-activation passes no engines; empty mode_.e gates every
+           background engine out, so the empty query paints nothing. */
+        && v.includes("if (a.topLevel_ && !a.mode_.e) { a.mode_.e = SugType2.Full }")
+        && v.includes("engines: CompletersNS.SugType.Full")
+        /* Gear in the toolbar (next to close, hidden until top-level) opens
+           Surfcast settings; wired in init_() like #close. The CSS gate
+           (not just the element) is pinned: without it the gear shows on
+           every vomnibar instance. */
+        && h.includes('id="settings"') && h.includes('id="settings" title="Surfcast settings" hidden')
+        && h.includes("#settings{display:none;}") && h.includes("body.top-level #settings{display:inline-flex;}")
+        && v.includes('(document.getElementById("settings") as HTMLElement).onclick')
+        && v.includes("chrome.runtime.openOptionsPage");
     })(),
-    "manifest topSites permission + gulpfile non-Chromium strip + front/vomnibar.ts initDial_/syncModeHint_ + front/vomnibar.html #dial/#modes plain text");
+    "front/vomnibar.ts/html: no dial/quickLaunch/topSites, gear #settings wired in init_() + top-level class preserved in onStyleUpdate_ + Full engines default + Esc exits via nt");
 check("homepage_url present and matches the HomePage_ default; wiki/help redirects are absolute upstream (surfcast://home and surfcast://wiki/* docs links)",
     (() => {
       const hp = JSON.parse(read("manifest.json")).homepage_url || "";

@@ -425,7 +425,7 @@ declare namespace VomnibarNS {
   }
   const enum PixelData {
     FrameTop = 64,
-    InputBar = 60, InputBarWithLine = InputBar + 1,
+    InputBar = 64, InputBarWithLine = InputBar + 1,
     Item = 52, LastItemDelta = 26,
     MarginV1 = 9, MarginV2 = 10, ShadowOffset = 2, MarginV = MarginV1 + MarginV2 + ShadowOffset * 2,
     OthersIfEmpty = InputBar + MarginV,

@@ -12,7 +12,7 @@
  * hint strip on the last item.
  * Geometry contract with VomnibarNS.PixelData in typings/surfcast.d.ts:
  *   html padding 9px 12px 10px  -> MarginV1=9, MarginV2=10, MarginH=24 (on html, not body, so margins cannot collapse at the iframe edge)
- *   #bar 40px height + 10px vertical padding (content-box) + 1px bottom border -> InputBar=60
+ *   #bar 40px height + 12px vertical padding (content-box) + 1px bottom border -> InputBar=64
  *   .item height 52px, last item (.b) 78px -> Item=52, LastItemDelta=26
  *   (.b's extra 24px bottom strip holds the footer hints in .b::after; empty lists are unaffected)
  * Keep these numbers in sync, or the iframe computed by vomnibar.ts will clip/overflow.
@@ -23,29 +23,27 @@ body{
 	--vc-accent:#5e5ce6;
 	--vc-accent-soft:rgba(94,92,230,.14);
 	--vc-accent-border:rgba(94,92,230,.20);
-	--vc-bg-solid:rgba(250,250,252,.92);
-	--vc-blur:blur(28px) saturate(180%);
-	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 68%,transparent);
-	--vc-border:rgba(255,255,255,.75);
-	--vc-edge:rgba(255,255,255,.75);
+	--vc-bg-solid:rgba(255,255,255,.92);
+	--vc-blur:blur(20px) saturate(180%);
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 80%,transparent);
+	--vc-border:rgba(20,20,40,.08);
 	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,transparent 45%,rgba(0,0,0,.12) 100%);
 	--vc-field-border:rgba(20,20,40,.09);
 	--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent);
 	--vc-sel-border:transparent;
 	--vc-sel-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 	--vc-ink:#17171d;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(20,20,40,.08);
 	--vc-tile:rgba(20,20,40,.06);
 	--vc-hover:rgba(0,0,0,.05);
 	--vc-match:var(--vc-accent);
-	animation:vc-in 170ms cubic-bezier(.2,.9,.25,1);
+	animation:vc-in 120ms ease-out;
 	background:var(--vc-glass-sheen),var(--vc-bg);
 	backdrop-filter:var(--vc-blur);
 	-webkit-backdrop-filter:var(--vc-blur);
-	border:1px solid rgba(255,255,255,.14);
-	border-top:0;
-	border-radius:20px;
+	border:1px solid var(--vc-border);
+	border-radius:14px;
 	box-sizing:border-box;
 	color:var(--vc-ink);
 	font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Heiti SC","WenQuanYi Micro Hei",sans-serif;
@@ -62,21 +60,21 @@ html.top-level{background-color:#141416;color-scheme:dark;}
 /* Top-level new-tab page only (set from activate_): keep the panel centered
    like the iframe; iframe pages leave width/margin unset and size to 100%. */
 body.top-level{margin:64px auto 0;width:min(80vw,832px);}
-@keyframes vc-in{from{opacity:0;transform:translateY(7px) scale(.995)}to{opacity:1;transform:none}}
-.inactive{opacity:.72;transition:opacity 167ms 33ms;}
+@keyframes vc-in{from{opacity:0;transform:translateY(-4px) scale(.985)}to{opacity:1;transform:none}}
+.inactive{opacity:.85;transition:opacity 167ms 33ms;}
 #bar{
 	align-items:center;
 	background:transparent;
 	border-bottom:1px solid transparent;
-	border-radius:20px 20px 0 0;
+	border-radius:14px 14px 0 0;
 	box-sizing:content-box;
 	contain:strict;
 	display:flex;
 	font-size:0;
 	height:40px;
-	padding:10px 12px;
+	padding:12px 18px;
 }
-#toolbar{align-items:center;color:var(--vc-muted);display:flex;flex:0 0 auto;gap:6px;line-height:0;margin:0 0 0 6px;opacity:0;transition:opacity 120ms 80ms;}
+#toolbar{align-items:center;color:var(--vc-muted);display:flex;flex:0 0 auto;gap:6px;line-height:0;margin:0 0 0 12px;opacity:0;transition:opacity 120ms 80ms;}
 .btn_svg{display:block;flex:0 0 auto;height:20px;width:20px;}
 /* Toolbar glyphs share one box (viewBox 3.5 3.5 17 17, 20px). The round gear
    fills 5.13-18.88; a diagonal X at that span reads larger, so the X is drawn
@@ -84,9 +82,11 @@ body.top-level{margin:64px auto 0;width:min(80vw,832px);}
 #toolbar,.label{-webkit-user-select:none;user-select:none;}#toolbar:hover,.inactive #toolbar{opacity:1;}
 .button{align-items:center;background:transparent;border:0;border-radius:50%;box-sizing:border-box;color:var(--vc-muted);contain:strict;cursor:pointer;display:inline-flex;flex:0 0 auto;fill:currentColor;height:24px;justify-content:center;line-height:0;margin:0;padding:0;stroke:currentColor;width:24px;}.button:hover{background:var(--vc-hover);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);color:var(--vc-ink);}
 .button:focus-visible{outline:1px solid var(--vc-accent-border);outline-offset:1px;}
-#input{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888a96' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3 20 20'/%3E%3C/svg%3E") 12px center/18px no-repeat;border:0;border-radius:0;
-box-sizing:border-box;caret-color:var(--vc-ink);color:var(--vc-ink);contain:strict;flex:1 1 auto;min-width:0;font-size:20px;font-weight:450;height:40px;outline:none;padding:0 8px 0 38px;}
-#input::placeholder{color:var(--vc-muted);font-weight:400;opacity:.75;}
+#input{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3 20 20'/%3E%3C/svg%3E") 12px center/18px no-repeat;border:0;border-radius:0;
+box-sizing:border-box;caret-color:var(--vc-ink);color:var(--vc-ink);contain:strict;flex:1 1 auto;min-width:0;font-size:20px;font-weight:450;height:40px;outline:none;padding:0 8px 0 42px;}
+#input::placeholder{color:rgba(75,85,99,.72);font-weight:400;}
+body.dark #input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c3c7d1' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3 20 20'/%3E%3C/svg%3E");background-position:12px center;background-repeat:no-repeat;background-size:18px;}
+body.dark #input::placeholder{color:rgba(235,235,245,.82);}
 #settings{display:none;}
 body.top-level #settings{display:inline-flex;}
 #list{border-radius:0 0 20px 20px;contain:content;padding:2px 8px 0;scrollbar-color:rgba(120,120,130,.45) transparent;scrollbar-width:thin;}
@@ -159,7 +159,7 @@ body{
 	--vc-border:rgba(255,255,255,.14);
 	--vc-field-border:rgba(255,255,255,.10);
 	--vc-ink:#f5f5f7;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(255,255,255,.10);
 	--vc-tile:rgba(255,255,255,.11);
 	--vc-hover:rgba(255,255,255,.06);
@@ -168,7 +168,7 @@ body{
 
 .title,.bottom{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 }
-#toolbar{color:var(--vc-muted);opacity:.8;}
+#toolbar{color:var(--vc-muted);}
 .top,match{color:var(--vc-ink);}a{color:var(--vc-muted);}
 </style>
 	<style id="theme-mocha">
@@ -186,7 +186,7 @@ body{
 	--vc-border:rgba(205,214,244,.16);
 	--vc-field-border:rgba(205,214,244,.12);
 	--vc-ink:#cdd6f4;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(205,214,244,.10);
 	--vc-tile:rgba(205,214,244,.09);
 	--vc-hover:rgba(205,214,244,.07);
@@ -202,7 +202,7 @@ body{
 	--vc-accent:#8839ef;
 	--vc-accent-soft:rgba(136,57,239,.12);
 	--vc-accent-border:rgba(136,57,239,.25);
-	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 68%,transparent);
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 80%,transparent);
 	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
 	--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent);
 	--vc-sel-border:transparent;
@@ -211,7 +211,7 @@ body{
 	--vc-border:rgba(76,79,105,.14);
 	--vc-field-border:rgba(76,79,105,.12);
 	--vc-ink:#4c4f69;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(76,79,105,.10);
 	--vc-tile:rgba(76,79,105,.07);
 	--vc-hover:rgba(76,79,105,.06);
@@ -234,7 +234,7 @@ body{
 	--vc-border:rgba(171,178,191,.16);
 	--vc-field-border:rgba(171,178,191,.12);
 	--vc-ink:#d7dee9;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(171,178,191,.10);
 	--vc-tile:rgba(171,178,191,.09);
 	--vc-hover:rgba(171,178,191,.07);
@@ -259,7 +259,7 @@ body{
 	--vc-border:rgba(192,202,245,.15);
 	--vc-field-border:rgba(192,202,245,.11);
 	--vc-ink:#c0caf5;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(192,202,245,.10);
 	--vc-tile:rgba(192,202,245,.09);
 	--vc-hover:rgba(192,202,245,.07);
@@ -284,7 +284,7 @@ body{
 	--vc-border:rgba(193,196,151,.16);
 	--vc-field-border:rgba(193,196,151,.12);
 	--vc-ink:#c1c497;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(193,196,151,.10);
 	--vc-tile:rgba(193,196,151,.09);
 	--vc-hover:rgba(193,196,151,.07);
@@ -309,7 +309,7 @@ body{
 	--vc-border:rgba(216,222,233,.16);
 	--vc-field-border:rgba(216,222,233,.12);
 	--vc-ink:#d8dee9;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(216,222,233,.10);
 	--vc-tile:rgba(216,222,233,.09);
 	--vc-hover:rgba(216,222,233,.07);
@@ -334,7 +334,7 @@ body{
 	--vc-border:rgba(212,190,152,.16);
 	--vc-field-border:rgba(212,190,152,.12);
 	--vc-ink:#d4be98;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(212,190,152,.10);
 	--vc-tile:rgba(212,190,152,.09);
 	--vc-hover:rgba(212,190,152,.07);
@@ -350,7 +350,7 @@ body{
 	--vc-accent:#458588;
 	--vc-accent-soft:rgba(69,133,136,.16);
 	--vc-accent-border:rgba(69,133,136,.28);
-	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 68%,transparent);
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 80%,transparent);
 	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
 	--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent);
 	--vc-sel-border:transparent;
@@ -359,7 +359,7 @@ body{
 	--vc-border:rgba(60,56,54,.14);
 	--vc-field-border:rgba(60,56,54,.12);
 	--vc-ink:#3c3836;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(60,56,54,.10);
 	--vc-tile:rgba(60,56,54,.07);
 	--vc-hover:rgba(60,56,54,.06);
@@ -373,7 +373,7 @@ body{
 	--vc-accent:#56949f;
 	--vc-accent-soft:rgba(86,148,159,.16);
 	--vc-accent-border:rgba(86,148,159,.28);
-	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 68%,transparent);
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 80%,transparent);
 	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
 	--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent);
 	--vc-sel-border:transparent;
@@ -382,7 +382,7 @@ body{
 	--vc-border:rgba(87,82,121,.14);
 	--vc-field-border:rgba(87,82,121,.12);
 	--vc-ink:#575279;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(87,82,121,.10);
 	--vc-tile:rgba(87,82,121,.07);
 	--vc-hover:rgba(87,82,121,.06);
@@ -405,7 +405,7 @@ body{
 	--vc-border:rgba(220,215,186,.16);
 	--vc-field-border:rgba(220,215,186,.12);
 	--vc-ink:#dcd7ba;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(220,215,186,.10);
 	--vc-tile:rgba(220,215,186,.09);
 	--vc-hover:rgba(220,215,186,.07);
@@ -430,7 +430,7 @@ body{
 	--vc-border:rgba(211,198,170,.16);
 	--vc-field-border:rgba(211,198,170,.12);
 	--vc-ink:#d3c6aa;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(211,198,170,.10);
 	--vc-tile:rgba(211,198,170,.09);
 	--vc-hover:rgba(211,198,170,.07);
@@ -455,7 +455,7 @@ body{
 	--vc-border:rgba(147,161,161,.16);
 	--vc-field-border:rgba(147,161,161,.12);
 	--vc-ink:#b9cbcb;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(147,161,161,.10);
 	--vc-tile:rgba(147,161,161,.09);
 	--vc-hover:rgba(147,161,161,.07);
@@ -471,7 +471,7 @@ body{
 	--vc-accent:#b58900;
 	--vc-accent-soft:rgba(181,137,0,.16);
 	--vc-accent-border:rgba(181,137,0,.28);
-	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 68%,transparent);
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 80%,transparent);
 	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
 	--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent);
 	--vc-sel-border:transparent;
@@ -480,7 +480,7 @@ body{
 	--vc-border:rgba(88,110,117,.14);
 	--vc-field-border:rgba(88,110,117,.12);
 	--vc-ink:#586e75;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(88,110,117,.10);
 	--vc-tile:rgba(88,110,117,.07);
 	--vc-hover:rgba(88,110,117,.06);
@@ -503,7 +503,7 @@ body{
 	--vc-border:rgba(191,189,182,.16);
 	--vc-field-border:rgba(191,189,182,.12);
 	--vc-ink:#bfbdb6;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(191,189,182,.10);
 	--vc-tile:rgba(191,189,182,.09);
 	--vc-hover:rgba(191,189,182,.07);
@@ -528,7 +528,7 @@ body{
 	--vc-border:rgba(248,248,242,.16);
 	--vc-field-border:rgba(248,248,242,.12);
 	--vc-ink:#f8f8f2;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(248,248,242,.10);
 	--vc-tile:rgba(248,248,242,.09);
 	--vc-hover:rgba(248,248,242,.07);
@@ -553,7 +553,7 @@ body{
 	--vc-border:rgba(236,220,217,.16);
 	--vc-field-border:rgba(236,220,217,.12);
 	--vc-ink:#ecdcd9;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(236,220,217,.10);
 	--vc-tile:rgba(236,220,217,.09);
 	--vc-hover:rgba(236,220,217,.07);
@@ -578,7 +578,7 @@ body{
 	--vc-border:rgba(246,220,172,.16);
 	--vc-field-border:rgba(246,220,172,.12);
 	--vc-ink:#f6dcac;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(246,220,172,.10);
 	--vc-tile:rgba(246,220,172,.09);
 	--vc-hover:rgba(246,220,172,.07);
@@ -594,7 +594,7 @@ body{
 	--vc-accent:#d2691e;
 	--vc-accent-soft:rgba(210,105,30,.12);
 	--vc-accent-border:rgba(210,105,30,.25);
-	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 68%,transparent);
+	--vc-bg:color-mix(in srgb,var(--vc-bg-solid) 80%,transparent);
 	--vc-glass-sheen:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.08) 100%);
 	--vc-sel:color-mix(in srgb,var(--vc-ink) 14%,transparent);
 	--vc-sel-border:transparent;
@@ -603,7 +603,7 @@ body{
 	--vc-border:rgba(43,43,58,.14);
 	--vc-field-border:rgba(43,43,58,.12);
 	--vc-ink:#2b2b3a;
-	--vc-muted:color-mix(in srgb, var(--vc-ink) 68%, transparent);
+	--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent);
 	--vc-line:rgba(43,43,58,.10);
 	--vc-tile:rgba(43,43,58,.07);
 	--vc-hover:rgba(43,43,58,.06);
@@ -616,6 +616,8 @@ body{
    themes' 60-62% alpha ink to 82%, and drop the title/bottom text-shadow that
    fuzzes small glyphs. After all theme blocks so it wins by order. */
 body{--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent)}
+body .item .title,body .bottom{color:color-mix(in srgb,var(--vc-ink) 88%,transparent)}
+body.dark .item .title,body.dark .bottom{color:var(--vc-ink)}
 body .title,body .bottom{text-shadow:none}
 </style>
 	<style id="time">.time{border-radius:999px;}.time:hover{color:var(--vc-ink)}</style>

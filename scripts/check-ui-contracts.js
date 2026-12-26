@@ -106,13 +106,16 @@ check("Vomnibar glass base is theme-tinted (color-mix of --vc-bg-solid, no neutr
     && !/(^|[;\n])\s*filter:/m.test(vomnibarHtml) && !/(^|[;\n])\s*-webkit-filter:/m.test(vomnibarHtml)
     && !vomnibarHtml.includes("--vc-bg:rgba(16,16,20,.58)")
     && /^html\{[^}]*background-image:linear-gradient\(rgba\(0,0,0,0\),rgba\(0,0,0,0\)\);/m.test(vomnibarHtml)
-    && /--vc-blur:blur\(28px\) saturate\(180%\);/.test(vomnibarHtml)
+    && /--vc-blur:blur\(20px\) saturate\(180%\);/.test(vomnibarHtml)
     && !vomnibarHtml.includes("--vc-shadow") && !/^\tbody\{[^}]*box-shadow:/m.test(vomnibarHtml)
-    && /^body\{[\s\S]*?border-top:0;/m.test(vomnibarHtml)
+    && /^body\{[^}]*border:1px solid var\(--vc-border\);[^}]*border-radius:14px;/m.test(vomnibarHtml)
+    && !/^body\{[^}]*border-top:/m.test(vomnibarHtml)
+    && !/^body\{[^}]*box-shadow:/m.test(vomnibarHtml)
+    && (vomnibarHtml.match(/^\t--vc-border:/gm) || []).length === 20
     && !vomnibarHtml.includes("box-shadow:inset 0 1px 0 rgba(255,255,255,.10)")
-    && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) (52|68)%,transparent\);/g) || []).length === 20
-    && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) 68%,transparent\);/g) || []).length === 6
-    && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) 52%,transparent\);/g) || []).length === 14
+        && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) (52|80)%,transparent\);/g) || []).length === 20
+        && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) 80%,transparent\);/g) || []).length === 6
+        && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) 52%,transparent\);/g) || []).length === 14
     && /^\.Omnibar\{[^}]*background:transparent;border:none;border-radius:18px;[^}]*overflow:hidden;/m.test(ui)
     && !/^\.Omnibar\{[^}]*box-shadow/m.test(ui)
     && !/^\.Omnibar\{[^}]*clip-path/m.test(ui),
@@ -120,15 +123,15 @@ check("Vomnibar glass base is theme-tinted (color-mix of --vc-bg-solid, no neutr
 check("PixelData.MaxWidthInPixel mirrors .Omnibar width",
     pixel("MaxWidthInPixel") !== null && cssNum(/\.Omnibar\{[^}]*width:min\(80vw \+ 24px,(\d+)px/) === pixel("MaxWidthInPixel"),
     "front/surfcast.css vs typings/surfcast.d.ts");
-check("PixelData.InputBar mirrors #bar height+padding (40+10+10)",
-    pixel("InputBar") === 60 && /#bar\{[^}]*height:40px/.test(vomnibarHtml), "front/vomnibar.html");
+check("PixelData.InputBar mirrors #bar height+padding (40+12+12)",
+    pixel("InputBar") === 64 && /#bar\{[^}]*height:40px/.test(vomnibarHtml) && /#bar\{[^}]*padding:12px 18px/.test(vomnibarHtml), "front/vomnibar.html");
 check("#input has no bottom divider line and carries the pre-type placeholder hint",
     (() => { const inputRule = (vomnibarHtml.match(/^#input\{[^}]*\}/m) || [""])[0]
         , focusRule = (vomnibarHtml.match(/^#input:focus\{[^}]*\}/m) || [""])[0]
         , phRule = (vomnibarHtml.match(/^#input::placeholder\{[^}]*\}/m) || [""])[0];
       return inputRule.includes("border:0") && !inputRule.includes("border-bottom")
         && !focusRule.includes("border-bottom-color") && !focusRule.includes("0 1px 0 0")
-        && phRule.includes("color:var(--vc-muted)") && phRule.includes("opacity:.75")
+        && phRule.includes("color:rgba(75,85,99,.72)") && !phRule.includes("opacity")
         && /<input[^>]*id="input"[^>]*placeholder="Search or type URL…"/.test(vomnibarHtml)
         && (read("front/vomnibar.ts").match(/a\.input_ && \(a\.input_\.placeholder = a\.mode_\.o === "bookm"/g) || []).length === 2
         && read("front/vomnibar.ts").includes('a.mode_.o === "tab" ? "Search tab or switch to tab…" : "Search or type URL…"')

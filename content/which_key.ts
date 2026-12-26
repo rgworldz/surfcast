@@ -4,7 +4,7 @@ import { addUIElement } from "./dom_ui"
 
 /**
  * Which-key style hint popup: when a multi-key sequence is pending (e.g. the
- * `<space>` leader), show the next available keys and their actions in a
+ * `s` leader), show the next available keys and their actions in a
  * glass panel at the bottom-right, like Neovim's which-key plugin.
  * Labels are computed by the background from the effective key mappings
  * (custom mappings + built-in defaults) and sent with the key FSM.
@@ -23,7 +23,7 @@ export function updateKeyHintLabels (_newLabels: SafeDict<string> | null): void 
 }
 
 const groupLabels_ = (): { [key: string]: string } => {
-  const leader = fgCache.L || "<space>"
+  const leader = fgCache.L || "s"
   return {
     [`${leader}g`]: "Go to tab",
     [`${leader}v`]: "Go to tab",

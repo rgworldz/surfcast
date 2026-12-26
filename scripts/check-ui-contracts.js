@@ -441,7 +441,7 @@ check("key-mappings render Leader/Other sections (global Add lands in Other; Lea
       return w.includes("leaderIdx_") && w.includes("otherIdx_")
         && w.includes('renderSection_("Leader mappings", leaderIdx_, [["+ Add leader mapping", "add-leader"]])')
         && w.includes('renderSection_("Other mappings", otherIdx_, [["+ Add mapping", "add-other"], ["+ Unmap a key", "add-unmap"]], true)')
-        && w.includes('"add-leader"') && w.includes('lastLeaderToken_ || "<space>"')
+        && w.includes('"add-leader"') && w.includes('lastLeaderToken_ || "s"')
         && w.includes("card.appendChild(addBtn_)") && !h.includes('id="kmAdd"')
         && w.includes("r.keys.startsWith(leaderToken_)")
         && w.includes('sec.className = "km-section"') && w.includes('card.className = "km-rows"')

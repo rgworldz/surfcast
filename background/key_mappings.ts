@@ -59,10 +59,10 @@ export const isValidLeaderKey_ = (value: string): boolean => {
   return !!arr && arr.length === 1 && arr[0] === v
 }
 
-/** The effective leader key from settings, falling back to `<space>` when unset/invalid. */
+/** The effective leader key from settings, falling back to `s` when unset/invalid. */
 export const leaderKey_ = (): string => {
   const v = (settingsCache_.leaderKey || "").trim()
-  return isValidLeaderKey_(v) ? v : "<space>"
+  return isValidLeaderKey_(v) ? v : "s"
 }
 
 const getOptions_ = (line: string, start: number): CommandsNS.RawOptions | "__not_parsed__" | null => {
@@ -774,7 +774,7 @@ const logError_ = function (): void {
 
 const AsC_ = (i: kCName): kCName => i
 /** Built-in defaults; the leader-prefixed ones use the configured `leaderKey`
- * (default `<space>`). Explicit user `map <space>…` lines are unaffected. */
+ * (default `s`). Explicit user `map <space>…` lines are unaffected. */
 const defaultKeyMappings_ = (leader: string = leaderKey_()): string =>
    "? "    +AsC_("showHelp")            +" <a-c> "  +AsC_("previousTab")     +" <a-s-c> "+AsC_("nextTab")             +
   " d "    +AsC_("scrollPageDown")      +" <c-e> "  +AsC_("scrollDown")      +" f "      +AsC_("LinkHints.activate")  +

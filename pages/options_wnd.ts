@@ -1034,7 +1034,7 @@ nextTick_((): void => {
        renders in a separate "Other mappings" card, never inside the leader
        group. The partition is display-only — model order (and thus the saved
        textarea) is unchanged. */
-    const leaderToken_ = lastLeaderToken_ || "<space>"
+    const leaderToken_ = lastLeaderToken_ || "s"
     const leaderIdx_: number[] = [], otherIdx_: number[] = []
     model.forEach((r, idx): void => {
       if ((r.kind === "map" || r.kind === "unmap") && r.keys.startsWith(leaderToken_)) { leaderIdx_.push(idx) } else { otherIdx_.push(idx) }
@@ -1154,7 +1154,7 @@ nextTick_((): void => {
     if (action === "add-leader" || action === "add-other" || action === "add-unmap") {
       guiEdited = true
       model.push(action === "add-leader"
-        ? { kind: "map", keys: lastLeaderToken_ || "<space>", cmd: "", args: "" }
+        ? { kind: "map", keys: lastLeaderToken_ || "s", cmd: "", args: "" }
         : action === "add-unmap" ? { kind: "unmap", keys: "" } : { kind: "map", keys: "", cmd: "", args: "" })
       writeBack(); render(); focusRow(model.length - 1)
       return

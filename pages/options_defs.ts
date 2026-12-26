@@ -754,9 +754,9 @@ leaderKeyOption_.normalize_ = function (value: string): string {
 }
 leaderKeyOption_.onSave_ = function (): void {
   const previous = (this.previous_ as string).trim()
-  /* Empty is the deliberate cleared state (pill placeholder + <space> fallback), not an error. */
+  /* Empty is the deliberate cleared state (pill placeholder + `s` fallback), not an error. */
   this.showError_(!previous || isValidLeaderKeyOption_(previous)
-    ? "" : "Invalid leader key: enter one key, e.g. <space>, , or <c-/> (falling back to <space>)")
+    ? "" : "Invalid leader key: enter one key, e.g. s, <space>, or <c-/> (falling back to s)")
 }
 
 /** Map a keydown to the surfcast token for that stroke (`<c-space>` for Ctrl+Space),
@@ -782,10 +782,10 @@ export const leaderKeyFromEvent_ = (event: { key?: string, code?: string, altKey
 }
 
 /** Human label for a leader token for the pill field: `<c-space>` -> "Ctrl+Space"
- * (or "⌃ Space" when `useSymbols`). Empty/invalid falls back to the raw token / "Space". */
+ * (or "⌃ Space" when `useSymbols`). Empty falls back to the default leader `s`. */
 export const formatLeaderKey_ = (token: string, useSymbols: boolean): string => {
   const value = token.trim()
-  if (!value) { return "Space" }
+  if (!value) { return "s" }
   if (value.length === 1) { return value === " " ? "Space" : value }
   const inner = value.startsWith("<") && value.endsWith(">") ? value.slice(1, -1) : value
   const modLabels: string[] = []
@@ -812,7 +812,7 @@ export const formatLeaderKey_ = (token: string, useSymbols: boolean): string => 
 /* Leader pill field (macOS-style shortcut recorder over the hidden #leaderKey input,
  * which stays the source of truth): the pill shows the formatted current leader,
  * clicking it enters a waiting/recording state and the next keydown's token is written
- * into the input and auto-saved; the × segment clears it (falling back to <space>). */
+ * into the input and auto-saved; the × segment clears it (falling back to `s`). */
 {
   const recordBtn_ = $("#leaderKeyRecord") as HTMLButtonElement | null
   const clearBtn_ = $("#leaderKeyClear") as HTMLButtonElement | null
@@ -822,13 +822,13 @@ export const formatLeaderKey_ = (token: string, useSymbols: boolean): string => 
     const useSymbols_ = (<RegExpOne> /Mac|iPhone|iPad/).test(navigator.platform || "")
     const idleLeaderHint_ = (token: string): string => token
         ? `Leader key: ${formatLeaderKey_(token, useSymbols_)} — built-in leader shortcuts start with it.`
-        : "No leader key yet — pick one; built-in leader shortcuts use Space until then."
+        : "No leader key yet — pick one; built-in leader shortcuts use s until then."
     let recording_ = false
     let lastLeaderToken_: string | null = null
     const syncLeaderPill_ = (): void => {
       if (recording_) { return }
       const token = leaderInput_.value.trim()
-      /* Unset is the default state: prompt for a choice instead of showing a key. */
+      /* Unset is the cleared state: prompt for a choice instead of showing a key. */
       recordBtn_.textContent = token ? formatLeaderKey_(token, useSymbols_) : "Set shortcut"
       recordBtn_.classList.toggle("is-placeholder", !token)
       recordBtn_.title = token
@@ -846,7 +846,7 @@ export const formatLeaderKey_ = (token: string, useSymbols: boolean): string => 
       if (clearBtn_) {
         clearBtn_.hidden = !token
         clearBtn_.textContent = "×"
-        clearBtn_.title = "Clear leader (falls back to Space)"
+        clearBtn_.title = "Clear leader (falls back to s)"
         clearBtn_.setAttribute("aria-label", "Clear leader key")
       }
     }

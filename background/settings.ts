@@ -404,9 +404,9 @@ saladict@crimx.com`
     keyboard: [560, 33],
     keyupTime: 120,
     keyMappings: "",
-    /* Empty by default: the user picks one in Options → Key mappings (the pill
-     * prompts for it). Until then `leaderKey_()` falls back to `<space>`. */
-    leaderKey: "",
+    /* Default leader is `s` (built-in leader shortcuts start with it); clearing
+     * it in Options falls back to `s` via `leaderKey_()`. */
+    leaderKey: "s",
     linkHintCharacters: "sadjklewcmpgh",
     linkHintNumbers: "0123456789",
     localeEncoding: "gbk",

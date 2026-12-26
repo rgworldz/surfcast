@@ -56,7 +56,7 @@ const formatLeaderKey_ = eval(src.slice(fmtStart, fmtEnd + 3)
   .replace("const modLabels: string[] = []", "const modLabels = []")
   .replace("const keyLabels: Dict<string> = {", "const keyLabels = {") + "\nformatLeaderKey_;");
 const fmtCases = [
-  ["<space>", false, "Space"], ["<space>", true, "Space"], ["", false, "Space"],
+  ["<space>", false, "Space"], ["<space>", true, "Space"], ["", false, "s"], ["s", false, "s"],
   ["<c-space>", false, "Ctrl+Space"], ["<c-space>", true, "⌃ Space"],
   ["<m-space>", true, "⌘ Space"], ["<m-space>", false, "Meta+Space"],
   ["<c-/>", false, "Ctrl+/"], ["<a-x>", true, "⌥ X"], [",", false, ","],

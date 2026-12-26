@@ -131,7 +131,9 @@ check("#input has no bottom divider line and carries the pre-type placeholder hi
         , phRule = (vomnibarHtml.match(/^#input::placeholder\{[^}]*\}/m) || [""])[0];
       return inputRule.includes("border:0") && !inputRule.includes("border-bottom")
         && !focusRule.includes("border-bottom-color") && !focusRule.includes("0 1px 0 0")
-        && phRule.includes("color:rgba(75,85,99,.72)") && !phRule.includes("opacity")
+        && phRule.includes("color:var(--vc-muted)") && phRule.includes("opacity:1")
+        && !vomnibarHtml.includes("body.dark #input::placeholder")
+        && /^body\.dark #input\{[^}]*stroke='%23a6a8b3'/m.test(vomnibarHtml)
         && /<input[^>]*id="input"[^>]*placeholder="Search or type URL…"/.test(vomnibarHtml)
         && (read("front/vomnibar.ts").match(/a\.input_ && \(a\.input_\.placeholder = a\.mode_\.o === "bookm"/g) || []).length === 2
         && read("front/vomnibar.ts").includes('a.mode_.o === "tab" ? "Search tab or switch to tab…" : "Search or type URL…"')

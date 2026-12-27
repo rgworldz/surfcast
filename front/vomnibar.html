@@ -82,10 +82,21 @@ body.top-level{margin:64px auto 0;width:min(80vw,832px);}
 #toolbar,.label{-webkit-user-select:none;user-select:none;}#toolbar:hover,.inactive #toolbar{opacity:1;}
 .button{align-items:center;background:transparent;border:0;border-radius:50%;box-sizing:border-box;color:var(--vc-muted);contain:strict;cursor:pointer;display:inline-flex;flex:0 0 auto;fill:currentColor;height:24px;justify-content:center;line-height:0;margin:0;padding:0;stroke:currentColor;width:24px;}.button:hover{background:var(--vc-hover);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);color:var(--vc-ink);}
 .button:focus-visible{outline:1px solid var(--vc-accent-border);outline-offset:1px;}
-#input{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3 20 20'/%3E%3C/svg%3E") 12px center/18px no-repeat;border:0;border-radius:0;
+/* Leading magnifier: inline SVG, not a background data-URI — a data-URI stroke
+   cannot follow --vc-muted, so fixed strokes stayed dark on dark frosted
+   panels. The old body.dark override never fired either: onStyleUpdate_
+   adds has-dark, never a literal dark class. Keep the icon element
+   preceding #input (JS reads the input by id, position is cosmetic).
+   The .btn_svg base rule is display:block with no align — as a flex item
+   it sits at the top of the 40px box; align-items:center puts the glyph
+   on the same axis as the input text. 20px matches the toolbar glyph
+   size and the 20px input font, so the ring reads the same height as
+   the cap height of "Search or type URL…". */
+#leadIcon{align-items:center;color:var(--vc-muted);display:flex;flex:0 0 30px;height:40px;justify-content:center;line-height:0;margin:0 -30px 0 0;pointer-events:none;position:relative;z-index:1;}
+#leadIcon .btn_svg{display:block;height:20px;width:20px;}
+#input{background:transparent;border:0;border-radius:0;
 box-sizing:border-box;caret-color:var(--vc-ink);color:var(--vc-ink);contain:strict;flex:1 1 auto;min-width:0;font-size:20px;font-weight:450;height:40px;outline:none;padding:0 8px 0 42px;}
 #input::placeholder{color:var(--vc-muted);opacity:1;font-weight:400;}
-body.dark #input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a8b3' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.3 15.3 20 20'/%3E%3C/svg%3E");background-position:12px center;background-repeat:no-repeat;background-size:18px;}
 #settings{display:none;}
 body.top-level #settings{display:inline-flex;}
 #list{border-radius:0 0 20px 20px;contain:content;padding:2px 8px 0;scrollbar-color:rgba(120,120,130,.45) transparent;scrollbar-width:thin;}
@@ -616,7 +627,6 @@ body{
    fuzzes small glyphs. After all theme blocks so it wins by order. */
 body{--vc-muted:color-mix(in srgb, var(--vc-ink) 82%, transparent)}
 body .item .title,body .bottom{color:color-mix(in srgb,var(--vc-ink) 88%,transparent)}
-body.dark .item .title,body.dark .bottom{color:var(--vc-ink)}
 body .title,body .bottom{text-shadow:none}
 </style>
 	<style id="time">.time{border-radius:999px;}.time:hover{color:var(--vc-ink)}</style>
@@ -627,6 +637,7 @@ body::after{content:"";}body{box-shadow:none;}
 </head>
 <body style="display: none;">
 <div id="bar">
+	<span id="leadIcon" aria-hidden="true"><svg class="btn_svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.3 15.3 20 20"></path></svg></span>
 	<input type="text" id="input" spellcheck="false" autocomplete="off" autocapitalize="off"
 			inputmode="search" enterkeyhint="Go" placeholder="Search or type URL…" />
 	<div id="toolbar">

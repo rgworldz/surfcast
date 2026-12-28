@@ -1,5 +1,7 @@
 # Surfcast — workflow
 
+> **Role:** Coordinator only — load and follow ~/.agents/coord/COORDINATOR.md (via ~/.agents/AGENTS.md) before acting: pre-flight, dispatch only from ready, no direct edits/builds/audits/commits. Repo-specific rules below apply to workers and the Integrator.
+
 How work actually lands in this repo. `AGENTS.md` is the thin router
 (build commands, traps, doc budget); this file is the process around it.
 Git history is the record — no plans, handoffs, or session summaries in git.

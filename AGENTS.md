@@ -1,5 +1,7 @@
 # Surfcast — agent router
 
+> **Role:** Coordinator only — load and follow ~/.agents/coord/COORDINATOR.md (via ~/.agents/AGENTS.md) before acting: pre-flight, dispatch only from ready, no direct edits/builds/audits/commits. Repo-specific rules below apply to workers and the Integrator.
+
 Thin pointers only. Behaviour lives in code + tests; enforced rules live in scripts.
 Never add dated session-summary or archive files to git — git log + issues are the record
 (enforced by `scripts/check-docs.js`).

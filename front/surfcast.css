@@ -49,7 +49,7 @@ padding:4px 10px 1px;right:18px;text-overflow:ellipsis;white-space:nowrap}
 .WK::-webkit-scrollbar-track{background:transparent}
 .WKT{color:var(--sc-wk-title);font-size:12px;font-weight:700;letter-spacing:.08em;margin:0 2px 10px;text-transform:uppercase}
 .WKR{align-items:center;display:flex;gap:10px;line-height:21px;padding:2px 0}
-.WKK{background:rgba(255,255,255,.08);background:color-mix(in srgb,var(--sc-panel-ink) 8%,transparent);border:1px solid rgba(255,255,255,.14);border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);color:var(--sc-wk-key);flex:0 0 auto;font-family:Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;font-size:12px;font-weight:700;line-height:16px;min-width:30px;padding:3px 8px;text-align:center}
+.WKK{background:rgba(255,255,255,.08);background:color-mix(in srgb,var(--sc-panel-ink) 8%,transparent);border:1px solid rgba(255,255,255,.14);border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);color:var(--sc-wk-key);flex:0 0 auto;font-family:"JetBrainsMono Nerd Font","Symbols Nerd Font",Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;font-size:12px;font-weight:700;line-height:16px;min-width:30px;padding:3px 8px;text-align:center}
 .WKL{color:var(--sc-wk-label);font-size:13px;font-weight:550;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .WKF{color:var(--sc-wk-foot);font-size:12px;margin-top:8px}
 @media(prefers-reduced-transparency:reduce){.LH,.WK,.HUD:after,.HUD.D:after,.HUD.M:after,.DLG::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}

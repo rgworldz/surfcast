@@ -162,6 +162,22 @@ for (const enumName of ["kBgCmd", "kFgCmd"]) {
   check(enumName + " END is last (append-only enums)", names[names.length - 1] === "END",
       "last members: " + names.slice(-3).join(","));
 }
+check("mono stacks lead with JetBrainsMono Nerd Font + Symbols Nerd Font fallback",
+    (() => {
+        const nerdLead = /font-family:\s*"JetBrainsMono Nerd Font"\s*,\s*"Symbols Nerd Font"/g
+        const count = (p) => (read(p).match(nerdLead) || []).length
+        // Negative scan over every .css/.html under front/, pages/, content/ — not just
+        // the five known files — so a 6th file with a leading-Menlo stack fails too.
+        const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+            e.isDirectory() ? walk(dir + "/" + e.name)
+            : /\.(css|html)$/.test(e.name) ? [dir + "/" + e.name] : [])
+        const anyLeadingSystemMono = walk("front").concat(walk("pages"), walk("content"))
+            .some((p) => /font-family:\s*(Menlo|ui-monospace)/.test(read(p)))
+        return count("front/surfcast.css") === 1 && count("front/vomnibar.html") === 1
+            && count("front/help_dialog.html") === 1 && count("pages/options.css") === 7
+            && count("pages/action.html") === 1 && !anyLeadingSystemMono;
+    })(),
+    "front/surfcast.css (.WKK) + front/vomnibar.html (.mono-url) + front/help_dialog.html (.HelpKeys) + pages/options.css (7 stacks) + pages/action.html (#helpText kbd): Nerd Font first, system mono fallback after");
 check("StyleCacheId_ carries a ;cN epoch", /";c\d+"/.test(uiCss) || /;c\d+"/.test(uiCss),
     "bump cN when surfcast.css changes or storage-cached innerCSS goes stale");
 const epoch = (uiCss.match(/";c(\d+)"/) || [])[1];

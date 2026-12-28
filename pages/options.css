@@ -276,7 +276,7 @@ select.font-fix {
 }
 
 pre, kbd, .code {
-  font-family: Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", "PingFang SC", "Hiragino Sans GB",
+  font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", "PingFang SC", "Hiragino Sans GB",
     "Heiti SC", "WenQuanYi Micro Hei", monospace;
 }
 td {
@@ -1338,7 +1338,7 @@ body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-
 }
 .about-version-line {
   color: var(--vc-item-caption-color);
-  font-family: Menlo, Monaco, Consolas, monospace;
+  font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", Menlo, Monaco, Consolas, monospace;
   margin: 8px 0 0;
 }
 .about-card {
@@ -1388,7 +1388,7 @@ body:not(.dialog-ui) #wrapper > tbody > tr[data-pane]:not(.pane-head):not([data-
   border-radius: 6px;
   color: inherit;
   cursor: pointer;
-  font-family: Menlo, Monaco, Consolas, monospace;
+  font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", Menlo, Monaco, Consolas, monospace;
   font-size: 12px;
   padding: 2px 5px;
   word-break: break-all;
@@ -1701,12 +1701,12 @@ html.dark .gui-segmented button.active {
 }
 .km-keys {
   flex: none;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", ui-monospace, Menlo, Consolas, monospace;
   width: 104px;
 }
 .km-leaf {
   flex: none;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", ui-monospace, Menlo, Consolas, monospace;
   text-align: center;
   width: 56px;
 }
@@ -1730,7 +1730,7 @@ html.dark .gui-segmented button.active {
 }
 .km-raw {
   flex: 1;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", ui-monospace, Menlo, Consolas, monospace;
 }
 .km-leader-label {
   align-items: center;
@@ -1803,7 +1803,7 @@ html.dark .gui-segmented button.active {
   border: 0.5px solid rgba(127,127,140,.28);
   border-radius: 99px;
   flex: none;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", ui-monospace, Menlo, Consolas, monospace;
   font-size: 12px;
   padding: 3px 9px;
   white-space: nowrap;

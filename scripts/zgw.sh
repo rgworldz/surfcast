@@ -45,7 +45,9 @@ except Exception:
     sys.exit(2)
 for s in sessions:
     if any(t.get('name') == os.environ['ZGW_TAB'] for t in s.get('tabs', [])):
-        print(s['id'])
+        # id<TAB>name: tern addresses sessions by NAME, not numeric id
+        # (tern new tab <id> is rejected), so callers need both.
+        print(s['id'] + '\t' + (s.get('name') or ''))
         sys.exit(0)
 sys.exit(1)
 "
@@ -114,7 +116,7 @@ cmd_start() {
   local session_id="" session_rc=0
   session_id="$(zgw_session_id)" || session_rc=$?
   if [ "$session_rc" -eq 0 ] && [ -n "$session_id" ]; then
-    echo "ZGW tab '$SESSION' already open in session $session_id — no new session created"
+    echo "ZGW tab '$SESSION' already open in session ${session_id%%$'\t'*} — no new session created"
     return 0
   fi
   if [ "$session_rc" -ne 1 ]; then
@@ -181,7 +183,7 @@ cmd_spawn() {
   if [ "$DRY" = 1 ]; then
     # Dry-run changes no state: no claim, no brief, no tab.
     echo "# dry-run: plan only, no state changed"
-    echo "tern new tab <id of the session holding the 👁️ ZGW tab> --keep-open --cwd $PWD -- omp --no-session --model <role model> '<brief>'"
+    echo "tern new tab <name of the session holding the 👁️ ZGW tab> --keep-open --cwd $PWD -- omp --no-session --model <role model> '<brief>'"
     echo "# then: $COORD claim --run $RUN --task $TASK --worker $WORKER"
     echo "#       $COORD brief --run $RUN --task $TASK  (written to .coord/briefs/$TASK.prompt)"
     echo "#       $COORD pane --run $RUN --task $TASK --pane <block id from tern>"
@@ -201,6 +203,12 @@ cmd_spawn() {
   fi
   if [ "$session_rc" -ne 0 ] || [ -z "$session_id" ]; then
     echo "no session holds a '$SESSION' tab; run scripts/zgw.sh start first" >&2
+    exit 1
+  fi
+  local session_name="${session_id#*$'\t'}"
+  session_id="${session_id%%$'\t'*}"
+  if [ -z "$session_name" ]; then
+    echo "session holding the '$SESSION' tab is unnamed; tern addresses sessions by name" >&2
     exit 1
   fi
   # Role and model are read-only and need no status, so fetch them before
@@ -240,13 +248,13 @@ cmd_spawn() {
   # the brief is passed as an argument (tern new tab takes the command
   # verbatim, not a stdin redirect).
   dispatch_argv="${dispatch_argv% < *}"
-  block_id="$(tern new tab "$session_id" --keep-open --cwd "$PWD" -- $dispatch_argv "$(cat ".coord/briefs/$TASK.prompt")")" || block_id=""
+  block_id="$(tern new tab "$session_name" --keep-open --cwd "$PWD" -- $dispatch_argv "$(cat ".coord/briefs/$TASK.prompt")")" || block_id=""
   if [ -z "$block_id" ]; then
     echo "spawn failed: tern new tab for $TASK returned no block id" >&2
     $COORD block --run "$RUN" --task "$TASK" --reason "tern new tab failed: no block id (tab $tab_name never opened)" || true
     exit 1
   fi
-  tern rename "$session_id/$block_id" "$tab_name" || true
+  tern rename "$session_name/$block_id" "$tab_name" || true
   $COORD pane --run "$RUN" --task "$TASK" --pane "$block_id"
   echo "$tab_name (block $block_id) spawned for $TASK (run $RUN)"
   echo "ZGW: read it with: scripts/zgw.sh ask --tab '$tab_name'"

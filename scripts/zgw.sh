@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # ZGW on Tern — coordinator spawns workers on demand.
 #
-#   scripts/zgw.sh start                         reuse the session holding the 👁️ ZGW tab
-#                                                if one exists; else open a new "👁️ ZGW"
-#                                                session with only the ZGW tab
+#   scripts/zgw.sh start                         in a Tern pane, rename the current
+#                                                tab to 👁️ ZGW and run the coordinator
+#                                                here (no new session); if a ZGW tab
+#                                                already exists, reuse it; outside
+#                                                Tern, open a new "👁️ ZGW" session
 #   scripts/zgw.sh spawn --run run-1 --task t1  ZGW calls this when work arrives:
 #                                                claims the task, opens a role
 #                                                tab (🔍 Research, 🕵️ Audit,
@@ -130,6 +132,24 @@ cmd_start() {
     echo "start failed: cannot read coordinator rules from SURFCAST.md" >&2
     exit 1
   }
+  # In a Tern pane, rename this pane's tab in place and become the
+  # coordinator here: no new session, no new tab. The ZGW-tab check above
+  # already returned when one exists, so this never creates a second
+  # 👁️ ZGW tab. Outside Tern (TERN_PANE unset), fall through to a new
+  # session below. Fetch model/prompt first so a dead coord never leaves
+  # a renamed shell behind.
+  if [ -n "${TERN_PANE:-}" ]; then
+    tern rename "$TERN_PANE" "$SESSION" || {
+      echo "start failed: tern rename '$SESSION' failed for pane $TERN_PANE" >&2
+      exit 1
+    }
+    echo "ZGW tab '$SESSION' renamed in place (pane $TERN_PANE) — no new session created"
+    echo "Workers are spawned on demand: scripts/zgw.sh spawn --run <id> --task <id>"
+    if [ "$workers" -gt 0 ]; then
+      echo "note: --workers ignored; spawn is on demand only"
+    fi
+    exec omp --no-session --model "$zgw_model" "$zgw_prompt"
+  fi
   zgw_block_id="$(tern new session "$SESSION" --keep-open --cwd "$PWD" -- \
     omp --no-session --model "$zgw_model" "$zgw_prompt")"
   if [ -z "$zgw_block_id" ]; then

@@ -66,17 +66,17 @@ const cssNum = (re) => {
 check("PixelData.Item mirrors .item height",
     pixel("Item") !== null && pixel("Item") === +((vomnibarHtml.match(/\.item\{[^}]*height:(\d+)px/) || [])[1] || -1),
     "front/vomnibar.html vs typings/surfcast.d.ts");
-check("Leader popup and Help Dialog share Vomnibar Liquid Glass (blur(28px), sheen, 52% translucent base, 18px, catchlight .24)",
+check("Leader popup and Help Dialog share Vomnibar Liquid Glass (blur(28px), sheen, 78% translucent base, 18px, catchlight .24)",
     (() => { const wk = (ui.match(/^\.WK\{[^}]*\}/m) || [""])[0];
       const hd = read("front/help_dialog.html");
       const hdRule = (hd.match(/^#HDlg \{[\s\S]*?\n\}/m) || [""])[0];
-      return wk.includes("linear-gradient(180deg,rgba(255,255,255,.10),transparent 45%,rgba(0,0,0,.10) 100%),color-mix(in srgb,var(--sc-panel-bg) 52%,transparent)")
+      return wk.includes("linear-gradient(180deg,rgba(255,255,255,.10),transparent 45%,rgba(0,0,0,.10) 100%),color-mix(in srgb,var(--sc-panel-bg) 78%,transparent)")
         && wk.includes("backdrop-filter:blur(28px) saturate(180%)") && wk.includes("-webkit-backdrop-filter:blur(28px) saturate(180%)")
         && wk.includes("border:1px solid rgba(255,255,255,.14)") && wk.includes("border-radius:18px")
         && wk.includes("box-shadow:inset 0 1px 0 rgba(255,255,255,.24)") && !wk.includes("0 24px 60px")
         && !wk.includes("clip-path") && !wk.includes("drop-shadow")
         && hdRule.includes("linear-gradient(180deg, rgba(255,255,255,.10), transparent 45%, rgba(0,0,0,.10) 100%)")
-        && hdRule.includes("color-mix(in srgb, var(--sc-panel-bg,") && hdRule.includes(") 52%, transparent)")
+        && hdRule.includes("color-mix(in srgb, var(--sc-panel-bg,") && hdRule.includes(") 78%, transparent)")
         && hdRule.includes("backdrop-filter: blur(28px) saturate(180%)") && hdRule.includes("-webkit-backdrop-filter: blur(28px) saturate(180%)")
         && hdRule.includes("border-radius: 18px") && hdRule.includes("box-shadow: inset 0 1px 0 rgba(255,255,255,.24)")
         && hd.includes(".H:not(.D)>#HDlg") && hd.includes(") 68%, transparent)")
@@ -113,13 +113,11 @@ check("Vomnibar glass base is theme-tinted (color-mix of --vc-bg-solid, no neutr
     && !/^body\{[^}]*box-shadow:/m.test(vomnibarHtml)
     && (vomnibarHtml.match(/^\t--vc-border:/gm) || []).length === 20
     && !vomnibarHtml.includes("box-shadow:inset 0 1px 0 rgba(255,255,255,.10)")
-        && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) (52|80)%,transparent\);/g) || []).length === 20
-        && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) 80%,transparent\);/g) || []).length === 6
-        && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) 52%,transparent\);/g) || []).length === 14
+        && (vomnibarHtml.match(/--vc-bg:color-mix\(in srgb,var\(--vc-bg-solid\) 78%,transparent\);/g) || []).length === 20
     && /^\.Omnibar\{[^}]*background:transparent;border:none;border-radius:18px;[^}]*overflow:hidden;/m.test(ui)
     && !/^\.Omnibar\{[^}]*box-shadow/m.test(ui)
     && !/^\.Omnibar\{[^}]*clip-path/m.test(ui),
-    "front/vomnibar.html all 19 --vc-bg blocks derive from --vc-bg-solid (52% dark, 68% light, matching #HDlg) + .Omnibar rounding");
+    "front/vomnibar.html all 19 --vc-bg blocks derive from --vc-bg-solid (78% dark + light) + .Omnibar rounding");
 check("PixelData.MaxWidthInPixel mirrors .Omnibar width",
     pixel("MaxWidthInPixel") !== null && cssNum(/\.Omnibar\{[^}]*width:min\(80vw \+ 24px,(\d+)px/) === pixel("MaxWidthInPixel"),
     "front/surfcast.css vs typings/surfcast.d.ts");

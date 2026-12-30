@@ -1,6 +1,7 @@
-import { timeout_, clearTimeout_, fgCache, safeObj } from "../lib/utils"
-import { createElement_, setClassName_s, appendNode_s, removeEl_s } from "../lib/dom_utils"
+import { timeout_, clearTimeout_, fgCache, safeObj, OnChrome } from "../lib/utils"
+import { createElement_, setClassName_s, appendNode_s, removeEl_s, toggleClass_s } from "../lib/dom_utils"
 import { addUIElement } from "./dom_ui"
+import { ensureLiquidGlassFilter } from "./liquid_glass"
 
 /**
  * Which-key style hint popup: when a multi-key sequence is pending (e.g. the
@@ -105,6 +106,7 @@ const render_ = (prefix: string): void => {
     appendNode_s(box_, more)
   }
   addUIElement(box_, AdjustType.DEFAULT)
+  if (OnChrome) { ensureLiquidGlassFilter(); toggleClass_s(box_, "lg", true) }
   timer_ = timeout_(hideWhichKey, GlobalConsts.KeySequenceTimeout)
 }
 
@@ -164,6 +166,7 @@ export const showListPanel = (title: string, entries: readonly MarksNS.ListEntry
     appendNode_s(panel, more)
   }
   addUIElement(panel, AdjustType.DEFAULT)
+  if (OnChrome) { ensureLiquidGlassFilter(); toggleClass_s(panel, "lg", true) }
 }
 
 let yankBox_: HTMLDivElement | null = null
@@ -200,5 +203,6 @@ export const showYankPanel = (text: string, titleText: string = "Yank"): void =>
   appendNode_s(row, label)
   appendNode_s(yankBox_, row)
   addUIElement(yankBox_, AdjustType.DEFAULT)
+  if (OnChrome) { ensureLiquidGlassFilter(); toggleClass_s(yankBox_, "lg", true) }
   yankTimer_ = timeout_(hideYankPanel, 1800)
 }

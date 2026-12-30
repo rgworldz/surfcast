@@ -354,7 +354,7 @@ set_contentCommands_([
       if (ind >= sel) { for (ind = 0; ind < sel && hints[ind].d !== second_last; ) { ind++ } }
       if (preferredSelector.endsWith("!") ? (preferredSelector = preferredSelector.slice(0, -1)) : ind >= sel) {
         for (ind = preferredSelector && safeCall(testMatch, preferredSelector, visibleInputs[0][0]) === false ? 0 : sel;
-            ind < sel && !testMatch(preferredSelector, visibleInputs[ind][0]); ind++) { /* empty */ }
+            ind < sel && (!preferredSelector || !testMatch(preferredSelector, visibleInputs[ind][0])); ind++) { /* empty */ }
       }
       sel = (((ind + count) % sel) + sel) % sel
     }

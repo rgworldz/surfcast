@@ -8,7 +8,7 @@ import {
 } from "../lib/keyboard_utils"
 import {
   deepActiveEl_unsafe_, getSelection_, ElementProto_not_ff, getElDesc_, blur_unsafe, getEventPath,
-  createElement_, setClassName_s, appendNode_s, removeEl_s
+  createElement_, setClassName_s, appendNode_s, removeEl_s, toggleClass_s
 } from "../lib/dom_utils"
 import { wndSize_ } from "../lib/rect"
 import { post_, runtimeConnect, runtime_port } from "./port"
@@ -21,6 +21,7 @@ import { keyIsDown as scroll_keyIsDown, onScrolls, scrollTick } from "./scroller
 import { catchAsyncErrorSilently, evIDC_cr, lastHovered_, set_evIDC_cr, unhover_async } from "./async_dispatcher"
 import { hudHide } from "./hud"
 import { showWhichKey, hideWhichKey } from "./which_key"
+import { ensureLiquidGlassFilter } from "./liquid_glass"
 
 let passKeys: Set<string> | "" | null = null
 let isPassKeysReversed = false
@@ -101,6 +102,7 @@ export function armKeyCapture_ (options?: { cancel?: boolean; t?: string; ok?: b
   err.style.display = "none"
   appendNode_s(box, err)
   addUIElement(box, AdjustType.DEFAULT)
+  if (OnChrome) { ensureLiquidGlassFilter(); toggleClass_s(box, "lg", true) }
   let buf = ""
   replaceOrSuppressMost_(kHandler.passNextKey, (event): HandlerResult => {
     const rawKey = getMappedKey(event, kModeId.Plain)

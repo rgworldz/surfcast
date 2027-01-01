@@ -1,6 +1,6 @@
-/* Surfcast - Mahsuri in-page theme (link hints, HUD, which-key).
+/* Surfcast - Blood in-page theme (link hints, HUD, which-key).
    Reference only: the background injects these palettes via theme CSS
-   variables. The matching Vomnibar token is "theme-mahsuri" (Appearance pane).
+   variables. The matching Vomnibar token is "theme-blood" (Appearance pane).
    Palette from the Scene theme rg8/mahsuri: blood red on near-black. */
 /*!ui*/
 .LH{background:linear-gradient(rgba(28,7,7,.88),rgba(9,2,2,.90));border-color:rgba(236,220,217,.32);color:#ecdcd9}

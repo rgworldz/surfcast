@@ -84,17 +84,16 @@
             <button class="float-right fixed-size" id="exclusionAddButton" data-i="2">Add rule</button>
             <button class="float-right fixed-size" id="exclusionSortButton" data-delay=""
                 data-i="3">Sort rules</button>
-            <label class="booleanOption innerLine" style="display: none;" tabindex="-1" aria-hidden="true">
-              <input id="exclusionOnlyFirstMatch" type="checkbox" tabindex="-1" aria-hidden="true"
+            <label class="booleanOption innerLine" style="display: none;">
+              <input id="exclusionOnlyFirstMatch" type="checkbox"
                   data-model="Boolean" />
-              <span data-i="4" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+              <span data-i="4" class="checkboxHint"
                 >At most one match</span>
             </label>
-            <label class="booleanOption innerLine checkboxWrapper" style="display: none;"
-                tabindex="-1" aria-hidden="true">
-              <input id="exclusionListenHash" type="checkbox" tabindex="-1" aria-hidden="true"
+            <label class="booleanOption innerLine checkboxWrapper" style="display: none;">
+              <input id="exclusionListenHash" type="checkbox"
                   data-model="Boolean" data-permission="webNavigation" />
-              <span data-i="5" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+              <span data-i="5" class="checkboxHint"
                 >Listen hash changes</span>
             </label>
           </div>
@@ -240,22 +239,22 @@ key: https://c.com/$s/space=\s\ space_end
         <tr id="optionalPermissionsBox" data-pane="advanced">
           <td class="caption" data-i="103_2">Optional permissions</td>
           <td id="optionalPermissions" data-model="">
-            <label class="optional-permission" tabindex="-1" aria-hidden="true">
-              <input type="checkbox" tabindex="-1" aria-hidden="true" readonly id="in-incognito" />
-              <span class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false">
+            <label class="optional-permission">
+              <input type="checkbox" readonly id="in-incognito" />
+              <span class="checkboxHint">
                 <span data-i="103_7">Allow in Incognito</span><span data-i="rec_perm"></span>
               </span>
             </label>
-            <label class="optional-permission" tabindex="-1" aria-hidden="true">
-              <input type="checkbox" tabindex="-1" aria-hidden="true" readonly id="on-file-urls" />
-              <span class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false">
+            <label class="optional-permission">
+              <input type="checkbox" readonly id="on-file-urls" />
+              <span class="checkboxHint">
                 <span data-i="103_8">Allow access to file URLs</span><span data-i="rec_perm"></span>
               </span>
             </label>
             <template id="optionalPermissionsTemplate">
-              <label class="optional-permission" tabindex="-1" aria-hidden="true">
-                <input type="checkbox" tabindex="-1" aria-hidden="true" />
-                <span class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"></span>
+              <label class="optional-permission">
+                <input type="checkbox" />
+                <span class="checkboxHint"></span>
               </label>
             </template>
           </td>
@@ -274,9 +273,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="keyboard">
           <td class="caption" data-i="47">Keyboard layout rules</td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="alwaysIgnore" type="checkbox" tabindex="-1" aria-hidden="true" />
-              <span data-i="47_2" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="alwaysIgnore" type="checkbox" />
+              <span data-i="47_2" class="checkboxHint"
                 >Always ignore keyboard layout</span>
             </label>
           </td>
@@ -290,9 +289,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="keyboard">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="ignoreIfAlt" type="checkbox" tabindex="-1" aria-hidden="true" />
-              <span data-i="48" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="ignoreIfAlt" type="checkbox" />
+              <span data-i="48" class="checkboxHint"
                 >Ignore layout when holding down Alt (Option, &#8997;) key</span>
             </label>
           </td>
@@ -300,9 +299,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="keyboard">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="ignoreIfNotASCII" type="checkbox" tabindex="-1" aria-hidden="true" />
-              <span data-i="49" data-i2="49_2" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="ignoreIfNotASCII" type="checkbox" />
+              <span data-i="49" data-i2="49_2" class="checkboxHint"
                 >Ignore layout if a key is not located in 7-bit ASCII</span>
             </label>
           </td>
@@ -314,9 +313,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="keyboard">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="ignoreCaps" type="checkbox" tabindex="-1" aria-hidden="true" />
-              <span class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="ignoreCaps" type="checkbox" />
+              <span class="checkboxHint"
                   data-i="50">Ignore CapsLock status</span>
             </label>
           </td>
@@ -327,9 +326,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="keyboard">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="mapModifier" type="checkbox" tabindex="-1" aria-hidden="true" />
-              <span data-i="53" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="mapModifier" type="checkbox" />
+              <span data-i="53" class="checkboxHint"
                 >Allow mapping right-hand (or left-hand) modifier keys</span>
             </label>
           </td>
@@ -342,9 +341,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="keyboard">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="inPrivResistFp" type="checkbox" tabindex="-1" aria-hidden="true" />
-              <span data-i="53_41" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="inPrivResistFp" type="checkbox" />
+              <span data-i="53_41" class="checkboxHint"
                 >Has enabled "privacy.resistFingerprinting" on about:config</span>
             </label>
           </td>
@@ -356,9 +355,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr id="testKeyInputBox" data-pane="keyboard">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="testKeyInInput" type="checkbox" tabindex="-1" aria-hidden="true" />
-              <span data-i="53_5" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="testKeyInInput" type="checkbox" />
+              <span data-i="53_5" class="checkboxHint"
                 >Test a key</span>
             </label>
             <span id="testKeyInput" tabindex="0" autocomplete="off" /></span>
@@ -391,9 +390,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="behavior">
           <td class="caption" data-i="43">Miscellaneous options</td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="smoothScroll" type="checkbox" tabindex="-1" aria-hidden="true" data-model="Boolean" />
-              <span data-i="44" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="smoothScroll" type="checkbox" data-model="Boolean" />
+              <span data-i="44" class="checkboxHint"
                 >Use Surfcast's smooth scrolling</span>
             </label>
           </td>
@@ -401,9 +400,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="linkhints">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="filterLinkHints" type="checkbox" tabindex="-1" aria-hidden="true" data-model="Boolean" />
-              <span data-i="44_2" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="filterLinkHints" type="checkbox" data-model="Boolean" />
+              <span data-i="44_2" class="checkboxHint"
                 >Use the link's name and characters for link-hint filtering</span>
             </label>
           </td>
@@ -417,9 +416,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="waitForEnter" type="checkbox" tabindex="-1" aria-hidden="true" data-model="Boolean" />
-              <span data-i="44_4" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="waitForEnter" type="checkbox" data-model="Boolean" />
+              <span data-i="44_4" class="checkboxHint"
                 >Require "Enter" when filtering hints</span>
             </label>
           </td>
@@ -430,9 +429,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="mouseReachable" type="checkbox" tabindex="-1" aria-hidden="true" data-model="Boolean" />
-              <span data-i="44_6" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="mouseReachable" type="checkbox" data-model="Boolean" />
+              <span data-i="44_6" class="checkboxHint"
                 >Detect whether links are completely covered or not</span>
             </label>
           </td>
@@ -440,9 +439,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="grabBackFocus" type="checkbox" tabindex="-1" aria-hidden="true" data-model="Boolean" />
-              <span data-i="45" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="grabBackFocus" type="checkbox" data-model="Boolean" />
+              <span data-i="45" class="checkboxHint"
                 >Don't let pages steal the focus in loading</span>
             </label>
           </td>
@@ -453,9 +452,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="regexFindMode" type="checkbox" tabindex="-1" aria-hidden="true" data-model="Boolean" />
-              <span data-i="54" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="regexFindMode" type="checkbox" data-model="Boolean" />
+              <span data-i="54" class="checkboxHint"
                 >Treat find queries as JavaScript regular expressions (RegExp)</span>
             </label>
           </td>
@@ -467,9 +466,9 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="hideHud" type="checkbox" tabindex="-1" aria-hidden="true" data-model="Boolean" />
-              <span data-i="57" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+            <label class="booleanOption">
+              <input id="hideHud" type="checkbox" data-model="Boolean" />
+              <span data-i="57" class="checkboxHint"
                 >Hide the Heads Up Display (HUD) in insert mode</span>
             </label>
           </td>
@@ -481,10 +480,10 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="preferBrowserSearch" type="checkbox" tabindex="-1" aria-hidden="true" data-model="Boolean"
+            <label class="booleanOption">
+              <input id="preferBrowserSearch" type="checkbox" data-model="Boolean"
                   data-permission="C87,F63" />
-              <span data-i="58_3" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+              <span data-i="58_3" class="checkboxHint"
                 >Prefer the browser's default search engine</span>
             </label>
           </td>
@@ -497,10 +496,10 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="autoDarkMode" type="checkbox" tabindex="-1" aria-hidden="true"
+            <label class="booleanOption">
+              <input id="autoDarkMode" type="checkbox"
                   data-model="Boolean" data-map="[0,2]" data-permission="C76,(prefers-color-scheme)" />
-              <span data-i="59" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+              <span data-i="59" class="checkboxHint"
                 >Auto switch between light and dark mode</span>
             </label>
           </td>
@@ -511,10 +510,10 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="autoReduceMotion" type="checkbox" tabindex="-1" aria-hidden="true"
+            <label class="booleanOption">
+              <input id="autoReduceMotion" type="checkbox"
                   data-model="Boolean" data-map="[0,2]" data-permission="C74,(prefers-reduced-motion)" />
-              <span data-i="61" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+              <span data-i="61" class="checkboxHint"
                 >Auto reduce UI motions following your system settings</span>
             </label>
           </td>
@@ -525,10 +524,10 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="showActionIcon" type="checkbox" tabindex="-1" aria-hidden="true"
+            <label class="booleanOption">
+              <input id="showActionIcon" type="checkbox"
                   data-model="Boolean" data-permission="action" />
-              <span data-i="63" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+              <span data-i="63" class="checkboxHint"
                 >Show extension icon dynamically on the top right</span>
             </label>
           </td>
@@ -540,10 +539,10 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="behavior">
           <td class="caption"></td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="showInIncognito" type="checkbox" tabindex="-1" aria-hidden="true"
+            <label class="booleanOption">
+              <input id="showInIncognito" type="checkbox"
                   data-model="Boolean" data-permission="C64,nonC" />
-              <span data-i="64_2" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+              <span data-i="64_2" class="checkboxHint"
                 >Always prevent browser from caching images showing on Display</span>
             </label>
           </td>
@@ -569,10 +568,10 @@ key: https://c.com/$s/space=\s\ space_end
         <tr data-pane="search">
           <td class="caption" data-i="vomnibarNewTab">Vomnibar on new tab</td>
           <td>
-            <label class="booleanOption" tabindex="-1" aria-hidden="true">
-              <input id="vomnibarNewTab" type="checkbox" tabindex="-1" aria-hidden="true"
+            <label class="booleanOption">
+              <input id="vomnibarNewTab" type="checkbox"
                   data-model="Boolean" />
-              <span data-i="vomnibarNewTabDesc" class="checkboxHint" role="checkbox" tabindex="0" aria-hidden="false"
+              <span data-i="vomnibarNewTabDesc" class="checkboxHint"
                 >Open the Vomnibar as the browser new-tab page</span>
             </label>
           </td>

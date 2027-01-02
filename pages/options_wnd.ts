@@ -508,10 +508,6 @@ document.addEventListener("keydown", (event): void => {
     }
     return;
   }
-  const el = event.target as Element;
-  if (el.localName === "span" && (el as EnsuredMountedHTMLElement).parentElement.localName === "label") {
-    event.preventDefault()
-  }
 });
 
 /* Category panes: show only rows belonging to the selected sidebar category

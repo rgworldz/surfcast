@@ -505,6 +505,16 @@ check("sidebar nav anchors target pane heads (click lands on the heading, not a 
 check("options.html has no td[rowspan] (init strips them; following rows need own caption cells)",
     !/<td[^>]*\browspan\b/.test(read("pages/options.html")),
     "a following row without its own caption cell lands its control in the caption column");
+check("Options checkboxes expose the native label+input (no aria-hidden ancestor of the focused input)",
+  (() => {
+    const h = read("pages/options.html");
+    if (/<input\b[^>]*\baria-hidden="true"/.test(h)) { return false }
+    for (const m of h.matchAll(/<label\b[^>]*\baria-hidden="true"[^>]*>([\s\S]*?)<\/label>/g)) {
+      if (/<(?:input|select|textarea|button)\b/.test(m[1])) { return false }
+    }
+    return !/<span\b[^>]*\brole="checkbox"/.test(h);
+  })(),
+  "pages/options.html: don't mark checkbox labels/inputs aria-hidden or proxy them with role=checkbox spans — Chrome blocks aria-hidden on focused descendants");
 check("extend_click hook does not forward blocked unload registrations (Permissions-Policy violation blamed on injected script)",
     (() => { const s = read("content/extend_click.ts"), s2 = read("content/extend_click_sc.ts");
       return s.includes('allowsFeature("unload")') && s.includes('type === "unload" && UnloadBlocked')
